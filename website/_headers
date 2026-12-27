@@ -5,6 +5,6 @@
 /shop.*
   Cache-Control: public, max-age=31536000, immutable
 /p/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=2592000
 /scene.js
   Cache-Control: public, max-age=31536000, immutable

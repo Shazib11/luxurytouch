@@ -19,11 +19,11 @@ function photo(g, src, done) {
     g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, s); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     const a = g.getExtension('EXT_texture_filter_anisotropic'); if (a) g.texParameterf(g.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 4); done(t, w / h) }; i.src = src;
 }
-/** Draws only while on screen, about 60 times a second, and lowers its own sharpness if the phone is slow. */
+/** Draws only while on screen, about 60 times a second, and lowers its own sharpness if the phone is slow. If that does not help, something else is slow, so it goes back. */
 function loop(cv, draw) {
-  let on = false, raf = 0, last = 0, slow = 0, z = Math.min(devicePixelRatio || 1, 1.6), seen = 0;
+  let on = false, raf = 0, last = 0, slow = 0, tries = 0, seen = 0; const full = Math.min(devicePixelRatio || 1, 1.6); let z = full;
   const fit = () => { const w = Math.max(2, Math.round(cv.clientWidth * z)), h = Math.max(2, Math.round(cv.clientHeight * z)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h } };
-  const go = ms => { raf = 0; if (!on || document.hidden) return; raf = requestAnimationFrame(go); const d = ms - last; last = ms; if (d > 0 && d < 300 && ++seen > 10) { slow = Math.max(0, slow + (d > 26 ? 1 : -.5)); if (slow > 25 && z > .5) { z *= .7; slow = 0; seen = 0; fit() } } draw(ms / 1000, Math.min(d, 50) / 1000) };
+  const go = ms => { raf = 0; if (!on || document.hidden) return; raf = requestAnimationFrame(go); const d = ms - last; last = ms; if (d > 0 && d < 300 && ++seen > 10) { slow = Math.max(0, slow + (d > 26 ? 1 : -.5)); if (slow > 30 && tries < 3) { tries++; z = tries < 3 ? z * .75 : full; slow = 0; seen = 0; fit() } } draw(ms / 1000, Math.min(d, 50) / 1000) };
   const kick = () => { if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(go) } };
   new ResizeObserver(() => { fit(); if (!raf) draw(performance.now() / 1000, .016) }).observe(cv); fit(); if (calm) { draw(3, .016); return () => draw(3, .016) }
   new IntersectionObserver(e => { on = e[0].isIntersecting; kick() }, { rootMargin: '60px' }).observe(cv); document.addEventListener('visibilitychange', kick); return kick;

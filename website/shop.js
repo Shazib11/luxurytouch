@@ -77,7 +77,7 @@ function dust(cv) {
   new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(go) }).observe(cv);
 }
 // 3D parts load by themselves after the page is readable. Weak phones and data-saver mode keep the plain page.
-const lite = !!navigator.connection?.saveData || (navigator.deviceMemory || 4) < 2, scene = () => import('/scene.js?v=3');
+const lite = !!navigator.connection?.saveData || (navigator.deviceMemory || 4) < 2, scene = () => import('/scene.js?v=4');
 const near = (el, f) => { if (!el) return; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '350px' }).observe(el) };
 const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 600);
 

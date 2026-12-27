@@ -1,6 +1,6 @@
 import BN from './i18n.js';
 import { path, modelPic, slugify } from './data.js';
-export const V = '2'; // raise when shop.css, shop.js or admin files change
+export const V = '3'; // raise when shop.css, shop.js or admin files change
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // Every photo exists in three sizes, so a phone never downloads more than it shows. Zoom opens the full one.
