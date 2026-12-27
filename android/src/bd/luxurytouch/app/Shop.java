@@ -10,7 +10,7 @@ import org.json.*;
 final class Shop {
   /** The website folder. When products.js / config.js are there, prices and stock update in the app too. */
   static final String SITE = "https://luxurytouchdress.pages.dev/";
-  String phone = "01600452096", whatsapp = "8801600452096", messenger = "luxurytouchdress"; long inside = -1, outside = -1; String looks = "l,n,o,m,p,j,d,c,e";
+  String phone = "01600452096", whatsapp = "8801600452096", messenger = "luxurytouchdress"; long inside = -1, outside = -1; String looks = "l,n,o,m,p,j,d,c,e", pick = "";
   List<Product> all = new ArrayList<Product>();
   final LinkedHashMap<String, Integer> bag = new LinkedHashMap<String, Integer>();
   final LinkedHashSet<String> fav = new LinkedHashSet<String>();
@@ -61,6 +61,7 @@ final class Shop {
     Matcher m = Pattern.compile("phone:\\s*'(\\d{11})'").matcher(s); if (m.find()) phone = m.group(1);
     m = Pattern.compile("whatsapp:\\s*'(\\d*)'").matcher(s); if (m.find()) whatsapp = m.group(1);
     m = Pattern.compile("looks:\\s*'([\\w,-]*)'").matcher(s); if (m.find()) looks = m.group(1);
+    m = Pattern.compile("today:\\s*'([\\w-]*)'").matcher(s); if (m.find()) pick = m.group(1);
   }
   private static long num(String s, String k, long d) { Matcher m = Pattern.compile(k + ":\\s*(\\d{1,6})").matcher(s); return m.find() ? Long.parseLong(m.group(1)) : d; }
   /** Quietly looks for newer prices, stock and designs on the website. Any failure keeps what is on the phone. */
@@ -69,7 +70,7 @@ final class Shop {
     Thread t = new Thread() { public void run() {
       try {
         final String js = http("products.js"); final List<Product> l = Product.parse(js); String cfg = ""; try { cfg = http("config.js"); } catch (IOException e) { }
-        final String cf = cfg;
+        final String cf = cfg; if (cf.length() > 0) sp.edit().putLong("at", System.currentTimeMillis()).apply();
         if (js.equals(sp.getString("catalog", "")) && cf.equals(sp.getString("config", ""))) return;
         h.post(new Runnable() { public void run() {
           sp.edit().putString("catalog", js).putString("config", cf).apply(); all = l; config(cf);
@@ -83,7 +84,7 @@ final class Shop {
   /** Designs with a photo on a model, in today's order: the website changes it every day. */
   List<Product> looks() { List<Product> l = new ArrayList<Product>(); for (String k : looks.split(",")) { Product p = get(k); if (p != null && p.inStock) l.add(p); } if (l.isEmpty()) l.add(all.get(0)); return l; }
   /** Today's choice. Without internet the phone's own date decides. */
-  Product today() { List<Product> l = looks(); return l.get((int) ((System.currentTimeMillis() + 21600000L) / 86400000L % l.size())); }
+  Product today() { Product q = get(pick); if (q != null && q.inStock && System.currentTimeMillis() - sp.getLong("at", 0) < 86400000L) return q; List<Product> l = looks(); return l.get((int) ((System.currentTimeMillis() + 21600000L) / 86400000L % l.size())); }
   interface Placed { void done(int no, boolean soldOut); }
   /** Saves the order in the shop's own list. Number 0 means it could not be saved, and the message still works. */
   void place(final String name, final String ph, final boolean out, final String addr, final String note, final Placed cb) {

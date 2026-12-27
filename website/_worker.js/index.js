@@ -30,7 +30,7 @@ async function serve(req, env, ctx) {
 
   const cat = await load(env), sh = shelf(cat);
   if (p === '/products.js') return send('window.LT_PRODUCTS = ' + js(sh.list.map(({ at, updated, ...x }) => x)) + ';', 'text/javascript');
-  if (p === '/config.js') { const s = cat.set; return send(`window.LT_CONFIG = {\n  phone: '${s.phone}',\n  whatsapp: '${s.whatsapp}',\n  deliveryInside: ${s.deliveryInside},\n  deliveryOutside: ${s.deliveryOutside},\n  looks: '${[...new Set([...sh.hero, ...sh.looks].map(x => x.id))].join(',')}'\n};`, 'text/javascript') }
+  if (p === '/config.js') { const s = cat.set; return send(`window.LT_CONFIG = {\n  phone: '${s.phone}',\n  whatsapp: '${s.whatsapp}',\n  deliveryInside: ${s.deliveryInside},\n  deliveryOutside: ${s.deliveryOutside},\n  looks: '${[...new Set([...sh.hero, ...sh.looks].map(x => x.id))].join(',')}',\n  today: '${sh.looks[0]?.id || ''}'\n};`, 'text/javascript') }
   let lang = 'en';
   if (p === '/bn' || p.startsWith('/bn/')) { lang = 'bn'; p = p.slice(3) || '/' } else if ((p === '/offer' || p === '/data.js') && url.searchParams.get('lang') === 'bn') lang = 'bn';
   const c = pg.speak(lang, cat, sh, url.origin);

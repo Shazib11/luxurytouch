@@ -28,4 +28,4 @@ jobs:
         run: |
           sudo apt-get install -y -qq imagemagick >/dev/null; mkdir /tmp/o; for f in shots/*.png; do convert "$f" -quality 86 "/tmp/o/${{ matrix.api }}-$(basename "$f" .png).jpg"; done; cp shots/log.txt /tmp/o/${{ matrix.api }}-log.txt
           git config user.name ci; git config user.email ci@users.noreply.github.com; git fetch -q origin app-screenshots && git checkout -q -B app-screenshots origin/app-screenshots || { git checkout -q --orphan app-screenshots; git rm -rfq .; }
-          rm -f ${{ matrix.api }}-*; cp /tmp/o/* .; git rm -q --cached --ignore-unmatch '35-*' && rm -f 35-*; git add -A; git commit -qm "Screenshots"; git push -q origin app-screenshots
+          rm -f ${{ matrix.api }}-*; cp /tmp/o/* .; true; git rm -q --cached --ignore-unmatch '35-*' && rm -f 35-*; git rm -rq --cached --ignore-unmatch android shots; git add -u -- '*.jpg'; git add -A -- '*.jpg' '*-log.txt'; git commit -qm "Screenshots"; git push -q origin app-screenshots
