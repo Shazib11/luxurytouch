@@ -1,0 +1,5 @@
+*.keystore
+*password*.txt
+android/out/
+android/gen/
+*.apk

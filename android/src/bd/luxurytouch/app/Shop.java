@@ -1,0 +1,85 @@
+package bd.luxurytouch.app;
+import android.content.*;
+import android.os.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.regex.*;
+import org.json.*;
+/** Catalogue, bag, favourites and past orders. Everything the customer saves stays on the phone. */
+final class Shop {
+  /** The website folder. When products.js / config.js are there, prices and stock update in the app too. */
+  static final String SITE = "https://niboi.com/";
+  String phone = "01600452096", whatsapp = "8801600452096", messenger = "luxurytouchdress"; long inside = -1, outside = -1;
+  List<Product> all = new ArrayList<Product>();
+  final LinkedHashMap<String, Integer> bag = new LinkedHashMap<String, Integer>();
+  final LinkedHashSet<String> fav = new LinkedHashSet<String>();
+  final Context c; final SharedPreferences sp;
+  Shop(Context c) {
+    this.c = c; sp = c.getSharedPreferences("shop", 0);
+    try { all = Product.parse(asset("products.json")); } catch (Exception e) { throw new RuntimeException(e); }
+    String saved = sp.getString("catalog", null);
+    if (saved != null) try { all = Product.parse(saved); } catch (Exception e) { sp.edit().remove("catalog").apply(); }
+    config(sp.getString("config", ""));
+    try { JSONObject b = new JSONObject(sp.getString("bag", "{}")); for (Iterator<String> i = b.keys(); i.hasNext();) { String k = i.next(); if (get(k) != null) bag.put(k, b.getInt(k)); } } catch (JSONException e) { }
+    for (String k : sp.getString("fav", "").split(",")) if (get(k) != null) fav.add(k);
+  }
+  String asset(String n) throws IOException { return read(c.getAssets().open(n)); }
+  static String read(InputStream in) throws IOException {
+    try { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) { o.write(b, 0, n); if (o.size() > 3000000) throw new IOException("too big"); } return o.toString("UTF-8"); } finally { in.close(); }
+  }
+  Product get(String id) { for (Product p : all) if (p.id.equals(id)) return p; return null; }
+  void add(Product p, int q) { Integer n = bag.get(p.id); bag.put(p.id, Math.min(9, (n == null ? 0 : n) + q)); save(); }
+  void save() { sp.edit().putString("bag", new JSONObject(bag).toString()).putString("fav", join(fav)).apply(); }
+  static String join(Collection<String> l) { StringBuilder s = new StringBuilder(); for (String x : l) s.append(s.length() > 0 ? "," : "").append(x); return s.toString(); }
+  int count() { int n = 0; for (int q : bag.values()) n += q; return n; }
+  long sub() { long s = 0; for (Map.Entry<String, Integer> e : bag.entrySet()) { Product p = get(e.getKey()); if (p.price <= 0) return -1; s += p.price * e.getValue(); } return s; }
+  long fee(boolean out) { return out ? outside : inside; }
+  static String bn(Object o) { StringBuilder s = new StringBuilder(); for (char ch : String.valueOf(o).toCharArray()) s.append(ch >= '0' && ch <= '9' ? (char) (ch - '0' + 0x9E6) : ch); return s.toString(); }
+  static String en(String o) { StringBuilder s = new StringBuilder(); for (char ch : o.toCharArray()) s.append(ch >= 0x9E6 && ch <= 0x9EF ? (char) (ch - 0x9E6 + '0') : ch); return s.toString(); }
+  static String taka(long n) { String r = String.valueOf(n); StringBuilder s = new StringBuilder(); for (int i = 0; i < r.length(); i++) { int left = r.length() - i; if (i > 0 && (left == 3 || (left > 3 && (left - 3) % 2 == 0))) s.append(','); s.append(r.charAt(i)); } return "৳" + bn(s); }
+  static String price(Product p) { return !p.inStock ? "স্টক শেষ" : p.price > 0 ? taka(p.price) : "দাম মেসেজে জানুন"; }
+  String totalLine(boolean out) {
+    long s = sub(), f = fee(out);
+    return s < 0 ? "দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই কনফার্ম করবেন।" : f < 0 ? "মোট " + taka(s) + ", ডেলিভারি চার্জ আলাদা" : "মোট " + taka(s + f) + ", ডেলিভারি " + taka(f) + " সহ";
+  }
+  String message(String name, String ph, boolean out, String addr, String note) {
+    StringBuilder s = new StringBuilder("আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।\n\n");
+    for (Map.Entry<String, Integer> e : bag.entrySet()) { Product p = get(e.getKey()); s.append(p.code).append(' ').append(p.name).append(" × ").append(bn(e.getValue())); if (p.price > 0) s.append(" = ").append(taka(p.price * e.getValue())); s.append('\n'); }
+    long t = sub(), f = fee(out);
+    s.append(t < 0 ? "দাম ও ডেলিভারি চার্জ জানাবেন।" : f < 0 ? "মোট " + taka(t) + " (ডেলিভারি চার্জ জানাবেন)" : "ডেলিভারি " + taka(f) + ", মোট " + taka(t + f));
+    s.append("\n\nনাম: ").append(name).append("\nমোবাইল: ").append(ph).append("\nএলাকা: ").append(out ? "ঢাকার বাইরে" : "ঢাকার ভেতরে").append("\nঠিকানা: ").append(addr);
+    if (note.length() > 0) s.append("\nনোট: ").append(note); return s.toString();
+  }
+  JSONArray orders() { try { return new JSONArray(sp.getString("orders", "[]")); } catch (JSONException e) { return new JSONArray(); } }
+  void remember(String msg) {
+    try { JSONArray old = orders(), n = new JSONArray(); JSONObject o = new JSONObject(); o.put("t", System.currentTimeMillis()); o.put("m", msg); n.put(o); for (int i = 0; i < old.length() && i < 19; i++) n.put(old.get(i)); sp.edit().putString("orders", n.toString()).apply(); } catch (JSONException e) { }
+  }
+  private void config(String s) {
+    inside = num(s, "deliveryInside", inside); outside = num(s, "deliveryOutside", outside);
+    Matcher m = Pattern.compile("phone:\\s*'(\\d{11})'").matcher(s); if (m.find()) phone = m.group(1);
+    m = Pattern.compile("whatsapp:\\s*'(\\d*)'").matcher(s); if (m.find()) whatsapp = m.group(1);
+  }
+  private static long num(String s, String k, long d) { Matcher m = Pattern.compile(k + ":\\s*(\\d{1,6})").matcher(s); return m.find() ? Long.parseLong(m.group(1)) : d; }
+  /** Quietly looks for newer prices, stock and designs on the website. Any failure keeps what is on the phone. */
+  void refresh(final Runnable changed) {
+    final Handler h = new Handler(Looper.getMainLooper());
+    Thread t = new Thread() { public void run() {
+      try {
+        final String js = http("products.js"); final List<Product> l = Product.parse(js); String cfg = ""; try { cfg = http("config.js"); } catch (IOException e) { }
+        final String cf = cfg;
+        if (js.equals(sp.getString("catalog", "")) && cf.equals(sp.getString("config", ""))) return;
+        h.post(new Runnable() { public void run() {
+          sp.edit().putString("catalog", js).putString("config", cf).apply(); all = l; config(cf);
+          for (Iterator<String> i = bag.keySet().iterator(); i.hasNext();) if (get(i.next()) == null) i.remove();
+          for (Iterator<String> i = fav.iterator(); i.hasNext();) if (get(i.next()) == null) i.remove();
+          changed.run();
+        } });
+      } catch (Exception e) { }
+    } }; t.setDaemon(true); t.start();
+  }
+  private static String http(String f) throws IOException {
+    HttpURLConnection u = (HttpURLConnection) new URL(SITE + f).openConnection(); u.setConnectTimeout(8000); u.setReadTimeout(8000);
+    try { if (u.getResponseCode() != 200) throw new IOException("" + u.getResponseCode()); return read(u.getInputStream()); } finally { u.disconnect(); }
+  }
+}

@@ -1,0 +1,266 @@
+package bd.luxurytouch.app;
+import android.animation.ArgbEvaluator;
+import android.app.Activity;
+import android.content.*;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.net.Uri;
+import android.os.*;
+import android.text.InputType;
+import android.view.*;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.*;
+import java.util.*;
+import org.json.*;
+
+public final class MainActivity extends Activity {
+  static final int WINE = 0xFF3A0B25, INK = 0xFF21091A, SOFT = 0xFF6D5564, LINE = 0xFFE4D9E0, PINK = 0xFFD3146F, WHITE = 0xFFFFFFFF, PALE = 0xFFF6F0F4;
+  static final int M = -1, W = -2;
+  Typeface display, body, strong; Shop shop; FrameLayout root, stage, over; LinearLayout nav; Art[] icons = new Art[4]; TextView[] labels = new TextView[4]; TextView badge;
+  int tab, top, bottom, heroAt; String colour = "সব"; final ArrayList<View> stack = new ArrayList<View>(); float d; Toast toast;
+  final int[] scroll = new int[4];
+
+  protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    d = getResources().getDisplayMetrics().density;
+    display = Typeface.createFromAsset(getAssets(), "fonts/display.ttf"); body = Typeface.createFromAsset(getAssets(), "fonts/body.ttf"); strong = Typeface.createFromAsset(getAssets(), "fonts/strong.ttf");
+    shop = new Shop(this);
+    try { Art.init(shop.asset("logo.txt")); } catch (java.io.IOException e) { }
+    root = new FrameLayout(this); root.setBackgroundColor(WHITE);
+    stage = new FrameLayout(this); root.addView(stage, new FrameLayout.LayoutParams(M, M));
+    nav = row(); nav.setBackgroundColor(WHITE); root.addView(nav, new FrameLayout.LayoutParams(M, W, Gravity.BOTTOM));
+    over = new FrameLayout(this); root.addView(over, new FrameLayout.LayoutParams(M, M));
+    buildNav(); setContentView(root);
+    Window w = getWindow(); w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS); w.setStatusBarColor(0);
+    root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() { public WindowInsets onApplyWindowInsets(View v, WindowInsets i) {
+      int nt = i.getSystemWindowInsetTop(), nb = i.getSystemWindowInsetBottom();
+      if (nt != top || nb != bottom) { boolean first = top == 0 && bottom == 0; boolean topChanged = nt != top; top = nt; bottom = nb; insets(first || topChanged); }
+      return i.consumeSystemWindowInsets(); } });
+    if (b != null) { tab = b.getInt("tab"); colour = b.getString("colour", "সব"); }
+    show(tab);
+    if (b == null) { final Intro in = new Intro(this); root.addView(in, new FrameLayout.LayoutParams(M, M)); in.open(); }
+    if (Build.VERSION.SDK_INT >= 33) modernBack();
+    shop.refresh(new Runnable() { public void run() { if (stack.isEmpty() && tab != 3) show(tab); badge(); } });
+  }
+  protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("tab", tab); o.putString("colour", colour); }
+
+  // ---- back ----
+  private void modernBack() {
+    try {
+      Object disp = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(this); final Class<?> cb = Class.forName("android.window.OnBackInvokedCallback");
+      Object px = java.lang.reflect.Proxy.newProxyInstance(cb.getClassLoader(), new Class<?>[]{cb}, new java.lang.reflect.InvocationHandler() { public Object invoke(Object p, java.lang.reflect.Method m, Object[] a) {
+        if (m.getName().equals("onBackInvoked")) back(); else if (m.getName().equals("hashCode")) return System.identityHashCode(p); else if (m.getName().equals("equals")) return p == a[0]; else if (m.getName().equals("toString")) return "back"; return null; } });
+      Class.forName("android.window.OnBackInvokedDispatcher").getMethod("registerOnBackInvokedCallback", int.class, cb).invoke(disp, 0, px);
+    } catch (Exception e) { }
+  }
+  public void onBackPressed() { back(); }
+  void back() {
+    if (over.getChildCount() > 0) { closeSheet(); return; }
+    if (!stack.isEmpty()) { pop(); return; }
+    if (tab != 0) { show(0); return; }
+    finish();
+  }
+
+  // ---- small builders ----
+  int dp(float v) { return Math.round(v * d); }
+  LinearLayout col() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
+  LinearLayout row() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); return l; }
+  TextView text(String s, float sp, int color, Typeface f) { TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setTypeface(f); t.setLineSpacing(0, f == display ? .98f : 1.1f); return t; }
+  LinearLayout.LayoutParams lp(int w, int h, float l, float t, float r, float b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h); p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p; }
+  LinearLayout.LayoutParams wt(int h, float l, float t, float r, float b) { LinearLayout.LayoutParams p = lp(0, h, l, t, r, b); p.weight = 1; return p; }
+  Drawable box(int fill, int stroke) { GradientDrawable g = new GradientDrawable(); g.setColor(fill); if (stroke != 0) g.setStroke(dp(1.4f), stroke); return g; }
+  Drawable press(int fill, int stroke, int ripple) { return new RippleDrawable(android.content.res.ColorStateList.valueOf(ripple), box(fill, stroke), box(WHITE, 0)); }
+  TextView btn(String s, int fill, int ink, int stroke, Tap t) { TextView b = text(s, 17, ink, strong); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(54)); b.setPadding(dp(18), dp(6), dp(18), dp(6)); b.setBackground(press(fill, stroke, 0x33D3146F)); b.setOnClickListener(t); return b; }
+  Art icon(int kind, int color, int size, String label, Tap t) { Art a = new Art(this, kind, color); int p = dp((48 - size) / 2f); a.setPadding(p, p, p, p); a.setContentDescription(label); if (t != null) a.setOnClickListener(t); return a; }
+  ScrollView scroller(View v) { ScrollView s = new ScrollView(this); s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
+  void say(String s) { if (toast != null) toast.cancel(); toast = Toast.makeText(this, s, Toast.LENGTH_SHORT); toast.show(); }
+  void lightBar(boolean darkIcons) {
+    int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN; if (darkIcons && Build.VERSION.SDK_INT >= 23) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+    if (Build.VERSION.SDK_INT >= 26) { f |= 0x10; getWindow().setNavigationBarColor(WHITE); } else getWindow().setNavigationBarColor(WINE);
+    if (Build.VERSION.SDK_INT < 23 && darkIcons) getWindow().setStatusBarColor(0x66000000); else getWindow().setStatusBarColor(0);
+    root.setSystemUiVisibility(f);
+  }
+
+  // ---- navigation ----
+  void buildNav() {
+    String[] n = {"হোম", "কালেকশন", "পছন্দ", "ব্যাগ"}; int[] k = {Art.HOME, Art.GRID, Art.HEART, Art.BAG};
+    for (int i = 0; i < 4; i++) {
+      final int at = i; FrameLayout f = new FrameLayout(this); LinearLayout c = col(); c.setGravity(Gravity.CENTER_HORIZONTAL); c.setPadding(0, dp(9), 0, dp(7));
+      icons[i] = new Art(this, k[i], SOFT); c.addView(icons[i], new LinearLayout.LayoutParams(dp(25), dp(25))); labels[i] = text(n[i], 12.5f, SOFT, strong); labels[i].setGravity(Gravity.CENTER); c.addView(labels[i], new LinearLayout.LayoutParams(W, W));
+      f.addView(c, new FrameLayout.LayoutParams(M, W)); f.setContentDescription(n[i]);
+      if (i == 3) { badge = text("", 12, WHITE, strong); badge.setGravity(Gravity.CENTER); badge.setBackgroundColor(PINK); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(19), dp(19), Gravity.CENTER_HORIZONTAL | Gravity.TOP); p.setMargins(dp(26), dp(5), 0, 0); f.addView(badge, p); }
+      f.setOnClickListener(new Tap() { void go() { if (tab == at && stack.isEmpty()) { View s = stage.getChildAt(0); if (s instanceof ScrollView) ((ScrollView) s).smoothScrollTo(0, 0); } else show(at); } });
+      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, W); p.weight = 1; nav.addView(f, p);
+    }
+    badge();
+  }
+  void badge() { int n = shop.count(); badge.setText(Shop.bn(n)); badge.setVisibility(n > 0 ? View.VISIBLE : View.GONE); }
+  void insets(boolean rebuild) { nav.setPadding(0, 0, 0, Math.min(bottom, dp(60))); boolean typing = bottom > dp(120); nav.setVisibility(typing || !stack.isEmpty() ? View.GONE : View.VISIBLE); if (rebuild && stack.isEmpty()) show(tab); else for (int i = 0; i < stage.getChildCount(); i++) stage.getChildAt(i).setPadding(0, 0, 0, bottomPad(typing)); }
+  int bottomPad(boolean typing) { return !stack.isEmpty() ? bottom : typing ? bottom : dp(62) + bottom; }
+  void show(int t) {
+    hideKeys(); View old = stage.getChildAt(0); if (old instanceof ScrollView && stack.isEmpty()) scroll[tab] = old.getScrollY();
+    boolean same = t == tab; stack.clear(); stage.removeAllViews(); tab = t; nav.setVisibility(View.VISIBLE);
+    final View v = t == 0 ? home() : t == 1 ? collection() : t == 2 ? saved() : bag();
+    v.setPadding(0, 0, 0, bottomPad(false)); stage.addView(v, new FrameLayout.LayoutParams(M, M));
+    final int y = scroll[t]; if (y > 0 && t < 3) v.post(new Runnable() { public void run() { v.scrollTo(0, y); } });
+    if (!same) { v.setAlpha(0); v.animate().alpha(1).setDuration(180).start(); }
+    for (int i = 0; i < 4; i++) { icons[i].set(i == t ? WINE : SOFT, i == t); labels[i].setTextColor(i == t ? WINE : SOFT); }
+    lightBar(t != 0); badge();
+  }
+  void push(View v, boolean darkIcons) {
+    hideKeys(); View s = stage.getChildAt(0); if (stack.isEmpty() && s instanceof ScrollView) scroll[tab] = s.getScrollY();
+    stack.add(v); v.setPadding(0, 0, 0, bottom); stage.addView(v, new FrameLayout.LayoutParams(M, M)); nav.setVisibility(View.GONE); lightBar(darkIcons);
+    v.setTranslationX(getResources().getDisplayMetrics().widthPixels); v.animate().translationX(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2.2f)).start();
+  }
+  void pop() {
+    final View v = stack.remove(stack.size() - 1);
+    if (stack.isEmpty()) { nav.setVisibility(View.VISIBLE); lightBar(tab != 0); if (tab == 2) { stage.removeAllViews(); show(2); return; } }
+    v.animate().translationX(v.getWidth()).setDuration(240).withEndAction(new Runnable() { public void run() { stage.removeView(v); } }).start();
+  }
+  void hideKeys() { View f = getCurrentFocus(); if (f != null) { ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0); f.clearFocus(); } }
+
+  // ---- home ----
+  View home() {
+    LinearLayout c = col(); final LinearLayout hero = col(); final List<Product> hs = new ArrayList<Product>(); for (Product p : shop.all) if (p.inStock && hs.size() < 6) hs.add(p); if (hs.isEmpty()) hs.add(shop.all.get(0));
+    hero.setPadding(0, top, 0, dp(26)); hero.setBackgroundColor(hs.get(0).tone);
+    FrameLayout bar = new FrameLayout(this); Art lg = new Art(this, Art.LOGO, WHITE); lg.setContentDescription("Luxury Touch"); bar.addView(lg, new FrameLayout.LayoutParams(dp(56), dp(56), Gravity.LEFT | Gravity.CENTER_VERTICAL));
+    TextView call = text("মেসেজ দিন", 16, WHITE, strong); call.setGravity(Gravity.CENTER); call.setMinHeight(dp(48)); call.setOnClickListener(new Tap() { void go() { open("https://m.me/" + shop.messenger); } }); bar.addView(call, new FrameLayout.LayoutParams(W, W, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
+    hero.addView(bar, lp(M, dp(64), 20, 6, 20, 0));
+    final TextView name = text(hs.get(0).name, 46, WHITE, display), sub = text(hs.get(0).desc, 16.5f, 0xF2FFFFFF, body); sub.setMinLines(2); sub.setMaxLines(3);
+    final LinearLayout dots = row(); final ArgbEvaluator mix = new ArgbEvaluator();
+    for (int i = 0; i < hs.size(); i++) { View v = new View(this); v.setBackgroundColor(WHITE); v.setAlpha(i == 0 ? 1 : .35f); dots.addView(v, wt(dp(3), 0, 0, i == hs.size() - 1 ? 0 : 5, 0)); }
+    final Door door = new Door(this, hs, new Door.Turn() {
+      public void at(int a, int b, float t) { hero.setBackgroundColor((Integer) mix.evaluate(t, hs.get(a).tone, hs.get(b).tone)); float f = Math.abs(1 - 2 * t); name.setAlpha(f); sub.setAlpha(f); Product p = hs.get(t > .5f ? b : a); if (!name.getText().toString().equals(p.name)) { name.setText(p.name); sub.setText(p.desc); } }
+      public void settled(int i) { heroAt = i; for (int k = 0; k < dots.getChildCount(); k++) dots.getChildAt(k).setAlpha(k == i ? 1 : .35f); } });
+    door.setOnClickListener(new Tap() { void go() { product(hs.get(door.index())); } });
+    int sh = getResources().getDisplayMetrics().heightPixels; hero.addView(door, lp(M, Math.max(dp(270), (int) (sh * .425f)), 20, 6, 20, 0));
+    hero.addView(dots, lp(M, dp(3), 22, 16, 22, 0)); hero.addView(name, lp(M, W, 22, 12, 22, 0)); hero.addView(sub, lp(M, W, 22, 2, 22, 0));
+    LinearLayout act = row(); act.addView(btn("ডিজাইনটা দেখুন", WHITE, INK, 0, new Tap() { void go() { product(hs.get(door.index())); } }), wt(W, 0, 0, 10, 0));
+    act.addView(btn("পরের দরজা", 0, WHITE, 0x99FFFFFF, new Tap() { void go() { door.go((door.index() + 1) % hs.size()); } }), wt(W, 0, 0, 0, 0)); hero.addView(act, lp(M, W, 22, 16, 22, 0));
+    c.addView(hero);
+
+    c.addView(text("নতুন কালেকশন", 34, INK, display), lp(M, W, 22, 40, 22, 14));
+    HorizontalScrollView hv = new HorizontalScrollView(this); hv.setHorizontalScrollBarEnabled(false); hv.setClipToPadding(false); hv.setPadding(dp(22), 0, dp(16), 0); LinearLayout strip = row();
+    int n = 0; for (Product p : shop.all) if (n++ >= 3) strip.addView(card(p, dp(196), dp(250), false), new LinearLayout.LayoutParams(dp(202), W)); hv.addView(strip); c.addView(hv);
+
+    c.addView(text("রং ধরে খুঁজুন", 34, INK, display), lp(M, W, 22, 44, 22, 14));
+    List<String> cs = colours(); LinearLayout r = null; int k = 0;
+    for (final String x : cs) { if (x.equals("সব")) continue; if (k % 2 == 0) { r = row(); c.addView(r); }
+      Product p = null; for (Product q : shop.all) if (q.colour.equals(x)) { p = q; break; }
+      FrameLayout f = new FrameLayout(this); f.addView(new Img(this, p.images.get(Math.min(2, p.images.size() - 1))), new FrameLayout.LayoutParams(M, M)); TextView t = text(x, 24, WHITE, display); t.setBackgroundColor(p.tone); t.setPadding(dp(16), dp(5), dp(18), dp(7)); f.addView(t, new FrameLayout.LayoutParams(W, W, Gravity.LEFT | Gravity.BOTTOM));
+      f.setContentDescription(x); f.setOnClickListener(new Tap() { void go() { colour = x; scroll[1] = 0; show(1); } }); r.addView(f, wt(dp(150), k % 2 == 0 ? 0 : 2, 0, k % 2 == 0 ? 2 : 0, 4)); k++; }
+    if (k % 2 == 1) { TextView all = btn("সব দেখুন", WINE, WHITE, 0, new Tap() { void go() { colour = "সব"; scroll[1] = 0; show(1); } }); all.setTextSize(20); r.addView(all, wt(dp(150), 2, 0, 0, 4)); }
+
+    LinearLayout ft = col(); ft.setBackgroundColor(INK); ft.setPadding(dp(22), dp(44), dp(22), dp(40)); ft.addView(new Art(this, Art.LOGO, WHITE), new LinearLayout.LayoutParams(dp(130), dp(127)));
+    ft.addView(text("পূর্ব বারিধারা, ঢাকা", 17, 0xFFE9D6E1, body), lp(M, W, 0, 18, 0, 14));
+    LinearLayout fr = row(); fr.addView(btn("কল করুন", 0, WHITE, 0x88FFFFFF, new Tap() { void go() { open("tel:" + shop.phone); } }), wt(W, 0, 0, 10, 0)); fr.addView(btn("Facebook", 0, WHITE, 0x88FFFFFF, new Tap() { void go() { open("https://www.facebook.com/luxurytouchdress"); } }), wt(W, 0, 0, 0, 0)); ft.addView(fr);
+    c.addView(ft, lp(M, W, 0, 36, 0, 0));
+    return scroller(c);
+  }
+  View card(final Product p, int w, int h, boolean big) {
+    LinearLayout c = col(); FrameLayout f = new FrameLayout(this); f.addView(new Img(this, p.images.get(0)), new FrameLayout.LayoutParams(M, M));
+    final Art ht = icon(Art.HEART, WHITE, 22, "পছন্দে রাখুন", null); heart(ht, p, true); ht.setOnClickListener(new Tap() { void go() { flip(p); heart(ht, p, true); if (tab == 2 && stack.isEmpty()) show(2); } }); f.addView(ht, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP));
+    c.addView(f, new LinearLayout.LayoutParams(w, h)); c.addView(text(p.name, big ? 28 : 21, INK, display), lp(M, W, 10, 8, 4, 0)); c.addView(text(Shop.price(p), 14.5f, SOFT, body), lp(M, W, 10, 0, 4, 22));
+    c.setOnClickListener(new Tap() { void go() { product(p); } }); return c;
+  }
+  void flip(Product p) { if (!shop.fav.remove(p.id)) { shop.fav.add(p.id); say("পছন্দের তালিকায় রাখা হলো"); } shop.save(); }
+  void heart(Art a, Product p, boolean chip) { boolean on = shop.fav.contains(p.id); a.set(on ? PINK : INK, on); a.setBackgroundColor(chip ? 0xE6FFFFFF : 0); a.setContentDescription(on ? "পছন্দ থেকে সরান" : "পছন্দে রাখুন"); }
+  List<String> colours() { LinkedHashSet<String> s = new LinkedHashSet<String>(); s.add("সব"); for (Product p : shop.all) s.add(p.colour); return new ArrayList<String>(s); }
+  void grid(LinearLayout c, List<Product> l, boolean feature) {
+    int half = getResources().getDisplayMetrics().widthPixels / 2 - dp(2), i = 0; 
+    while (i < l.size()) {
+      boolean big = feature && (i % 5 == 0) || i == l.size() - 1;
+      if (big) { c.addView(card(l.get(i), M, dp(400), true)); i++; }
+      else { LinearLayout r = row(); r.addView(card(l.get(i), half, dp(232), false), new LinearLayout.LayoutParams(half, W)); r.addView(card(l.get(i + 1), half, dp(232), false), lp(half, W, 4, 0, 0, 0)); c.addView(r); i += 2; }
+    }
+  }
+
+  // ---- collection / saved ----
+  View collection() {
+    LinearLayout c = col(); c.setPadding(0, top, 0, 0); c.addView(text("কালেকশন", 44, INK, display), lp(M, W, 22, 14, 22, 2));
+    HorizontalScrollView hs = new HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false); hs.setClipToPadding(false); hs.setPadding(dp(12), 0, dp(12), 0); LinearLayout r = row(); if (!colours().contains(colour)) colour = "সব";
+    for (final String x : colours()) { boolean on = x.equals(colour); LinearLayout b = col(); TextView t = text(x, 17, on ? INK : SOFT, strong); t.setGravity(Gravity.CENTER); t.setMinHeight(dp(44)); b.addView(t, new LinearLayout.LayoutParams(W, W)); View u = new View(this); u.setBackgroundColor(on ? PINK : 0); b.addView(u, new LinearLayout.LayoutParams(M, dp(3))); b.setOnClickListener(new Tap() { void go() { colour = x; scroll[1] = 0; stage.removeAllViews(); show(1); } }); r.addView(b, lp(W, W, 10, 0, 10, 0)); }
+    hs.addView(r); c.addView(hs, lp(M, W, 0, 0, 0, 14));
+    List<Product> l = new ArrayList<Product>(); for (Product p : shop.all) if (colour.equals("সব") || p.colour.equals(colour)) l.add(p);
+    if (colour.equals("সব") && l.size() > 5) Collections.swap(l, 0, 5); grid(c, l, true); return scroller(c);
+  }
+  View saved() {
+    LinearLayout c = col(); c.setPadding(0, top, 0, 0); c.addView(text("আপনার পছন্দ", 44, INK, display), lp(M, W, 22, 14, 22, 14)); List<Product> l = new ArrayList<Product>(); for (String id : shop.fav) l.add(0, shop.get(id));
+    if (l.isEmpty()) empty(c, "কোনো ডিজাইনের হার্টে চাপ দিলে সেটা এখানে থাকবে।"); else grid(c, l, false); return scroller(c);
+  }
+  void empty(LinearLayout c, String s) { c.addView(text(s, 18, SOFT, body), lp(M, W, 22, 0, 22, 22)); c.addView(btn("কালেকশন দেখুন", WINE, WHITE, 0, new Tap() { void go() { show(1); } }), lp(M, W, 22, 0, 22, 0)); c.addView(new Img(this, shop.all.get(1).images.get(1)), lp(M, dp(360), 0, 36, 0, 0)); }
+
+  // ---- product ----
+  void product(final Product p) {
+    LinearLayout page = col(); page.setBackgroundColor(WHITE); LinearLayout c = col(); FrameLayout ph = new FrameLayout(this); final Pager pg = new Pager(this); final int n = p.images.size(); final LinearLayout dots = row();
+    for (int i = 0; i < n; i++) { final String im = p.images.get(i); Img v = new Img(this, im); v.setContentDescription(p.name + ", ছবি " + Shop.bn(i + 1)); v.setOnClickListener(new Tap() { void go() { zoom(im); } }); pg.row.addView(v, new LinearLayout.LayoutParams(M, M)); View o = new View(this); o.setBackgroundColor(i == 0 ? PINK : LINE); dots.addView(o, wt(dp(3), 0, 0, 0, 0)); }
+    pg.page = new Pager.Page() { public void at(int i) { for (int k = 0; k < n; k++) dots.getChildAt(k).setBackgroundColor(k == i ? PINK : LINE); } };
+    ph.addView(pg, new FrameLayout.LayoutParams(M, M));
+    Art bk = icon(Art.BACK, INK, 22, "ফিরে যান", new Tap() { void go() { back(); } }); bk.setBackgroundColor(0xE6FFFFFF); FrameLayout.LayoutParams q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.LEFT | Gravity.TOP); q.setMargins(dp(14), top + dp(10), 0, 0); ph.addView(bk, q);
+    final Art ht = icon(Art.HEART, INK, 22, "", null); heart(ht, p, true); ht.setOnClickListener(new Tap() { void go() { flip(p); heart(ht, p, true); } }); q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(14), 0); ph.addView(ht, q);
+    Art sh = icon(Art.SHARE, INK, 22, "শেয়ার করুন", new Tap() { void go() { Intent s = new Intent(Intent.ACTION_SEND); s.setType("text/plain"); s.putExtra(Intent.EXTRA_TEXT, p.name + " (" + p.code + "), Luxury Touch\nhttps://www.facebook.com/luxurytouchdress"); startActivity(Intent.createChooser(s, "শেয়ার করুন")); } }); sh.setBackgroundColor(0xE6FFFFFF); q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(66), 0); ph.addView(sh, q);
+    c.addView(ph, new LinearLayout.LayoutParams(M, Math.min(getResources().getDisplayMetrics().widthPixels * 5 / 4, getResources().getDisplayMetrics().heightPixels * 6 / 10))); c.addView(dots, new LinearLayout.LayoutParams(M, dp(3)));
+    c.addView(text(p.name, 46, INK, display), lp(M, W, 22, 20, 22, 0));
+    LinearLayout pr = row(); pr.addView(text(Shop.price(p), 20, p.price > 0 ? PINK : INK, strong), new LinearLayout.LayoutParams(W, W)); if (p.price > 0 && p.oldPrice > p.price) { TextView o = text(Shop.taka(p.oldPrice), 17, SOFT, body); o.setPaintFlags(o.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG); pr.addView(o, lp(W, W, 10, 2, 0, 0)); } c.addView(pr, lp(M, W, 22, 4, 22, 0));
+    c.addView(text(p.desc, 17.5f, 0xFF46303D, body), lp(M, W, 22, 12, 22, 20));
+    for (String[] x : p.pieces) { LinearLayout r = row(); r.setGravity(Gravity.CENTER_VERTICAL); r.setBackgroundColor(PALE); final String im = x[2]; Img v = new Img(this, im); v.setOnClickListener(new Tap() { void go() { zoom(im); } }); r.addView(v, new LinearLayout.LayoutParams(dp(128), dp(138))); LinearLayout t = col(); t.addView(text(x[0], 26, INK, display)); t.addView(text(x[1], 16, SOFT, body)); r.addView(t, wt(W, 18, 0, 16, 0)); c.addView(r, lp(M, W, 0, 0, 0, 3)); }
+    c.addView(text("কোড " + p.code + (p.stitch.length() > 0 ? "\n" + p.stitch : ""), 16, SOFT, body), lp(M, W, 22, 16, 22, 4));
+    c.addView(btn("এই ডিজাইন নিয়ে মেসেজ দিন", WHITE, WINE, WINE, new Tap() { void go() { open("https://m.me/" + shop.messenger + "?text=" + Uri.encode(p.code + " " + p.name + " ডিজাইনটার ব্যাপারে জানতে চাই।")); } }), lp(M, W, 22, 14, 22, 26));
+    ScrollView s = scroller(c); LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(M, 0); sp.weight = 1; page.addView(s, sp);
+    LinearLayout bar = row(); bar.setBackgroundColor(WHITE); bar.setPadding(dp(16), dp(10), dp(16), dp(10));
+    if (p.inStock) { bar.addView(btn("ব্যাগে রাখুন", WHITE, WINE, WINE, new Tap() { void go() { shop.add(p, 1); badge(); say("ব্যাগে রাখা হয়েছে"); } }), wt(W, 0, 0, 10, 0)); bar.addView(btn("অর্ডার করুন", WINE, WHITE, 0, new Tap() { void go() { if (!shop.bag.containsKey(p.id)) shop.add(p, 1); show(3); } }), wt(W, 0, 0, 0, 0)); }
+    else bar.addView(btn("স্টকে এলে জানতে মেসেজ দিন", WINE, WHITE, 0, new Tap() { void go() { open("https://m.me/" + shop.messenger + "?text=" + Uri.encode(p.code + " " + p.name + " স্টকে এলে জানাবেন।")); } }), wt(W, 0, 0, 0, 0));
+    page.addView(bar, new LinearLayout.LayoutParams(M, W)); push(page, true);
+  }
+  void zoom(String im) { FrameLayout f = new FrameLayout(this); f.setBackgroundColor(0xFF160510); f.addView(new Zoom(this, im), new FrameLayout.LayoutParams(M, M)); Art x = icon(Art.CLOSE, INK, 20, "বন্ধ করুন", new Tap() { void go() { back(); } }); x.setBackgroundColor(WHITE); FrameLayout.LayoutParams q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(14), 0); f.addView(x, q); push(f, false); }
+
+  // ---- bag ----
+  View bag() {
+    final LinearLayout c = col(); c.setPadding(0, top, 0, dp(30)); c.addView(text(shop.bag.isEmpty() ? "ব্যাগ খালি" : "আপনার ব্যাগ", 44, INK, display), lp(M, W, 22, 14, 22, 14));
+    if (shop.bag.isEmpty()) { empty(c, "পছন্দের ডিজাইন ব্যাগে রাখলে এখান থেকেই অর্ডার করতে পারবেন।"); history(c); return scroller(c); }
+    final boolean[] out = {shop.sp.getBoolean("out", false)}; final TextView sum = text(shop.totalLine(out[0]), 17, INK, body);
+    for (final String id : new ArrayList<String>(shop.bag.keySet())) {
+      final Product p = shop.get(id); LinearLayout r = row(); Img im = new Img(this, p.images.get(0)); im.setOnClickListener(new Tap() { void go() { product(p); } }); r.addView(im, new LinearLayout.LayoutParams(dp(112), dp(138))); LinearLayout t = col(); t.addView(text(p.name, 25, INK, display)); t.addView(text(Shop.price(p), 15, SOFT, body));
+      LinearLayout q = row(); q.setGravity(Gravity.CENTER_VERTICAL); q.setBackground(box(WHITE, 0xFFBBA8B3)); final TextView num = text(Shop.bn(shop.bag.get(id)), 18, INK, strong); num.setGravity(Gravity.CENTER);
+      q.addView(step("–", "কমান", id, -1, num, sum, out), new LinearLayout.LayoutParams(dp(46), dp(46))); q.addView(num, new LinearLayout.LayoutParams(dp(34), W)); q.addView(step("+", "বাড়ান", id, 1, num, sum, out), new LinearLayout.LayoutParams(dp(46), dp(46)));
+      LinearLayout a = row(); a.setGravity(Gravity.CENTER_VERTICAL); a.addView(q, new LinearLayout.LayoutParams(W, W)); TextView rm = text("সরান", 16, SOFT, strong); rm.setGravity(Gravity.CENTER); rm.setMinHeight(dp(46)); rm.setOnClickListener(new Tap() { void go() { shop.bag.remove(id); shop.save(); show(3); } }); a.addView(rm, lp(W, W, 18, 0, 0, 0)); t.addView(a, lp(W, W, 0, 10, 0, 0)); r.addView(t, wt(W, 16, 2, 12, 0)); c.addView(r, lp(M, W, 0, 0, 0, 4)); }
+    c.addView(sum, lp(M, W, 22, 14, 22, 0));
+    c.addView(text("কোথায় পাঠাব?", 34, INK, display), lp(M, W, 22, 34, 22, 8));
+    final EditText name = field(c, "আপনার নাম", "name", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME | InputType.TYPE_TEXT_FLAG_CAP_WORDS), ph = field(c, "মোবাইল নম্বর", "phone", InputType.TYPE_CLASS_PHONE);
+    final LinearLayout ar = row(); final TextView[] ab = new TextView[2];
+    for (int i = 0; i < 2; i++) { final boolean o = i == 1; ab[i] = btn(o ? "ঢাকার বাইরে" : "ঢাকার ভেতরে", 0, INK, 0, null); ab[i].setOnClickListener(new Tap() { void go() { out[0] = o; shop.sp.edit().putBoolean("out", o).apply(); area(ab, o); sum.setText(shop.totalLine(o)); } }); ar.addView(ab[i], wt(W, 0, 0, 0, 0)); } area(ab, out[0]); c.addView(ar, lp(M, W, 22, 16, 22, 0));
+    final EditText addr = field(c, "পুরো ঠিকানা (বাসা, রোড, এলাকা, জেলা)", "addr", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS), note = field(c, "কিছু বলার থাকলে", "", InputType.TYPE_CLASS_TEXT); addr.setMinLines(2); addr.setGravity(Gravity.TOP);
+    c.addView(btn("অর্ডার মেসেজ তৈরি করুন", WINE, WHITE, 0, new Tap() { void go() {
+      String n = name.getText().toString().trim(), t = Shop.en(ph.getText().toString()).replaceAll("[\\s-]", "").replaceAll("^\\+?88", ""), a = addr.getText().toString().trim();
+      if (n.isEmpty()) { bad(name, "নাম লিখুন"); return; } if (!t.matches("01[3-9]\\d{8}")) { bad(ph, "১১ সংখ্যার মোবাইল নম্বর লিখুন"); return; } if (a.length() < 8) { bad(addr, "বাসা, রোড ও এলাকা সহ ঠিকানা লিখুন"); return; }
+      shop.sp.edit().putString("me-name", n).putString("me-phone", t).putString("me-addr", a).apply(); hideKeys(); sheet(shop.message(n, t, out[0], a, note.getText().toString().trim()), true); } }), lp(M, W, 22, 24, 22, 0));
+    history(c); return scroller(c);
+  }
+  TextView step(String s, String label, final String id, final int by, final TextView num, final TextView sum, final boolean[] out) { TextView b = text(s, 22, INK, body); b.setGravity(Gravity.CENTER); b.setContentDescription(label); b.setOnClickListener(new Tap() { void go() { int n = Math.max(1, Math.min(9, shop.bag.get(id) + by)); shop.bag.put(id, n); shop.save(); num.setText(Shop.bn(n)); sum.setText(shop.totalLine(out[0])); badge(); } }); return b; }
+  void area(TextView[] b, boolean out) { for (int i = 0; i < 2; i++) { boolean on = out == (i == 1); b[i].setBackground(press(on ? WINE : WHITE, on ? WINE : 0xFFBBA8B3, 0x33D3146F)); b[i].setTextColor(on ? WHITE : INK); b[i].setSelected(on); } }
+  EditText field(LinearLayout c, String label, String key, int type) { TextView l = text(label, 16, INK, strong); c.addView(l, lp(M, W, 22, 14, 22, 4)); EditText e = new EditText(this); e.setId(View.generateViewId()); l.setLabelFor(e.getId()); e.setTypeface(body); e.setTextSize(17); e.setTextColor(INK); e.setInputType(type); e.setTypeface(body); e.setBackground(box(WHITE, 0xFFBBA8B3)); e.setPadding(dp(14), dp(12), dp(14), dp(12)); e.setMinHeight(dp(54)); if (key.length() > 0) e.setText(shop.sp.getString("me-" + key, "")); c.addView(e, lp(M, W, 22, 0, 22, 0)); return e; }
+  void bad(EditText e, String s) { e.requestFocus(); e.setError(s); say(s); }
+  void history(LinearLayout c) {
+    JSONArray o = shop.orders(); if (o.length() == 0) return; c.addView(text("আগের অর্ডার মেসেজ", 30, INK, display), lp(M, W, 22, 44, 22, 8));
+    for (int i = 0; i < o.length(); i++) { JSONObject x = o.optJSONObject(i); if (x == null) continue; final String m = x.optString("m"); String when = Shop.bn(new java.text.SimpleDateFormat("dd/MM/yyyy", Locale.US).format(new Date(x.optLong("t")))); String[] ln = m.split("\n"); TextView t = text(when + "\n" + (ln.length > 2 ? ln[2] : ""), 16, INK, body); t.setPadding(dp(18), dp(14), dp(18), dp(14)); t.setBackground(press(PALE, 0, 0x22D3146F)); t.setOnClickListener(new Tap() { void go() { sheet(m, false); } }); c.addView(t, lp(M, W, 22, 0, 22, 6)); }
+  }
+
+  // ---- send ----
+  void sheet(final String msg, final boolean fresh) {
+    over.removeAllViews(); final View dim = new View(this); dim.setBackgroundColor(0xCC21091A); dim.setOnClickListener(new Tap() { void go() { closeSheet(); } }); over.addView(dim, new FrameLayout.LayoutParams(M, M));
+    LinearLayout c = col(); c.setPadding(dp(22), dp(24), dp(22), dp(18) + bottom); c.setBackgroundColor(WHITE); c.setClickable(true);
+    c.addView(text(fresh ? "শেষ ধাপ: মেসেজটা পাঠান" : "এই মেসেজটা আবার পাঠান", 32, INK, display)); c.addView(text("মেসেজ তৈরি আছে, আপনি শুধু সেন্ড করবেন। আমরা উত্তর দিয়ে কনফার্ম করব।", 16.5f, SOFT, body), lp(M, W, 0, 4, 0, 14));
+    TextView t = text(msg, 15.5f, INK, body); t.setTextIsSelectable(true); t.setPadding(dp(14), dp(12), dp(14), dp(12)); ScrollView s = scroller(t); s.setBackgroundColor(PALE); c.addView(s, new LinearLayout.LayoutParams(M, dp(196)));
+    if (shop.whatsapp.length() > 0) c.addView(btn("WhatsApp-এ পাঠান", WINE, WHITE, 0, new Tap() { void go() { sent(msg, fresh); open("https://wa.me/" + shop.whatsapp + "?text=" + Uri.encode(msg)); } }), lp(M, W, 0, 14, 0, 0));
+    c.addView(btn("Messenger-এ পাঠান", WHITE, WINE, WINE, new Tap() { void go() { sent(msg, fresh); copy(msg); say("মেসেজ কপি হয়েছে। চ্যাটে না দেখালে পেস্ট করুন।"); open("https://m.me/" + shop.messenger + "?text=" + Uri.encode(msg)); } }), lp(M, W, 0, 10, 0, 0));
+    LinearLayout r = row(); r.addView(btn("SMS করুন", WHITE, WINE, WINE, new Tap() { void go() { sent(msg, fresh); Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + shop.phone)); i.putExtra("sms_body", msg); launch(i); } }), wt(W, 0, 0, 10, 0)); r.addView(btn("কপি করুন", WHITE, WINE, WINE, new Tap() { void go() { copy(msg); say("কপি হয়েছে"); } }), wt(W, 0, 0, 0, 0)); c.addView(r, lp(M, W, 0, 10, 0, 0));
+    if (fresh) { TextView done = text("পাঠানো হয়ে গেছে, ব্যাগ খালি করুন", 16, SOFT, strong); done.setGravity(Gravity.CENTER); done.setMinHeight(dp(50)); done.setOnClickListener(new Tap() { void go() { sent(msg, true); shop.bag.clear(); shop.save(); closeSheet(); } }); c.addView(done, lp(M, W, 0, 6, 0, 0)); }
+    over.addView(c, new FrameLayout.LayoutParams(M, W, Gravity.BOTTOM)); dim.setAlpha(0); dim.animate().alpha(1).setDuration(200).start(); c.setTranslationY(dp(500)); c.animate().translationY(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2)).start();
+  }
+  /** Keeps a copy on the phone. The bag stays until the customer clears it, because only they know if it was really sent. */
+  void sent(String msg, boolean fresh) { JSONObject last = shop.orders().optJSONObject(0); if (fresh && (last == null || !msg.equals(last.optString("m")))) shop.remember(msg); }
+  void closeSheet() { over.removeAllViews(); if (tab == 3 && stack.isEmpty()) show(3); }
+  void copy(String s) { ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("order", s)); }
+  void open(String u) { launch(new Intent(u.startsWith("tel:") ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, Uri.parse(u))); }
+  void launch(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { say("এই ফোনে খোলা গেল না। কল করুন " + shop.phone); } }
+}

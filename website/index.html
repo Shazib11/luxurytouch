@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Luxury Touch</title>
+<meta name="claude:search" content="Online shop for Luxury Touch, a women's three-piece dress brand in Dhaka. Shoppers open a door onto each fabric, filter designs by colour, look at the kameez, orna and salwar up close, fill a bag and send the order by WhatsApp or Messenger. Bangla storefront with large textile photos and wine-coloured type; e-commerce, boutique, lookbook.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ঢাকার Luxury Touch-এর থ্রি-পিস কালেকশন। কাপড় কাছ থেকে দেখুন, পছন্দ হলে মেসেজে অর্ডার করুন।">
+<meta name="theme-color" content="#3A0B25">
+<meta property="og:title" content="Luxury Touch"><meta property="og:description" content="থ্রি-পিসের নতুন কালেকশন। কাছ থেকে দেখুন, মেসেজে অর্ডার করুন।"><meta property="og:image" content="https://niboi.com/img/og.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<style>
+header{position:absolute;z-index:20;inset:0 0 auto;color:#fff}
+header .wrap{display:flex;align-items:center;gap:clamp(16px,3vw,40px);height:92px}
+header .logo{margin-right:auto;display:block}header .logo img{height:62px}
+header a{text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+header .bag{gap:8px}.bag b{min-width:26px;height:26px;display:inline-grid;place-items:center;background:#fff;color:var(--ink);font-size:15px;padding:0 6px}
+body.solid header{position:sticky;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}body.solid .bag b{background:var(--wine);color:#fff}
+@media(max-width:640px){header .wrap{height:76px;gap:18px}header .logo img{height:50px}header .ab{display:none}}
+#hero{background:var(--tone);color:#fff;transition:background 1.1s var(--ease);overflow:hidden}
+#hero .wrap{min-height:min(100svh,940px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:5vw;align-items:center;padding-block:110px 48px}
+#hero h1{font-size:clamp(44px,5.6vw,88px);max-width:9em}
+#hero .t{display:grid;gap:26px;justify-items:start}
+#hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+#hero .door{height:min(74svh,700px);width:min(100%,620px);justify-self:end}
+#sw{display:flex;gap:8px;margin-top:10px}#sw button{width:58px;height:74px;clip-path:polygon(0 8%,100% 0,100% 100%,0 92%);opacity:.62;transition:opacity .2s,transform .3s var(--ease)}
+#sw button img{width:100%;height:100%;object-fit:cover}#sw button[aria-pressed=true]{opacity:1;transform:translateY(-8px)}#sw button:hover{opacity:1}
+#now{min-height:60px}#now b{font-family:AD;font-size:26px;line-height:1.2;display:block}#now a{text-underline-offset:5px}
+@media(max-width:860px){#hero .wrap{grid-template-columns:1fr;padding-block:92px 36px;gap:30px;min-height:0}#hero .door{order:-1;height:min(56svh,520px);width:88%;justify-self:center}#hero .t{gap:18px}#hero h1{font-size:clamp(40px,11.4vw,64px)}#sw button{width:52px;height:66px}}
+</style>
+<header><div class="wrap"><a class="logo" href="#top" aria-label="Luxury Touch, প্রথম পাতা"><img id="lg" src="img/logo-white.svg" alt="Luxury Touch" width="64" height="62"></a>
+<a href="#collection">কালেকশন</a><a class="ab" href="#about">আমাদের কথা</a><a class="bag" href="#bag">ব্যাগ <b id="bc">০</b></a></div></header>
+<main id="home">
+<section id="hero"><div class="wrap">
+ <div class="t"><h1>প্রতিটি গল্পের জন্য একটি পোশাক</h1>
+  <div id="now"></div>
+  <div class="cta"><a class="btn white" href="#collection">কালেকশন দেখুন</a><a class="btn glass" id="hm" target="_blank" rel="noopener">মেসেজ দিন</a></div>
+  <div id="sw" role="group" aria-label="কাপড় বেছে নিন"></div></div>
+ <div class="door" id="door"></div>
+</div></section>
+
+<style>
+#collection{padding-block:clamp(56px,8vw,120px) 0}
+#collection .hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:22px;margin-bottom:30px}
+#collection h2,#pieces h2,#how h2{font-size:clamp(34px,4.4vw,62px)}
+#fl{display:flex;flex-wrap:wrap;gap:4px 22px}#fl button{min-height:44px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}#fl button[aria-pressed=true]{color:var(--ink);border-color:var(--pink)}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 6px;grid-auto-flow:dense}
+.card{text-decoration:none;display:block}.card .im{position:relative;overflow:hidden;aspect-ratio:4/5;background:var(--c)}
+.card img{width:100%;height:100%;object-fit:cover}.card img+img{position:absolute;inset:0;opacity:0;transition:opacity .45s}
+@media(hover:hover){.card:hover img+img{opacity:1}}
+.card .tx{padding:14px 12px 0 16px;display:grid;gap:2px}.card h3{font-size:24px}.card .price{color:var(--soft);font-size:16px}
+.card.big{grid-column:span 2;grid-row:span 2}.card.big .im{aspect-ratio:auto;height:calc(100% - 78px);min-height:420px}.card.big h3{font-size:34px}
+#grid .last{grid-column:1/-1}#grid .last .im{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;aspect-ratio:auto;background:none}#grid .last img,#grid .last img+img{position:static;opacity:1;aspect-ratio:4/5}#grid .last h3{font-size:34px}
+#grid.few .big{grid-column:auto;grid-row:auto}#grid.few .big .im{height:auto;aspect-ratio:4/5;min-height:0}#grid.few .big h3{font-size:24px}
+@media(max-width:860px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 4px;margin-inline:calc(-1*max(5vw,18px))}.card h3{font-size:21px}.card.big .im{height:auto;aspect-ratio:1;min-height:0}.card.big h3{font-size:30px}.card.big{grid-row:auto}#grid .last .im{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#grid .last h3{font-size:30px}}
+</style>
+<section id="collection" tabindex="-1"><div class="wrap"><div class="hd"><h2>কালেকশন</h2><div id="fl" role="group" aria-label="রং দিয়ে খুঁজুন"></div></div><div id="grid"></div></div></section>
+
+<style>
+#pieces{background:var(--wine);color:#fff;margin-top:clamp(70px,9vw,140px)}
+#pieces .g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:640px}
+#pieces .ph{position:relative;min-height:380px}#pieces .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pieces .tx{padding:clamp(40px,6vw,96px) max(5vw,20px);display:grid;align-content:center;gap:30px}
+#pt button{display:block;width:100%;text-align:left;padding:18px 0;border-top:1px solid #ffffff40}#pt button:last-child{border-bottom:1px solid #ffffff40}
+#pt b{display:block;font:600 clamp(28px,3vw,40px)/1.2 AD;opacity:.55}#pt span{display:none;color:#F1DCE8}#pt [aria-pressed=true] b{opacity:1}#pt [aria-pressed=true] span{display:block}
+@media(max-width:860px){#pieces .g{grid-template-columns:1fr}#pieces .ph{min-height:112vw}}
+#how{padding-block:clamp(64px,9vw,130px)}#how ol{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+#how li b{display:block;font:600 27px/1.25 AD;margin-bottom:6px}#how li i{font:600 60px/1 AD;color:var(--pink);display:block;margin-bottom:12px}#how li p{color:var(--soft);max-width:30ch}
+@media(max-width:860px){#how ol{grid-template-columns:1fr;gap:28px}#how li{display:grid;grid-template-columns:56px 1fr}#how li i{grid-row:span 2;font-size:48px}}
+#about{position:relative;color:#fff;background:#B3122E}#about>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#about .bx{position:relative;margin-left:auto;background:var(--wine);max-width:640px;padding:clamp(40px,6vw,84px) clamp(24px,5vw,72px);display:grid;gap:24px}#about h2{font-size:clamp(32px,3.6vw,50px)}
+#about dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:18px}#about dt{color:#F1DCE8}#about dd{margin:0;font:600 38px/1.1 AD}
+#about .wrap{padding-block:clamp(120px,12vw,180px) 0}@media(max-width:860px){#about .wrap{padding:86vw 0 0}}
+</style>
+<section id="pieces"><div class="g"><div class="ph"><img id="pi" alt=""></div><div class="tx"><h2>একটা সেটে তিনটা পিস</h2><div id="pt" role="group" aria-label="পিস বেছে নিন"></div><a class="btn white" id="pl" style="justify-self:start">এই সেটটা দেখুন</a></div></div></section>
+<section id="how"><div class="wrap"><h2>অর্ডার করবেন যেভাবে</h2><ol>
+<li><i>১</i><b>পছন্দ করুন</b><p>ডিজাইন খুলে কামিজ, ওড়না আর সালোয়ার কাছ থেকে দেখুন।</p></li>
+<li><i>২</i><b>ঠিকানা লিখুন</b><p>নাম, মোবাইল আর ঠিকানা দিলে অর্ডারের মেসেজ নিজে থেকেই তৈরি হয়ে যাবে।</p></li>
+<li><i>৩</i><b>মেসেজ পাঠান</b><p>WhatsApp বা Messenger-এ সেন্ড করুন। দাম, স্টক আর ডেলিভারি আমরা কনফার্ম করব।</p></li></ol></div></section>
+<section id="about"><img src="img/h_wide.jpg" alt="লাল গোলাপ ডিজাইনের ওড়না" loading="lazy"><div class="wrap"><div class="bx"><h2>পূর্ব বারিধারা, ঢাকা থেকে</h2><p>Luxury Touch মেয়েদের থ্রি-পিসের দোকান। ফেসবুকে শুরু, এখন ওয়েবসাইট আর অ্যাপেও। এখানে যে ছবি দেখছেন, সব আমাদের নিজের কালেকশনের।</p>
+<dl><div><dd>২২ হাজার</dd><dt>ফেসবুক ফলোয়ার</dt></div><div><dd>৮৯ রিভিউ</dd><dt>সবাই রেকমেন্ড করেছেন</dt></div></dl></div></div></section>
+</main>
+
+<style>
+#pd{display:none}#pd .g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#gal button{aspect-ratio:6/7;overflow:hidden}#gal button:first-child{grid-column:span 2;aspect-ratio:1/1}#gal img{width:100%;height:100%;object-fit:cover}
+#inf{padding:clamp(28px,4vw,64px) max(5vw,20px);position:sticky;top:93px;align-self:start;display:grid;gap:22px}
+#inf h1{font-size:clamp(40px,4.4vw,66px)}#inf .price{font-size:24px}#inf .ds{font-size:18px;color:#46303D}
+#inf dl{margin:0;border-top:1px solid var(--line)}#inf dl div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}#inf dt{font-weight:600}#inf dd{margin:0;color:var(--soft)}
+#inf .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#inf .row .btn{flex:1 1 190px}
+#rel{padding-block:clamp(56px,7vw,100px)}#rel h2{font-size:36px;margin-bottom:22px}#rel .r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:860px){#pd .g{grid-template-columns:1fr}#gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none}#gal button,#gal button:first-child{flex:0 0 100%;aspect-ratio:6/7;scroll-snap-align:start}#inf{position:static}#rel .r{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 4px}}
+#dots{display:none;gap:6px;justify-content:center;padding-top:14px}#dots i{width:26px;height:3px;background:var(--line)}#dots i.on{background:var(--pink)}@media(max-width:860px){#dots{display:flex}}
+#zoom{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#160510;overflow:hidden}#zoom .z{width:100%;height:100%;overflow:auto;cursor:zoom-out}#zoom img{width:max(100%,150vh);max-width:none}
+#zoom button{position:fixed;top:16px;right:16px;background:#fff;color:var(--ink);min-height:48px;padding:0 20px;font-weight:600}
+</style>
+<main id="pd"></main>
+<style>
+#bg{display:none;padding-block:clamp(36px,5vw,72px)}#bg h1{font-size:clamp(38px,4.6vw,62px);margin-bottom:28px}#bg .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:start}
+.it{display:grid;grid-template-columns:110px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--line)}.it img{width:110px;height:132px;object-fit:cover}.it h3{font-size:24px}.it .rw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:10px}.it .rm{min-height:44px;text-decoration:underline;color:var(--soft)}
+#sum{border-top:1px solid var(--line);padding-top:18px;font-size:19px}
+@media(max-width:860px){#bg .g{grid-template-columns:1fr}}
+footer{background:var(--ink);color:#fff}footer .wrap{padding-block:clamp(48px,6vw,90px);display:grid;grid-template-columns:auto 1fr;gap:40px 8vw;align-items:end}footer img{width:clamp(150px,20vw,270px)}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;justify-content:end;text-align:right}footer li a{display:inline-flex;min-height:40px;align-items:center;font-size:19px;text-underline-offset:5px}
+@media(max-width:640px){footer .wrap{grid-template-columns:1fr}footer ul{justify-content:start;text-align:left}}
+#toast{position:fixed;z-index:50;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;visibility:hidden;background:var(--ink);color:#fff;padding:12px 14px 12px 22px;display:flex;gap:20px;align-items:center;transition:.35s var(--ease);width:max-content;max-width:calc(100vw - 32px)}#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}#toast a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+</style>
+<main id="bg" class="wrap"></main>
+<footer><div class="wrap"><img src="img/logo-white.svg" alt="Luxury Touch"><ul id="ft"></ul></div></footer>
+<div id="toast" role="status"></div>
+<script src="config.js"></script><script src="products.js"></script><script src="shop.js"></script>
+<script>
+{
+const m = `https://m.me/${C.messenger}`;
+$('#hm').href = m;
+$('#ft').innerHTML = `<li><a href="tel:${C.phone}">${C.phone}</a></li><li><a href="${m}" target="_blank" rel="noopener">Messenger</a></li><li><a href="${C.facebook}" target="_blank" rel="noopener">Facebook</a></li><li>পূর্ব বারিধারা, ঢাকা</li>`;
+
+// হিরো
+const heroes = P.filter(p => p.inStock).slice(0, 5); let hi = 0;
+const now = p => { $('#now').innerHTML = `<b>${esc(p.name)}</b><a href="#p-${p.code.toLowerCase()}">এই ডিজাইনটা দেখুন</a>`; document.documentElement.style.setProperty('--tone', p.tone); $$('#sw button').forEach((b, i) => b.setAttribute('aria-pressed', heroes[i] === p)) };
+$('#door').innerHTML = doorHtml(heroes[0].images[0], heroes[0].name, true);
+$('#sw').innerHTML = heroes.map((p, i) => `<button type="button" data-i="${i}" aria-label="${esc(p.name)}"><img src="${pic(p.images[1])}" alt=""></button>`).join('');
+$('#sw').onclick = e => { const b = e.target.closest('button'); if (!b || +b.dataset.i === hi) return; hi = +b.dataset.i; openDoor($('#door'), heroes[hi].images[0], heroes[hi].name); now(heroes[hi]) };
+now(heroes[0]); setTimeout(() => { const l = $('#door .leaf'); l && swing(l) }, 500);
+
+// কালেকশন
+const card = (p, big) => `<a class="card ${big ? 'big' : ''}" href="#p-${p.code.toLowerCase()}" style="--c:${p.tone}"><div class="im"><img src="${pic(p.images[0])}" alt="${esc(p.name)}, ${esc(p.colour)} থ্রি-পিস" loading="lazy"><img src="${pic(p.images[1])}" alt="" loading="lazy"></div><div class="tx"><h3>${esc(p.name)}</h3><span class="price">${priceHtml(p)}</span></div></a>`;
+const wide = p => card(p).replace('class="card ', 'class="card last ').replace(/<div class="im">.*?<\/div>/, `<div class="im">${p.images.map(n => `<img src="${pic(n)}" alt="" loading="lazy">`).join('')}</div>`);
+const order = [...P]; [order[0], order[5]] = [order[5], order[0]];
+const cols = ['সব', ...new Set(P.map(p => p.colour))]; let col = 'সব';
+const grid = () => { const l = order.filter(p => col === 'সব' || p.colour === col); $('#grid').className = col === 'সব' ? '' : 'few'; $('#grid').innerHTML = l.map((p, i) => col === 'সব' && i === l.length - 1 && i % 10 === 0 ? wide(p) : card(p, i === 0 || i === 5)).join(''); $('#fl').innerHTML = cols.map(c => `<button type="button" aria-pressed="${c === col}">${c}</button>`).join('') };
+$('#fl').onclick = e => { const b = e.target.closest('button'); if (b) { col = b.textContent; grid(); $$('#fl button').find(x => x.textContent === col).focus() } };
+grid();
+
+// তিন পিস
+const sp = byId('j'); $('#pl').href = '#p-' + sp.code.toLowerCase();
+const piece = i => { $('#pi').src = pic(sp.pieces[i].img); $('#pi').alt = sp.name + ', ' + sp.pieces[i].t; $$('#pt button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)) };
+$('#pt').innerHTML = sp.pieces.map(x => `<button type="button"><b>${x.t}</b><span>${esc(x.d)}</span></button>`).join('');
+$$('#pt button').forEach((b, i) => b.onclick = () => piece(i)); piece(0);
+
+// ব্যাগ
+let bag = store.get('bag', []).filter(b => byId(b.id));
+const items = () => bag.map(b => ({ p: byId(b.id), q: b.q }));
+const save = () => { store.set('bag', bag); $('#bc').textContent = bn(bag.reduce((s, b) => s + b.q, 0)) };
+const add = (id, q) => { const b = bag.find(x => x.id === id); b ? b.q = Math.min(9, b.q + q) : bag.push({ id, q }); save(); track('AddToCart', [{ p: byId(id), q }]) };
+let tt; const toast = t => { $('#toast').innerHTML = `<span>${t}</span><a href="#bag">ব্যাগ দেখুন</a>`; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 3500) };
+save();
+
+function product(p) {
+  let q = 1; const el = $('#pd');
+  const ask = encodeURIComponent(`${p.code} ${p.name} ডিজাইনটার ব্যাপারে জানতে চাই।`);
+  el.innerHTML = `<div class="g"><div><div id="gal">${p.images.map((n, i) => `<button type="button" data-n="${n}" aria-label="ছবি ${bn(i + 1)} বড় করে দেখুন"><img src="${pic(n)}" alt="${esc(p.name)}"></button>`).join('')}</div><div id="dots">${p.images.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
+  <div id="inf"><h1>${esc(p.name)}</h1><p class="price">${priceHtml(p)}</p><p class="ds">${esc(p.desc)}</p>
+  <dl>${p.pieces.map(x => `<div><dt>${x.t}</dt><dd>${esc(x.d)}</dd></div>`).join('')}${p.stitch ? `<div><dt>সেলাই</dt><dd>${esc(p.stitch)}</dd></div>` : ''}<div><dt>কোড</dt><dd>${p.code}</dd></div></dl>
+  <div class="row"><div class="qty"><button type="button" id="q-" aria-label="কমান">–</button><b id="qn">১</b><button type="button" id="q+" aria-label="বাড়ান">+</button></div></div>
+  <div class="row"><button class="btn" id="buy" type="button" ${p.inStock ? '' : 'disabled'}>অর্ডার করুন</button><button class="btn line" id="put" type="button" ${p.inStock ? '' : 'disabled'}>ব্যাগে রাখুন</button></div>
+  <a href="https://m.me/${C.messenger}?text=${ask}" target="_blank" rel="noopener" style="text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center">এই ডিজাইন নিয়ে মেসেজ দিন</a></div></div>
+  <section id="rel" class="wrap"><h2>আরও দেখুন</h2><div class="r">${[...P.filter(x => x !== p && x.colour === p.colour), ...P.filter(x => x !== p && x.colour !== p.colour)].slice(0, 4).map(x => card(x)).join('')}</div></section>`;
+  const setq = n => { q = Math.max(1, Math.min(9, n)); $('#qn').textContent = bn(q) };
+  document.getElementById('q-').onclick = () => setq(q - 1); document.getElementById('q+').onclick = () => setq(q + 1);
+  $('#put').onclick = () => { add(p.id, q); toast('ব্যাগে রাখা হয়েছে') };
+  $('#buy').onclick = () => { if (!bag.some(b => b.id === p.id)) add(p.id, q); location.hash = 'bag' };
+  const g = $('#gal'); g.onscroll = () => { const k = Math.round(g.scrollLeft / g.clientWidth); $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === k)) };
+  g.onclick = e => { const b = e.target.closest('button'); if (b) zoom(b.dataset.n) };
+  track('ViewContent', [{ p, q: 1 }]);
+}
+function zoom(n) {
+  let d = $('#zoom'); if (!d) { d = document.createElement('dialog'); d.id = 'zoom'; document.body.append(d); d.onclick = () => d.close() }
+  d.innerHTML = `<div class="z"><img src="${pic(n)}" alt=""></div><button type="button">বন্ধ করুন</button>`; d.showModal(); const z = $('.z', d); z.scrollTo((z.scrollWidth - z.clientWidth) / 2, (z.scrollHeight - z.clientHeight) / 2);
+}
+function bagView() {
+  const el = $('#bg');
+  if (!bag.length) { el.innerHTML = '<h1>ব্যাগ খালি</h1><p style="margin-bottom:24px">পছন্দের ডিজাইন ব্যাগে রাখলে এখানে দেখা যাবে।</p><a class="btn" href="#collection">কালেকশন দেখুন</a>'; return }
+  el.innerHTML = `<h1>আপনার ব্যাগ</h1><div class="g"><div id="its"></div><form class="form" novalidate><h2 style="font-size:30px">কোথায় পাঠাব?</h2>${formHtml()}<button class="btn" id="o-go">অর্ডার মেসেজ তৈরি করুন</button></form></div>`;
+  const list = () => {
+    const t = totals(items(), $('#o-out').checked ? 'out' : 'in');
+    $('#its').innerHTML = items().map(({ p, q }) => `<div class="it"><a href="#p-${p.code.toLowerCase()}"><img src="${pic(p.images[0])}" alt="${esc(p.name)}"></a><div><h3>${esc(p.name)}</h3><span class="price">${priceHtml(p)}</span><div class="rw"><div class="qty"><button type="button" data-d="-1" data-id="${p.id}" aria-label="কমান">–</button><b>${bn(q)}</b><button type="button" data-d="1" data-id="${p.id}" aria-label="বাড়ান">+</button></div><button type="button" class="rm" data-rm="${p.id}">সরিয়ে দিন</button></div></div></div>`).join('') +
+      `<p id="sum">${t.known ? `<b>মোট ${taka(t.all)}</b>${t.f == null ? ', ডেলিভারি চার্জ আলাদা' : `, ডেলিভারি ${taka(t.f)} সহ`}` : 'দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই কনফার্ম করবেন।'}</p>`;
+  };
+  list();
+  $('#its').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rm) bag = bag.filter(x => x.id !== b.dataset.rm); else { const x = bag.find(x => x.id === b.dataset.id); x.q = Math.max(1, Math.min(9, x.q + +b.dataset.d)) } save(); bag.length ? list() : bagView() };
+  $$('[name=o-area]').forEach(r => r.onchange = list);
+  $('form', el).onsubmit = e => { e.preventDefault(); const v = readForm(); if (v) sendSheet(items(), v) };
+}
+function route() {
+  const h = location.hash.slice(1), p = P.find(p => 'p-' + p.code.toLowerCase() === h), v = p ? 'pd' : h === 'bag' ? 'bg' : 'home';
+  $$('dialog[open]').forEach(d => d.close());
+  for (const i of ['home', 'pd', 'bg']) $('#' + i).style.display = i === v ? (i === 'bg' ? 'block' : 'block') : 'none';
+  document.body.classList.toggle('solid', v !== 'home'); $('#lg').src = v === 'home' ? 'img/logo-white.svg' : 'img/logo-wine.svg';
+  $('#toast').classList.remove('on');
+  if (p) product(p); if (v === 'bg') bagView();
+  const t = v === 'home' && h && h !== 'top' && document.getElementById(h);
+  t ? t.scrollIntoView({ behavior: 'instant' }) : scrollTo({ top: 0, behavior: 'instant' });
+}
+addEventListener('hashchange', route); route();
+}
+</script>
+</body>
+</html>
