@@ -1,115 +1,18 @@
-// Shared by index.html and offer.html
-const C = window.LT_CONFIG;
-// Language: English unless the visitor picks Bangla, or the link carries ?lang=bn
-const LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); let l = q; try { if (q) localStorage.setItem('lt-lang', q); else l = localStorage.getItem('lt-lang') } catch {} return l === 'bn' ? 'bn' : 'en' })(), bnOn = LANG === 'bn';
-document.documentElement.lang = LANG;
-const BN = {
- "Privacy": "প্রাইভেসি",
- "Collection": "কালেকশন",
- "The set": "সেটে যা থাকছে",
- "How to order": "অর্ডারের নিয়ম",
- "About": "আমাদের কথা",
- "Menu": "মেনু",
- "Close": "বন্ধ করুন",
- "Bag": "ব্যাগ",
- "Message": "মেসেজ",
- "Three-piece sets for women, from East Baridhara, Dhaka.": "মেয়েদের থ্রি-পিস, পূর্ব বারিধারা, ঢাকা থেকে।",
- "Shop": "কেনাকাটা",
- "All designs": "সব ডিজাইন",
- "Your bag": "আপনার ব্যাগ",
- "What is in the set": "সেটে যা থাকছে",
- "Help": "সাহায্য",
- "Ask a question": "কিছু জানতে চান?",
- "About us": "আমাদের কথা",
- "Contact": "যোগাযোগ",
- "A style for every story": "প্রতিটি গল্পের জন্য একটি পোশাক",
- "A style": "প্রতিটি",
- "for every": "গল্পের জন্য",
- "story": "একটি পোশাক",
- "View the collection": "কালেকশন দেখুন",
- "Message us": "মেসেজ দিন",
- "See how they look worn": "পরলে যেমন দেখায়",
- "Every set comes with its own orna and salwar. Here is how four of them fall when they are worn.": "প্রতিটি সেটের সঙ্গে আছে নিজস্ব ওড়না আর সালোয়ার। পরার পর কেমন লাগে, চারটা ডিজাইনে দেখুন।",
- "The collection": "কালেকশন",
- "All": "সব",
- "Message for price": "দাম মেসেজে জানুন",
- "Sold out": "স্টক শেষ",
- "Three pieces, made to be worn together": "তিনটা পিস, একসঙ্গে পরার জন্য",
- "Shown here:": "ছবিতে:",
- ". The kameez, orna and salwar of each design share one palette.": "। প্রতিটি ডিজাইনে কামিজ, ওড়না আর সালোয়ারের রং মিলিয়ে করা।",
- "Choose a design": "পছন্দ করুন",
- "Open it to see the kameez, orna and salwar up close, then add it to your bag.": "ডিজাইন খুলে কামিজ, ওড়না আর সালোয়ার কাছ থেকে দেখুন, তারপর ব্যাগে রাখুন।",
- "Add your address": "ঠিকানা লিখুন",
- "Enter your name, mobile number and address. The order message is written for you.": "নাম, মোবাইল নম্বর আর ঠিকানা দিন। অর্ডারের মেসেজ নিজে থেকেই লেখা হয়ে যাবে।",
- "Send the message": "মেসেজ পাঠান",
- "Send it on WhatsApp or Messenger. We reply to confirm the price, stock and delivery.": "WhatsApp বা Messenger-এ পাঠিয়ে দিন। দাম, স্টক আর ডেলিভারি আমরা জানিয়ে দেব।",
- "From East Baridhara, Dhaka": "পূর্ব বারিধারা, ঢাকা থেকে",
- "Luxury Touch began on Facebook and now has its own website and app. Every photo here is of our own collection.": "Luxury Touch-এর শুরু ফেসবুকে, এখন আছে নিজের ওয়েবসাইট আর অ্যাপ। এখানকার সব ছবি আমাদের নিজের কালেকশনের।",
- "22,000": "২২ হাজার",
- "Facebook followers": "ফেসবুক ফলোয়ার",
- "89 reviews": "৮৯ রিভিউ",
- "All of them recommend us": "সবাই রেকমেন্ড করেছেন",
- "Code": "কোড",
- "Stitching": "সেলাই",
- "Order now": "অর্ডার করুন",
- "Add to bag": "ব্যাগে রাখুন",
- "Ask about this design": "এই ডিজাইন নিয়ে মেসেজ দিন",
- "You may also like": "আরও দেখুন",
- "Added to your bag": "ব্যাগে রাখা হয়েছে",
- "View bag": "ব্যাগ দেখুন",
- "Your bag is empty": "ব্যাগ খালি",
- "Add a design you like and it will be here.": "পছন্দের ডিজাইন ব্যাগে রাখলে এখানে দেখা যাবে।",
- "Where should we send it?": "কোথায় পাঠাব?",
- "Remove": "সরান",
- "Place order": "অর্ডার করুন",
- "Your name": "আপনার নাম",
- "Mobile number": "মোবাইল নম্বর",
- "Inside Dhaka": "ঢাকার ভেতরে",
- "Outside Dhaka": "ঢাকার বাইরে",
- "Full address": "পুরো ঠিকানা",
- "House, road, area, district": "বাসা, রোড, এলাকা, জেলা",
- "Note (optional)": "কিছু বলার থাকলে",
- "Enter your name": "নাম লিখুন",
- "Enter an 11-digit mobile number, like 01712345678": "১১ সংখ্যার মোবাইল নম্বর লিখুন, যেমন 01712345678",
- "Enter the house, road and area": "বাসা, রোড ও এলাকা সহ ঠিকানা লিখুন",
- "We confirm the price and delivery charge in our reply, before you commit.": "দাম আর ডেলিভারি চার্জ উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই নেবেন।",
- "One last step: send your order": "শেষ ধাপ: অর্ডারটা পাঠিয়ে দিন",
- "Your message is written. Choose where to send it, and we will reply to confirm.": "মেসেজ লেখা আছে, আপনি শুধু পাঠাবেন। আমরা উত্তর দিয়ে নিশ্চিত করব।",
- "Send on WhatsApp": "WhatsApp-এ পাঠান",
- "Send on Messenger": "Messenger-এ পাঠান",
- "Copy message": "মেসেজ কপি করুন",
- "Copied": "কপি হয়েছে",
- "Go back": "ফিরে যান",
- "Call": "কল",
- "Order this set": "এই সেটটা অর্ডার করুন",
- "See it up close": "কাছ থেকে দেখুন",
- "Shall we set one aside for you?": "এই সেটটা আপনার জন্য রাখি?",
- "Enter your name, mobile number and address. The order message is written for you, and you send it on WhatsApp or Messenger.": "নাম, মোবাইল নম্বর আর ঠিকানা লিখুন। অর্ডারের মেসেজ নিজে থেকেই লেখা হয়ে যাবে, আপনি শুধু WhatsApp বা Messenger-এ পাঠাবেন।",
- "Other designs": "অন্য ডিজাইন",
- "Order": "অর্ডার",
- "Quantity": "কয়টা সেট?"
-};
-const t = s => bnOn && BN[s.trim()] || s;
-if (bnOn) { // every text the page shows is looked up here as it appears
-  const one = n => { if (n.nodeType === 3) { const k = n.data.trim(); if (k && BN[k]) n.data = n.data.replace(k, BN[k]) } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.tagName)) { if (n.placeholder && BN[n.placeholder]) n.placeholder = BN[n.placeholder]; n.childNodes.forEach(one) } };
-  new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? one(m.target) : m.addedNodes.forEach(one))).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  one(document.body);
-}
-const P = window.LT_PRODUCTS.map(p => bnOn ? p : ({ ...p, ...p.en, pieces: p.en.pieces.map((x, i) => ({ t: x[0], d: x[1], img: p.pieces[i].img })) }));
+// What happens on the page after the server has written it: motion, bag and order form.
+const C = window.LT, bnOn = C.lang === 'bn', BN = window.LT_BN || {}, P = window.LT_ITEMS || [];
+const t = s => bnOn && BN[s] || s;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const en = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-const taka = n => bnOn ? '৳' + Number(n).toLocaleString('en-IN').replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : 'Tk ' + Number(n).toLocaleString('en-IN');
-const pic = n => 'img/' + n + '.jpg';
-const byId = id => P.find(p => p.id === id), slug = p => p.code.toLowerCase();
-const priceHtml = p => !p.inStock ? 'Sold out' : p.price ? taka(p.price) + (p.oldPrice ? `<s>${taka(p.oldPrice)}</s>` : '') : 'Message for price';
+const en = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)), dg = s => bnOn ? String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(s);
+const taka = n => (bnOn ? '৳' : 'Tk ') + dg(Number(n).toLocaleString('en-IN'));
+const byId = id => P.find(p => p.id === id), L = p => C.base + p;
+const priceHtml = p => !p.inStock ? t('Sold out') : p.price ? taka(p.price) + (p.oldPrice > p.price ? `<s>${taka(p.oldPrice)}</s>` : '') : t('Message for price');
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('lt-' + k)) ?? d } catch { return d } },
   set(k, v) { try { localStorage.setItem('lt-' + k, JSON.stringify(v)) } catch {} }
 };
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-// Meta Pixel: runs once pixelId is set in config.js
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+// Meta Pixel: runs once its ID is saved in the admin panel
 if (C.pixelId) {
   !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', C.pixelId); fbq('track', 'PageView');
@@ -124,17 +27,17 @@ const track = (ev, items = []) => {
 
 // Order form
 const formHtml = () => { const s = store.get('me', {}); return `
-  <label for="o-name">Your name<input id="o-name" autocomplete="name" value="${esc(s.name)}"><span class="err" id="e-name"></span></label>
-  <label for="o-phone">Mobile number<input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01712345678" value="${esc(s.phone)}"><span class="err" id="e-phone"></span></label>
-  <div class="pick" role="radiogroup" aria-label="Delivery area">
-    <label><input type="radio" name="o-area" id="o-in" value="in" ${s.area === 'out' ? '' : 'checked'}>Inside Dhaka</label>
-    <label><input type="radio" name="o-area" id="o-out" value="out" ${s.area === 'out' ? 'checked' : ''}>Outside Dhaka</label></div>
-  <label for="o-addr">Full address<textarea id="o-addr" autocomplete="street-address" placeholder="House, road, area, district">${esc(s.addr)}</textarea><span class="err" id="e-addr"></span></label>
-  <label for="o-note">Note (optional)<input id="o-note" value=""></label>` };
+  <label for="o-name">${t('Your name')}<input id="o-name" autocomplete="name" value="${esc(s.name)}"><span class="err" id="e-name"></span></label>
+  <label for="o-phone">${t('Mobile number')}<input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01712345678" value="${esc(s.phone)}"><span class="err" id="e-phone"></span></label>
+  <div class="pick" role="radiogroup" aria-label="${bnOn ? 'ডেলিভারি এলাকা' : 'Delivery area'}">
+    <label><input type="radio" name="o-area" id="o-in" value="in" ${s.area === 'out' ? '' : 'checked'}>${t('Inside Dhaka')}</label>
+    <label><input type="radio" name="o-area" id="o-out" value="out" ${s.area === 'out' ? 'checked' : ''}>${t('Outside Dhaka')}</label></div>
+  <label for="o-addr">${t('Full address')}<textarea id="o-addr" autocomplete="street-address" placeholder="${t('House, road, area, district')}">${esc(s.addr)}</textarea><span class="err" id="e-addr"></span></label>
+  <input class="hp" id="o-site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><label for="o-note">${t('Note (optional)')}<input id="o-note" value=""></label>` };
 function readForm() {
   const v = { name: $('#o-name').value.trim(), phone: en($('#o-phone').value).replace(/[\s-]/g, '').replace(/^\+?88/, ''), addr: $('#o-addr').value.trim(), area: $('#o-out').checked ? 'out' : 'in' };
   const e = { name: v.name ? '' : 'Enter your name', phone: /^01[3-9]\d{8}$/.test(v.phone) ? '' : 'Enter an 11-digit mobile number, like 01712345678', addr: v.addr.length >= 8 ? '' : 'Enter the house, road and area' };
-  let bad; for (const k in e) { $('#e-' + k).textContent = e[k]; $('#o-' + k).setAttribute('aria-invalid', !!e[k]); if (e[k] && !bad) bad = k }
+  let bad; for (const k in e) { $('#e-' + k).textContent = t(e[k]); $('#o-' + k).setAttribute('aria-invalid', !!e[k]); if (e[k] && !bad) bad = k }
   if (bad) { $('#o-' + bad).focus(); return null }
   v.note = $('#o-note').value.trim(); return v;
 }
@@ -145,63 +48,26 @@ function totals(items, area) {
   const f = area === 'out' ? C.deliveryOutside : C.deliveryInside, sub = items.reduce((s, i) => s + (i.p.price || 0) * i.q, 0);
   return { known: items.every(i => i.p.price), sub, f, all: sub + (f || 0) };
 }
-const totalHtml = (items, area) => { const t = totals(items, area); if (t.known && bnOn) return `<b>মোট ${taka(t.all)}</b>${t.f == null ? ', ডেলিভারি চার্জ আলাদা' : `, ডেলিভারি ${taka(t.f)} সহ`}`; return t.known ? `<b>Total ${taka(t.all)}</b>${t.f == null ? ', delivery charged separately' : `, including ${taka(t.f)} delivery`}` : 'We confirm the price and delivery charge in our reply, before you commit.' };
-function orderText(items, v) {
+const totalHtml = (items, area) => { const z = totals(items, area); if (z.known && bnOn) return `<b>মোট ${taka(z.all)}</b>${z.f == null ? ', ডেলিভারি চার্জ আলাদা' : `, ডেলিভারি ${taka(z.f)} সহ`}`; return z.known ? `<b>Total ${taka(z.all)}</b>${z.f == null ? ', delivery charged separately' : `, including ${taka(z.f)} delivery`}` : t('We confirm the price and delivery charge in our reply, before you commit.') };
+function orderText(items, v, no) {
   const t = totals(items, v.area);
-  if (bnOn) return ['আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।', '', ...items.map(i => `${i.p.code} ${i.p.name} x ${i.q}${i.p.price ? ' = ' + taka(i.p.price * i.q) : ''}`), t.known ? (t.f != null ? `ডেলিভারি ${taka(t.f)}, মোট ${taka(t.all)}` : `মোট ${taka(t.sub)} (ডেলিভারি চার্জ জানাবেন)`) : 'দাম ও ডেলিভারি চার্জ জানাবেন।', '', `নাম: ${v.name}`, `মোবাইল: ${v.phone}`, `এলাকা: ${v.area === 'out' ? 'ঢাকার বাইরে' : 'ঢাকার ভেতরে'}`, `ঠিকানা: ${v.addr}`, ...(v.note ? [`নোট: ${v.note}`] : [])].join('\n');
-  return ['Hello Luxury Touch, I would like to order:', '',
+  if (bnOn) return ['আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।', ...(no ? [`অর্ডার নম্বর: ${no}`] : []), '', ...items.map(i => `${i.p.code} ${i.p.name} x ${i.q}${i.p.price ? ' = ' + taka(i.p.price * i.q) : ''}`), t.known ? (t.f != null ? `ডেলিভারি ${taka(t.f)}, মোট ${taka(t.all)}` : `মোট ${taka(t.sub)} (ডেলিভারি চার্জ জানাবেন)`) : 'দাম ও ডেলিভারি চার্জ জানাবেন।', '', `নাম: ${v.name}`, `মোবাইল: ${v.phone}`, `এলাকা: ${v.area === 'out' ? 'ঢাকার বাইরে' : 'ঢাকার ভেতরে'}`, `ঠিকানা: ${v.addr}`, ...(v.note ? [`নোট: ${v.note}`] : [])].join('\n');
+  return ['Hello Luxury Touch, I would like to order:', ...(no ? [`Order number: ${no}`] : []), '',
     ...items.map(i => `${i.p.code} ${i.p.name} x ${i.q}${i.p.price ? ' = ' + taka(i.p.price * i.q) : ''}`),
     ...(t.known ? [t.f != null ? `Delivery ${taka(t.f)}, total ${taka(t.all)}` : `Total ${taka(t.sub)} (please confirm the delivery charge)`] : ['Please confirm the price and delivery charge.']), '',
     `Name: ${v.name}`, `Mobile: ${v.phone}`, `Area: ${v.area === 'out' ? 'Outside Dhaka' : 'Inside Dhaka'}`, `Address: ${v.addr}`, ...(v.note ? [`Note: ${v.note}`] : [])].join('\n');
 }
-function sendSheet(items, v) {
-  const txt = orderText(items, v), u = encodeURIComponent(txt);
-  let d = $('#send'); if (!d) { d = document.createElement('dialog'); d.id = 'send'; d.className = 'sh'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close() }) }
-  d.innerHTML = `<div class="sheet"><h2>One last step: send your order</h2><p>Your message is written. Choose where to send it, and we will reply to confirm.</p><pre id="o-txt"></pre>
-  ${C.whatsapp ? `<a class="btn" data-s href="https://wa.me/${C.whatsapp}?text=${u}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ''}
-  <a class="btn ${C.whatsapp ? 'line' : ''}" data-s href="https://m.me/${C.messenger}?text=${u}" target="_blank" rel="noopener">Send on Messenger</a>
-  <div class="two"><button class="btn line" id="cp" type="button">Copy message</button><a class="btn line" href="tel:${C.phone}">${t('Call')} ${C.phone}</a></div><button data-x type="button" class="tl" style="justify-content:center;text-decoration:underline">Go back</button></div>`;
-  $('#o-txt').textContent = txt;
-  $('#cp').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied' } catch { getSelection().selectAllChildren($('#o-txt')); b.textContent = 'Select and copy' } };
-  $$('[data-s]', d).forEach(a => a.onclick = () => track('Lead', items));
-  track('InitiateCheckout', items); d.showModal(); $('a.btn', d).focus({ focusVisible: false });
-}
-
-// Header, menu and footer, the same on both pages
-function chrome(home) {
-  const go = h => home ? '#' + h : 'index.html#' + h, m = 'https://m.me/' + C.messenger;
-  const links = [['collection', 'Collection'], ['set', 'The set'], ['how', 'How to order'], ['about', 'About']];
-  const h = document.createElement('header'); h.className = 'hd';
-  h.innerHTML = `<div class="wrap"><nav aria-label="Main">${links.map(l => `<a href="${go(l[0])}">${l[1]}</a>`).join('')}</nav><button type="button" class="mn" aria-haspopup="dialog"><i></i>Menu</button>
-  <a class="lg" href="${home ? '#top' : 'index.html'}" aria-label="Luxury Touch, home"><img src="img/logo-white.svg" alt=""></a>
-  <div class="rt"><button type="button" class="lang" lang="${bnOn ? 'en' : 'bn'}">${bnOn ? 'English' : 'বাংলা'}</button><a class="ph" href="tel:${C.phone}">${C.phone}</a>${home ? '<a class="bag" href="#bag">Bag<b id="bc">0</b></a>' : `<a href="${m}" target="_blank" rel="noopener">Message</a>`}</div></div>`;
-  document.body.prepend(h);
-  $('.lang', h).onclick = () => { const u = new URL(location.href); u.searchParams.set('lang', bnOn ? 'en' : 'bn'); location.href = u.href };
-  let last = 0; const on = () => { const y = scrollY; h.classList.toggle('on', y > 60 || document.body.classList.contains('inner')); h.classList.toggle('up', y > 600 && y > last + 2 && !h.contains(document.activeElement)); last = y };
-  addEventListener('scroll', on, { passive: true }); on(); h.refresh = on;
-  const d = document.createElement('dialog'); d.id = 'menu'; d.setAttribute('aria-label', 'Menu'); document.body.append(d);
-  $('.mn', h).onclick = () => { d.innerHTML = `<button type="button">Close</button>${links.map((l, i) => `<a style="--d:${.25 + i * .07}s" href="${go(l[0])}">${l[1]}</a>`).join('')}<p><a class="tl" href="tel:${C.phone}">${C.phone}</a><a class="tl" href="${m}" target="_blank" rel="noopener">Messenger</a><a class="tl" href="${C.facebook}" target="_blank" rel="noopener">Facebook</a></p>`; d.showModal(); $('button', d).focus({ focusVisible: false }) };
-  d.onclick = e => { if (e.target.closest('a,button')) d.close() };
-  const f = document.createElement('footer'); f.className = 'ft';
-  f.innerHTML = `<div class="wrap"><div class="a"><img class="lg" src="img/logo-white.svg" alt="Luxury Touch"><p>Three-piece sets for women, from East Baridhara, Dhaka.</p></div>
-  <div><h3>Shop</h3><ul><li><a href="${go('collection')}">All designs</a></li>${home ? '<li><a href="#bag">Your bag</a></li>' : ''}<li><a href="${go('set')}">What is in the set</a></li></ul></div>
-  <div><h3>Help</h3><ul><li><a href="${go('how')}">How to order</a></li><li><a href="${m}" target="_blank" rel="noopener">Ask a question</a></li><li><a href="${go('about')}">About us</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
-  <div class="d"><h3>Contact</h3><ul><li><a href="tel:${C.phone}">${C.phone}</a></li>${C.whatsapp ? `<li><a href="https://wa.me/${C.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></li>` : ''}<li><a href="${C.facebook}" target="_blank" rel="noopener">Facebook</a></li></ul></div></div>
-  <div class="end"><div class="wrap"><span>© ${new Date().getFullYear()} Luxury Touch</span><span>A style for every story</span></div></div>`;
-  document.body.append(f); return h;
-}
-
 // Motion. Without IntersectionObserver, or with reduced motion, everything is simply visible.
 const seer = 'IntersectionObserver' in window && !calm ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seer.unobserve(e.target) } }), { rootMargin: '0px 0px -7% 0px' }) : null;
-function lines(el) { if (!seer) return; el.innerHTML = el.innerHTML.split(/<br\s*\/?>/).map(l => t(l.replace(/<[^>]+>/g, '').trim()).split(/\s+/).map(w => `<span class="w"><span>${w}</span></span>`).join(' ')).join('<br>'); $$('.w>span', el).forEach((s, i) => s.style.setProperty('--d', (i * .09).toFixed(2) + 's')); el.classList.remove('in'); seer.observe(el) }
+function lines(el) { if (!seer) return; el.innerHTML = el.innerHTML.split(/<br\s*\/?>/).map(l => l.replace(/<[^>]+>/g, '').trim().split(/\s+/).map(w => `<span class="w"><span>${w}</span></span>`).join(' ')).join('<br>'); $$('.w>span', el).forEach((s, i) => s.style.setProperty('--d', (i * .09).toFixed(2) + 's')); el.classList.remove('in'); seer.observe(el) }
 function fade(list, step = .1, n = 4) { if (seer) list.forEach((el, i) => { el.classList.add('fd'); el.style.setProperty('--d', (i % n * step).toFixed(2) + 's'); seer.observe(el) }) }
 function reveal(list, step = .1, n = 4) { if (seer) list.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--d', (i % n * step).toFixed(2) + 's'); const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { el.classList.add('in'); io.disconnect() } }, { rootMargin: '0px 0px -7% 0px' }); io.observe(el.parentElement) }) }
 function intro(done) {
   let seen; try { seen = sessionStorage.getItem('lt-in2'); sessionStorage.setItem('lt-in2', 1) } catch {}
-  if (calm || seen) return done(0);
+  const root = document.documentElement; if (calm || seen || !root.classList.contains('pre')) return done(0);
   const d = document.createElement('div'); d.id = 'intro';
   d.innerHTML = `<svg viewBox="0 -34 262 256"><path class="t" fill="#F3EEE4" d="${LT_WORD}"/><path class="f" pathLength="1" fill="none" stroke="#D3A640" stroke-width="4" d="M121.2 188V203.2L255.2 218V-30L121.2 -14.8V2"/></svg>`;
-  document.body.append(d); setTimeout(() => d.remove(), 2700); done(1650);
+  document.body.append(d); root.classList.remove('pre'); setTimeout(() => d.remove(), 2700); done(1650);
 }
 // Fine gold dust drifting through the light
 function dust(cv) {
@@ -212,3 +78,134 @@ function dust(cv) {
   new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(go) }).observe(cv);
 }
 const LT_WORD = 'M211.55 7.3c-0.16 0.04 -1.74 0.11 -3.5 0.14c-6.59 0.12 -7.34 0.45 -6.15 2.71c0.23 0.43 0.5 1.12 0.6 1.51c0.12 0.48 0.29 0.88 0.53 1.19c0.2 0.26 0.43 0.72 0.52 1.03c0.09 0.31 0.35 1.04 0.59 1.62c0.24 0.58 0.56 1.43 0.71 1.9c0.15 0.47 0.56 1.43 0.9 2.15c0.35 0.71 0.84 1.84 1.1 2.5c0.26 0.66 0.59 1.42 0.73 1.7c0.25 0.5 0.63 1.45 1.28 3.25c0.2 0.52 0.51 1.22 0.69 1.56c0.19 0.33 0.43 0.94 0.55 1.35c0.11 0.42 0.43 1.29 0.71 1.95c0.79 1.86 1.79 4.63 2.3 6.39c0.19 0.69 0.48 1.38 0.75 1.84c0.24 0.41 0.51 1 0.59 1.3c0.16 0.59 0.61 1.94 1.15 3.45c0.52 1.46 0.63 10.68 0.15 13.36c-0.12 0.66 -0.15 1.72 -0.15 4.71c0 3.12 -0.03 3.95 -0.15 4.35c-0.21 0.7 -0.37 2.36 -0.38 4.06c-0.02 2.27 0.05 2.33 3.11 2.18c1.08 -0.05 3.3 -0.14 4.92 -0.2c4.71 -0.17 4.82 -0.28 4.11 -3.95c-0.15 -0.8 -0.19 -1.44 -0.19 -3.15c0 -1.18 -0.05 -2.67 -0.11 -3.3c-0.25 -2.53 -0.32 -3.91 -0.26 -5.1c0.06 -1.05 0.03 -1.53 -0.19 -3c-0.56 -3.86 -0.59 -5.1 -0.14 -5.97c0.15 -0.29 0.37 -0.96 0.49 -1.5c0.11 -0.54 0.4 -1.59 0.64 -2.33c0.5 -1.55 0.88 -2.9 1.05 -3.73c0.06 -0.32 0.22 -0.82 0.36 -1.1c0.13 -0.29 0.28 -0.86 0.34 -1.27c0.09 -0.66 0.49 -2.06 1.35 -4.65c0.14 -0.44 0.33 -1.07 0.42 -1.4c0.08 -0.33 0.3 -1.1 0.48 -1.7c0.19 -0.61 0.38 -1.36 0.44 -1.67c0.06 -0.32 0.17 -0.7 0.24 -0.85c0.08 -0.16 0.33 -0.95 0.56 -1.77c0.23 -0.81 0.57 -1.85 0.75 -2.3c0.19 -0.45 0.39 -1.08 0.45 -1.41c0.06 -0.32 0.24 -0.88 0.41 -1.24c0.16 -0.36 0.36 -0.96 0.44 -1.32c0.08 -0.36 0.31 -1.03 0.52 -1.49c0.2 -0.46 0.49 -1.34 0.64 -1.95c0.15 -0.6 0.48 -1.6 0.73 -2.2c0.24 -0.61 0.48 -1.29 0.52 -1.52c0.04 -0.24 0.17 -0.58 0.3 -0.78c0.41 -0.6 0.47 -0.76 0.65 -1.79c0.1 -0.56 0.23 -1.22 0.31 -1.48c0.34 -1.23 0.05 -1.37 -3.18 -1.47c-1.44 -0.05 -2.65 -0.11 -2.7 -0.14c-0.24 -0.15 -3.02 -0.28 -3.75 -0.18c-1.21 0.17 -1.3 0.27 -1.48 1.63c-0.06 0.46 -0.26 1.46 -0.45 2.23c-0.21 0.88 -0.38 1.9 -0.45 2.75c-0.18 2.21 -0.35 3.16 -0.85 4.65c-0.13 0.38 -0.31 1.22 -0.4 1.85c-0.09 0.63 -0.23 1.4 -0.3 1.7c-0.07 0.3 -0.16 0.83 -0.19 1.17c-0.04 0.34 -0.2 1.18 -0.37 1.85c-0.56 2.28 -1.18 5.4 -1.34 6.68c-0.11 0.85 -0.51 2.49 -0.8 3.25c-0.15 0.39 -0.37 1.03 -0.5 1.43c-0.66 2.09 -1.26 1.41 -2.45 -2.73c-0.27 -0.94 -0.61 -2.04 -0.75 -2.45c-0.14 -0.41 -0.31 -1.18 -0.36 -1.7c-0.15 -1.43 -0.38 -2.55 -0.71 -3.44c-0.37 -1.03 -0.58 -2 -0.58 -2.79c-0.01 -0.34 -0.07 -0.96 -0.15 -1.37c-0.08 -0.41 -0.21 -1.11 -0.29 -1.55c-0.08 -0.44 -0.3 -1.55 -0.5 -2.47c-0.2 -0.93 -0.43 -2.3 -0.51 -3.05c-0.09 -0.76 -0.22 -1.67 -0.3 -2.03c-0.08 -0.36 -0.19 -1.02 -0.25 -1.47c-0.48 -3.69 -1.39 -4.93 -3.25 -4.43zM87.1 7.52c-0.58 0.05 -2.67 0.1 -4.65 0.09c-5.25 -0 -5.17 -0.07 -3.4 3.42c0.58 1.14 1.16 2.4 1.29 2.8c0.49 1.47 0.81 2.19 2.35 5.22c0.22 0.44 0.54 1.16 0.7 1.6c0.49 1.33 1.19 2.95 1.4 3.24c0.11 0.15 0.38 0.73 0.61 1.3c0.22 0.56 0.51 1.24 0.64 1.49c0.13 0.26 0.31 0.72 0.41 1.02c0.1 0.3 0.31 0.78 0.46 1.05c0.15 0.28 0.38 0.82 0.49 1.2c0.12 0.39 0.37 0.92 0.55 1.2c0.18 0.27 0.41 0.77 0.5 1.1c0.17 0.61 0.67 1.81 1.68 4c0.3 0.66 0.69 1.64 0.86 2.18c0.17 0.54 0.43 1.2 0.56 1.47c0.45 0.89 -0.32 4.08 -1.6 6.61c-0.13 0.25 -0.31 0.74 -0.4 1.09c-0.09 0.35 -0.31 0.93 -0.49 1.29c-0.18 0.36 -0.41 0.91 -0.51 1.21c-0.1 0.3 -0.31 0.81 -0.46 1.12c-0.16 0.32 -0.43 0.92 -0.6 1.35c-0.16 0.43 -0.46 1.09 -0.64 1.48c-0.55 1.13 -1.22 2.67 -1.35 3.1c-0.07 0.22 -0.3 0.73 -0.51 1.13c-0.21 0.4 -0.46 0.99 -0.55 1.3c-0.09 0.31 -0.42 1.06 -0.74 1.67c-0.32 0.6 -0.65 1.33 -0.74 1.61c-0.09 0.28 -0.37 0.84 -0.61 1.25c-0.25 0.41 -0.45 0.78 -0.45 0.82c0 0.18 -0.63 1.52 -0.94 2.01c-0.18 0.28 -0.43 0.77 -0.54 1.08c-0.12 0.31 -0.49 1.04 -0.82 1.63c-1.99 3.44 -1.74 3.76 3.1 3.95c1.51 0.05 3.27 0.15 3.9 0.22c2.5 0.26 3.04 0.13 3.42 -0.79c0.67 -1.64 0.82 -2.04 0.95 -2.48c0.32 -1.04 0.95 -2.81 1.23 -3.44c0.15 -0.36 0.38 -1.03 0.5 -1.49c0.11 -0.46 0.4 -1.34 0.64 -1.95c0.24 -0.62 0.56 -1.5 0.71 -1.97c2.34 -7.54 3.16 -8.48 4.2 -4.85c0.09 0.33 0.3 0.83 0.46 1.11c0.29 0.52 0.53 1.25 1.08 3.37c0.17 0.65 0.51 1.66 0.77 2.25c0.25 0.58 0.57 1.51 0.71 2.05c0.13 0.55 0.37 1.23 0.52 1.51c0.16 0.28 0.31 0.74 0.34 1.03c0.03 0.28 0.22 0.91 0.42 1.38c0.2 0.48 0.45 1.28 0.56 1.77c0.23 0.98 0.51 1.42 0.96 1.51c0.7 0.14 7.17 -0.13 7.94 -0.33c0.42 -0.11 1.04 -0.2 1.38 -0.2c1.4 -0 1.8 -0.55 1.25 -1.71c-0.61 -1.27 -1.14 -2.38 -1.43 -2.99c-0.17 -0.36 -0.42 -0.85 -0.55 -1.1c-0.14 -0.25 -0.33 -0.7 -0.42 -1c-0.08 -0.3 -0.34 -0.84 -0.56 -1.19c-0.22 -0.35 -0.55 -1.04 -0.73 -1.54c-0.19 -0.49 -0.5 -1.13 -0.69 -1.42c-0.36 -0.55 -0.99 -1.97 -1.1 -2.52c-0.04 -0.17 -0.23 -0.53 -0.42 -0.8c-0.19 -0.26 -0.46 -0.84 -0.6 -1.28c-0.15 -0.44 -0.55 -1.41 -0.89 -2.15c-0.35 -0.74 -0.66 -1.46 -0.7 -1.6c-0.04 -0.14 -0.26 -0.63 -0.5 -1.1c-0.23 -0.47 -0.54 -1.17 -0.68 -1.57c-0.15 -0.4 -0.42 -0.96 -0.61 -1.25c-0.19 -0.29 -0.42 -0.8 -0.52 -1.13c-0.09 -0.33 -0.36 -0.98 -0.59 -1.45c-0.23 -0.47 -0.5 -1.09 -0.6 -1.39c-0.09 -0.29 -0.34 -0.9 -0.55 -1.35c-1.21 -2.63 -1.21 -3.66 0 -6.52c0.22 -0.51 0.52 -1.35 0.66 -1.86c0.15 -0.51 0.42 -1.27 0.6 -1.69c0.19 -0.42 0.41 -1.08 0.49 -1.45c0.1 -0.41 0.33 -0.97 0.57 -1.37c0.23 -0.37 0.46 -0.93 0.53 -1.25c0.06 -0.32 0.32 -1 0.58 -1.52c0.25 -0.52 0.61 -1.38 0.8 -1.9c0.19 -0.52 0.5 -1.33 0.69 -1.8c0.2 -0.47 0.38 -1.01 0.42 -1.21c0.03 -0.2 0.24 -0.64 0.46 -0.98c0.22 -0.33 0.47 -0.87 0.56 -1.18c0.09 -0.32 0.31 -0.87 0.49 -1.23c0.18 -0.36 0.45 -0.97 0.6 -1.35c0.33 -0.82 1.02 -2.23 1.55 -3.15c0.2 -0.36 0.47 -0.95 0.59 -1.31c0.12 -0.37 0.39 -0.9 0.6 -1.18c0.24 -0.32 0.49 -0.84 0.65 -1.34c0.14 -0.45 0.44 -1.11 0.66 -1.47c1.11 -1.79 0.59 -2.17 -3 -2.24c-1.35 -0.03 -3.01 -0.1 -3.7 -0.16c-4.31 -0.39 -4.42 -0.34 -5.19 2.4c-0.23 0.79 -0.58 1.93 -0.8 2.54c-0.21 0.62 -0.42 1.39 -0.46 1.71c-0.04 0.33 -0.21 0.98 -0.37 1.45c-0.16 0.47 -0.42 1.28 -0.58 1.81c-0.15 0.53 -0.39 1.31 -0.53 1.75c-0.14 0.43 -0.33 1.17 -0.42 1.64c-0.1 0.47 -0.32 1.21 -0.49 1.65c-0.18 0.44 -0.45 1.14 -0.61 1.55c-0.87 2.29 -1 2.5 -1.57 2.5c-0.37 -0 -0.66 -0.34 -0.84 -1c-0.17 -0.62 -0.67 -2.16 -0.96 -3c-0.11 -0.3 -0.4 -1.11 -0.65 -1.8c-0.24 -0.69 -0.58 -1.75 -0.73 -2.37c-0.16 -0.61 -0.38 -1.3 -0.5 -1.53c-0.4 -0.79 -0.8 -1.96 -0.96 -2.8c-0.09 -0.47 -0.31 -1.21 -0.5 -1.66c-0.29 -0.7 -0.49 -1.34 -1.2 -3.82c-0.33 -1.16 -0.71 -1.3 -2.84 -1.1zM169.2 7.66c-1.97 0.14 -3.62 0.31 -4.2 0.43c-0.52 0.11 -1.15 0.23 -1.4 0.26c-1.79 0.23 -2.16 1.13 -1.66 4.06c0.14 0.79 0.16 2.14 0.17 9.33c0 5.26 0.04 8.62 0.11 8.96c0.43 2.36 0.39 24.63 -0.06 27.55c-0.1 0.65 -0.14 1.97 -0.14 4.75c0 2.6 -0.03 3.99 -0.11 4.27c-0.13 0.49 -0.2 3.05 -0.08 3.45c0.17 0.61 0.14 0.61 5.53 0.54c4.71 -0.06 4.96 -0.12 5.3 -1.2c0.15 -0.49 0.21 -15.03 0.09 -23.01c-0.06 -4.17 0.92 -4.78 5.5 -3.43c1.58 0.46 4.23 2.61 4.98 4.03c0.08 0.16 0.36 0.54 0.61 0.83c0.44 0.51 0.53 0.72 0.75 1.72c0.06 0.26 0.24 0.79 0.41 1.19c0.18 0.41 0.45 1.39 0.61 2.2c0.17 0.8 0.42 1.84 0.56 2.31c0.25 0.82 0.26 0.97 0.33 4.7c0.11 5.3 0.15 5.82 0.56 7.1c0.19 0.58 0.48 1.54 0.66 2.15c0.66 2.31 1.32 2.58 5.69 2.36c1.08 -0.05 2.15 -0.06 2.59 -0.01c3.43 0.4 4.42 -0.13 3.29 -1.77c-0.52 -0.75 -1.31 -2.89 -1.54 -4.16c-0.08 -0.45 -0.28 -1.47 -0.45 -2.27c-0.27 -1.25 -0.32 -1.78 -0.4 -3.8c-0.05 -1.29 -0.14 -2.89 -0.19 -3.55c-0.06 -0.66 -0.15 -1.9 -0.21 -2.75c-0.23 -3.38 -0.77 -5.88 -1.55 -7.2c-0.18 -0.3 -0.45 -0.8 -0.6 -1.1c-0.47 -0.95 -1.12 -1.77 -1.93 -2.42c-0.42 -0.34 -1.14 -0.97 -1.59 -1.4c-0.46 -0.43 -1.24 -1.02 -1.78 -1.34c-1.64 -0.98 -1.49 -1.81 0.52 -2.82c1.02 -0.52 3.56 -2.28 4.03 -2.79c0.92 -1.01 1.49 -1.71 1.83 -2.24c0.19 -0.3 0.47 -0.65 0.62 -0.79c0.46 -0.43 0.92 -1.31 1.35 -2.6c0.24 -0.69 0.62 -1.7 0.85 -2.25c0.64 -1.49 0.86 -3.49 0.55 -4.8c-0.05 -0.22 -0.16 -0.83 -0.24 -1.37c-0.26 -1.67 -1.01 -3.57 -2 -5.03c-0.33 -0.5 -0.74 -1.18 -0.91 -1.52c-0.52 -1.06 -2.64 -3.14 -3.42 -3.36c-0.33 -0.1 -0.76 -0.29 -0.94 -0.42c-0.19 -0.14 -0.68 -0.41 -1.09 -0.6c-0.41 -0.2 -0.95 -0.46 -1.2 -0.59c-0.25 -0.13 -0.88 -0.37 -1.4 -0.54c-0.52 -0.17 -1.53 -0.5 -2.25 -0.74c-1.97 -0.64 -9.55 -0.8 -16.15 -0.32zm9.95 6.94c0.91 0.11 2.55 0.6 3.43 1.03c0.26 0.13 0.76 0.34 1.12 0.47c1.27 0.47 3.74 3.54 4.13 5.13c0.88 3.58 0.87 4.18 -0.01 6.78c-0.8 2.36 -1.11 2.88 -2.52 4.34c-0.27 0.27 -0.64 0.7 -0.82 0.94c-0.22 0.3 -0.58 0.58 -1.08 0.86c-0.41 0.22 -0.96 0.57 -1.22 0.77c-0.61 0.46 -1.16 0.64 -2.63 0.83c-0.66 0.08 -1.57 0.24 -2.03 0.35c-4.56 1.09 -5.45 0.22 -5.32 -5.27c0.05 -1.87 0.05 -5.4 0.02 -7.84c-0.11 -7.35 -0.1 -7.41 1.01 -8.14c0.51 -0.33 3.91 -0.47 5.92 -0.25zM12.95 7.61c-0.94 0.15 -4.9 0.43 -6.4 0.44c-2.46 0.03 -2.62 0.3 -2.16 3.8c0.11 0.88 0.25 2.21 0.31 2.95c0.05 0.74 0.14 1.62 0.2 1.95c0.23 1.37 0.39 4.78 0.45 9.15c0.03 2.56 0.1 4.84 0.15 5.08c0.18 0.76 0.04 19.6 -0.15 20.97c-0.34 2.46 -0.49 4.32 -0.5 6.35c-0.01 1.51 -0.07 2.58 -0.18 3.25c-0.22 1.41 -0.47 4.11 -0.49 5.35c-0.01 0.58 -0.06 2.26 -0.11 3.75c-0.16 4.4 -0.48 4.3 11.58 3.87c3.24 -0.12 14.63 -0.36 16.98 -0.37c2.04 -0 1.97 0.2 1.97 -6.07c-0.01 -6.03 -0.23 -6.38 -3.27 -5c-0.73 0.33 -1.03 0.41 -1.73 0.46c-0.86 0.05 -2.24 0.37 -3.35 0.76c-0.89 0.31 -1.38 0.41 -2.6 0.5c-0.87 0.07 -1.27 0.15 -1.9 0.4c-0.9 0.36 -2.31 0.37 -4.64 0.04c-2.04 -0.29 -1.94 0.31 -1.81 -10.34c0.08 -6.39 0.1 -19.44 0.06 -27.85c-0.01 -1.91 0.13 -3.79 0.39 -5.1c0.13 -0.65 0.15 -1.48 0.14 -4.5c-0.02 -3.7 -0.02 -3.7 0.26 -4.4c0.47 -1.18 0.28 -5.01 -0.28 -5.4c-0.24 -0.17 -1.99 -0.19 -2.92 -0.04zM41.25 7.59c-1.21 0.13 -1.19 0.05 -1.21 4.81c-0.02 3.85 -0.06 4.45 -0.47 6.75c-0.06 0.37 -0.1 2.76 -0.11 6.15c-0.01 4.57 -0.03 5.59 -0.15 5.8c-0.23 0.41 -0.31 1.55 -0.41 6.15c-0.08 3.95 -0.11 4.49 -0.3 5.3c-0.37 1.55 -0.39 4.71 -0.05 6.4c0.22 1.07 0.28 1.74 0.35 3.75c0.11 2.99 0.23 3.89 0.8 6.25c0.11 0.44 0.24 1.11 0.3 1.5c0.16 1.03 0.58 2.4 1 3.25c0.2 0.41 0.54 1.2 0.74 1.75c0.2 0.55 0.47 1.17 0.59 1.37c0.38 0.64 1.16 1.76 1.45 2.1c0.16 0.18 0.45 0.58 0.65 0.89c0.19 0.31 0.52 0.7 0.73 0.85c0.21 0.16 0.76 0.65 1.23 1.09c0.73 0.68 0.96 0.83 1.49 0.99c0.44 0.14 0.79 0.33 1.17 0.67c0.58 0.51 0.59 0.51 2.85 0.93c2.7 0.5 7.71 0.43 9.15 -0.12c1.17 -0.44 3.84 -1.92 4.2 -2.32c0.11 -0.12 0.48 -0.37 0.83 -0.57c0.34 -0.19 0.75 -0.51 0.9 -0.71c0.15 -0.19 0.48 -0.59 0.74 -0.88c0.26 -0.29 0.56 -0.71 0.67 -0.92c0.11 -0.21 0.49 -0.77 0.84 -1.24c0.62 -0.83 0.77 -1.12 1.12 -2.28c0.09 -0.3 0.32 -0.8 0.5 -1.1c0.29 -0.49 0.73 -1.83 1.72 -5.2c0.13 -0.47 0.29 -1.23 0.34 -1.7c0.13 -1.17 0.38 -2.87 0.5 -3.35c0.6 -2.57 0.8 -14.18 0.34 -20.15c-0.22 -2.79 -0.44 -14.14 -0.46 -24c-0.01 -2.22 -0.52 -2.4 -6.04 -2.19c-0.82 0.03 -2 0.01 -2.62 -0.04c-2.54 -0.22 -3.44 0.22 -3.26 1.58c0.04 0.33 0.08 1.25 0.08 2.05c0 1.09 0.05 1.58 0.18 1.99c0.09 0.3 0.17 0.8 0.17 1.1c0 0.31 0.07 1.05 0.15 1.66c0.39 2.8 0.45 3.44 0.54 5.45c0.06 1.18 0.19 2.91 0.3 3.85c0.14 1.13 0.21 2.33 0.21 3.57c0 1.03 0.04 2.18 0.1 2.55c0.54 3.73 0.58 5.13 0.5 14.58c-0.07 8.38 -0.12 9.47 -0.49 11.95c-0.44 2.97 -2.36 6.83 -3.81 7.67c-0.25 0.15 -0.65 0.43 -0.9 0.64c-0.8 0.67 -3.84 0.97 -4.8 0.47c-1.63 -0.84 -2.71 -2.07 -2.99 -3.38c-0.06 -0.3 -0.3 -0.91 -0.51 -1.37c-0.91 -1.88 -0.85 -1.13 -0.82 -11.93c0.03 -9.03 0.04 -9.6 0.22 -10.49c0.11 -0.52 0.2 -1.13 0.2 -1.35c0 -0.23 0.07 -0.86 0.15 -1.41c0.26 -1.69 0.35 -2.36 0.46 -3.55c0.05 -0.63 0.14 -1.51 0.2 -1.95c0.05 -0.44 0.14 -1.23 0.2 -1.75c0.05 -0.52 0.21 -1.6 0.34 -2.4c0.25 -1.54 0.38 -2.68 0.55 -4.97c0.06 -0.77 0.2 -1.79 0.32 -2.25c0.14 -0.59 0.21 -1.22 0.23 -2.18c0.03 -1.35 0.05 -1.54 0.31 -2.87c0.08 -0.41 0.14 -1.31 0.14 -2.07c0 -1 0.05 -1.56 0.2 -2.18c0.43 -1.81 0.25 -2.02 -1.95 -2.19c-0.65 -0.05 -1.4 -0.15 -1.65 -0.24c-0.44 -0.14 -1.8 -0.27 -4.75 -0.45c-0.82 -0.05 -1.75 -0.11 -2.05 -0.14c-0.3 -0.02 -0.82 -0.01 -1.15 0.03zM121.73 7.82c-1.48 0.21 -1.37 -0.32 -1.45 7.03c-0.04 4.03 -0.11 6.38 -0.18 6.7c-0.07 0.32 -0.15 2.58 -0.2 6.15c-0.07 5.07 -0.1 5.79 -0.29 7c-0.45 2.81 -0.46 2.91 -0.46 8.25c0 8.69 0.15 11.26 0.9 15.05c0.13 0.69 0.29 1.59 0.36 2c0.06 0.41 0.24 1.11 0.39 1.55c0.16 0.44 0.38 1.16 0.5 1.6c0.11 0.44 0.39 1.16 0.62 1.59c0.22 0.44 0.51 1.1 0.63 1.47c0.27 0.78 0.67 1.4 1.4 2.19c0.29 0.3 0.73 0.85 0.99 1.22c0.26 0.37 0.73 0.9 1.04 1.17c1.13 1.01 2.18 1.82 2.57 1.99c0.22 0.09 0.62 0.29 0.9 0.44c1.35 0.72 1.49 0.77 2.75 0.93c0.69 0.09 1.43 0.2 1.65 0.25c0.89 0.21 5.9 0.12 6.53 -0.11c0.31 -0.11 0.91 -0.31 1.32 -0.45c0.9 -0.28 2 -0.89 2.95 -1.64c0.39 -0.3 0.86 -0.66 1.05 -0.8c0.19 -0.13 0.43 -0.34 0.53 -0.47c0.1 -0.12 0.5 -0.45 0.9 -0.72c0.74 -0.52 1.57 -1.47 2.09 -2.42c0.15 -0.27 0.43 -0.7 0.62 -0.95c0.2 -0.25 0.47 -0.81 0.61 -1.27c0.15 -0.45 0.4 -1.06 0.57 -1.35c0.46 -0.84 1.44 -3.64 1.71 -4.93c0.08 -0.35 0.24 -0.98 0.35 -1.39c0.19 -0.68 0.37 -2.01 0.78 -5.75c0.22 -1.98 0.2 -20.38 -0.02 -21.1c-0.13 -0.43 -0.16 -2.04 -0.2 -11.49c-0.06 -12.08 -0.02 -11.44 -0.66 -11.65c-0.83 -0.25 -10.32 -0.19 -10.68 0.07c-0.65 0.48 -0.72 3.46 -0.12 4.97c0.31 0.8 0.31 0.8 0.51 4.75c0.16 2.99 0.25 4.13 0.39 4.7c0.15 0.57 0.22 1.46 0.31 3.65c0.17 4.23 0.18 4.36 0.37 4.85c0.68 1.78 0.39 25.37 -0.35 28c-1.01 3.62 -2.11 5.53 -4.16 7.23c-1.1 0.91 -1.46 1.01 -3.45 0.93c-3.01 -0.13 -4.37 -1.4 -5.44 -5.08c-0.94 -3.24 -0.91 -2.9 -0.88 -12.43c0.03 -8.7 0.03 -8.7 0.29 -9.25c0.22 -0.48 0.27 -0.75 0.34 -2.1c0.05 -0.85 0.14 -2.11 0.2 -2.8c0.06 -0.69 0.14 -1.84 0.18 -2.55c0.05 -0.95 0.14 -1.48 0.3 -1.95c0.17 -0.47 0.26 -1.04 0.32 -2.05c0.05 -0.77 0.16 -2.05 0.25 -2.85c0.08 -0.8 0.19 -1.95 0.23 -2.55c0.06 -0.69 0.16 -1.28 0.28 -1.6c0.15 -0.35 0.22 -0.86 0.27 -1.75c0.04 -0.69 0.14 -1.96 0.22 -2.84c0.08 -0.87 0.19 -2.3 0.24 -3.18c0.07 -1.2 0.14 -1.7 0.29 -2.03c1 -2.25 0.54 -3.55 -1.26 -3.55c-0.49 -0 -1.07 -0.08 -1.53 -0.21c-0.51 -0.14 -1.26 -0.24 -2.35 -0.29c-0.88 -0.05 -2.25 -0.13 -3.05 -0.18c-1.66 -0.1 -2.26 -0.1 -2.97 -0zM66.65 79.8c-0.49 0.11 -1.17 0.29 -1.5 0.4c-0.33 0.1 -1 0.29 -1.5 0.41c-0.49 0.12 -1.24 0.36 -1.65 0.54c-0.41 0.18 -1.19 0.49 -1.73 0.7c-0.77 0.29 -1.17 0.52 -1.9 1.09c-0.51 0.4 -1.17 0.89 -1.47 1.08c-0.9 0.58 -3.01 2.76 -3.51 3.64c-0.31 0.53 -1.06 1.61 -1.41 2.02c-0.16 0.18 -0.44 0.65 -0.64 1.05c-0.34 0.68 -0.81 1.48 -1.65 2.82c-0.2 0.33 -0.49 1 -0.65 1.5c-0.15 0.49 -0.42 1.28 -0.6 1.75c-0.18 0.47 -0.4 1.14 -0.49 1.5c-0.09 0.36 -0.37 1.11 -0.61 1.67c-0.25 0.56 -0.49 1.28 -0.55 1.6c-0.05 0.32 -0.21 1.07 -0.34 1.68c-0.28 1.29 -0.67 3.83 -0.95 6.15c-0.11 0.91 -0.3 2.12 -0.41 2.68c-0.2 1 -0.2 1.27 -0.16 7c0.05 6.22 0.04 6.01 0.53 8.87c0.09 0.49 0.2 1.69 0.25 2.65c0.12 2.55 0.27 3.53 0.68 4.58c0.2 0.52 0.44 1.65 0.6 2.85c0.06 0.44 0.26 1.14 0.45 1.6c0.18 0.45 0.44 1.13 0.56 1.52c0.13 0.38 0.37 1.04 0.55 1.45c0.17 0.41 0.42 1.09 0.54 1.5c0.13 0.41 0.49 1.2 0.8 1.75c0.32 0.55 0.8 1.56 1.07 2.24c0.38 0.97 0.59 1.35 0.95 1.75c0.26 0.28 0.76 0.96 1.12 1.51c0.35 0.56 1.02 1.4 1.47 1.87c0.45 0.48 0.96 1.1 1.13 1.4c0.24 0.4 0.46 0.61 0.86 0.83c0.3 0.16 0.77 0.51 1.05 0.77c0.6 0.55 2.83 1.67 4.41 2.22c0.55 0.19 1.21 0.44 1.47 0.55c0.26 0.12 0.97 0.28 1.59 0.36c0.62 0.08 1.46 0.22 1.86 0.3c1.42 0.29 4.22 -0 6.58 -0.7c0.44 -0.13 1 -0.26 1.25 -0.3c0.53 -0.08 1.37 -0.44 1.82 -0.79c0.18 -0.13 0.8 -0.41 1.36 -0.62c0.79 -0.3 1.24 -0.54 1.9 -1.04c0.48 -0.36 1.06 -0.78 1.3 -0.94c0.23 -0.16 0.62 -0.57 0.87 -0.91c0.24 -0.35 0.98 -1.17 1.64 -1.83c0.95 -0.95 1.28 -1.36 1.61 -1.98c0.41 -0.79 1.3 -2.12 1.82 -2.73c0.15 -0.18 0.35 -0.58 0.44 -0.89c0.09 -0.31 0.3 -0.82 0.48 -1.12c0.18 -0.3 0.44 -0.87 0.6 -1.25c0.15 -0.39 0.39 -0.9 0.53 -1.15c0.56 -1 1.83 -4.87 1.93 -5.85c0.04 -0.51 0.18 -1.26 0.29 -1.66c0.33 -1.2 0.71 -3.16 0.82 -4.29c0.05 -0.58 0.17 -1.28 0.25 -1.57c0.08 -0.28 0.19 -0.98 0.24 -1.55c0.05 -0.57 0.17 -1.68 0.26 -2.48c0.22 -1.84 0.26 -8.85 0.06 -11.8c-0.07 -1.07 -0.17 -2.58 -0.23 -3.35c-0.05 -0.84 -0.23 -2.06 -0.43 -3.05c-0.38 -1.84 -0.42 -2.1 -0.55 -3.6c-0.06 -0.58 -0.2 -1.32 -0.31 -1.65c-0.11 -0.33 -0.3 -1.01 -0.41 -1.52c-0.21 -0.98 -0.63 -2.27 -1.29 -3.93c-0.22 -0.58 -0.49 -1.37 -0.6 -1.75c-0.11 -0.39 -0.48 -1.26 -0.83 -1.95c-0.35 -0.69 -0.72 -1.46 -0.81 -1.71c-0.1 -0.26 -0.36 -0.68 -0.58 -0.95c-0.23 -0.27 -0.52 -0.74 -0.66 -1.04c-0.32 -0.68 -1.5 -2.5 -1.64 -2.5c-0.05 -0 -0.89 -0.78 -1.86 -1.73c-1.93 -1.89 -2.28 -2.16 -3.46 -2.71c-0.44 -0.2 -0.93 -0.47 -1.1 -0.59c-0.99 -0.74 -2.71 -1.48 -3.81 -1.62c-0.27 -0.04 -1.2 -0.25 -2.05 -0.47c-1.99 -0.51 -4.13 -0.62 -5.65 -0.28zm3.95 8.81c1.43 0.2 2.66 0.95 3.5 2.14c0.3 0.42 0.83 1.07 1.16 1.44c0.7 0.75 1.55 2.39 1.74 3.31c0.06 0.3 0.29 1.13 0.51 1.85c0.73 2.34 0.79 2.59 1 3.83c0.11 0.68 0.29 1.51 0.39 1.85c0.14 0.41 0.27 1.4 0.4 2.97c0.11 1.29 0.22 2.44 0.25 2.55c0.03 0.11 0.09 1.64 0.15 3.4c0.05 1.76 0.15 4.19 0.21 5.39c0.09 1.63 0.09 2.71 0 4.25c-0.06 1.13 -0.16 3.88 -0.22 6.11c-0.11 4.32 -0.19 5.16 -0.69 7.21c-0.17 0.7 -0.34 1.75 -0.4 2.41c-0.07 0.93 -0.15 1.32 -0.4 1.94c-0.17 0.43 -0.38 1.16 -0.46 1.63c-0.08 0.46 -0.3 1.22 -0.48 1.7c-0.91 2.34 -1.39 3.46 -1.64 3.84c-0.16 0.23 -0.41 0.68 -0.56 0.99c-0.42 0.89 -2.37 2.53 -3.74 3.16c-0.93 0.42 -4.17 0.36 -5.07 -0.1c-1.27 -0.65 -2.93 -2.41 -3.38 -3.58c-0.19 -0.47 -0.51 -1.08 -0.71 -1.34c-0.49 -0.65 -0.7 -1.08 -1.13 -2.29c-0.19 -0.56 -0.59 -1.55 -0.88 -2.22c-0.61 -1.37 -0.71 -1.73 -0.79 -2.7c-0.24 -2.79 -0.39 -4.25 -0.47 -4.57c-0.16 -0.64 -0.39 -2.7 -0.39 -3.63c-0.01 -0.5 -0.08 -1.33 -0.16 -1.85c-0.3 -1.76 -0.32 -15.09 -0.04 -17.15c0.13 -0.88 0.26 -2.48 0.3 -3.55c0.05 -1.33 0.13 -2.11 0.24 -2.45c0.09 -0.28 0.27 -1.21 0.41 -2.09c0.36 -2.21 0.49 -2.8 0.84 -3.68c0.17 -0.42 0.31 -0.83 0.31 -0.92c0 -0.09 0.18 -0.71 0.39 -1.38c0.22 -0.68 0.49 -1.55 0.6 -1.93c0.23 -0.79 1.2 -2.41 2.28 -3.81c1.97 -2.56 3.59 -3.19 6.93 -2.73zM171.18 81.45c-0.76 0.08 -1.7 0.2 -2.1 0.29c-0.4 0.08 -0.99 0.2 -1.32 0.26c-0.32 0.05 -0.84 0.22 -1.14 0.36c-0.3 0.14 -0.85 0.37 -1.21 0.51c-0.36 0.13 -0.88 0.42 -1.16 0.62c-0.48 0.37 -2.31 1.35 -3.24 1.75c-0.24 0.1 -0.76 0.49 -1.15 0.85c-0.39 0.37 -1.06 0.98 -1.5 1.36c-0.43 0.38 -0.94 0.92 -1.12 1.2c-0.19 0.27 -0.61 0.74 -0.93 1.03c-0.35 0.3 -0.82 0.87 -1.13 1.36c-0.67 1.05 -1.73 2.6 -2.09 3.06c-0.16 0.19 -0.42 0.76 -0.58 1.27c-0.17 0.51 -0.39 1.1 -0.51 1.32c-0.28 0.57 -1.05 2.38 -1.2 2.86c-0.07 0.22 -0.27 0.76 -0.45 1.2c-0.18 0.44 -0.47 1.41 -0.65 2.15c-0.17 0.74 -0.45 1.91 -0.61 2.6c-0.54 2.18 -0.57 2.39 -0.69 3.94c-0.06 0.83 -0.18 2.07 -0.26 2.76c-0.56 4.5 0.01 18.11 0.9 21.53c0.18 0.72 0.44 1.86 0.56 2.52c0.12 0.66 0.28 1.47 0.35 1.8c0.24 1.09 1.57 4.36 2.79 6.87c0.46 0.95 0.91 1.93 1 2.19c0.09 0.25 0.39 0.72 0.67 1.05c0.27 0.32 0.63 0.82 0.79 1.1c0.16 0.28 0.47 0.71 0.68 0.95c0.21 0.24 0.67 0.86 1.02 1.37c0.35 0.52 0.86 1.13 1.13 1.35c0.27 0.23 1.04 0.91 1.71 1.51c0.66 0.6 1.39 1.21 1.61 1.35c0.22 0.14 0.6 0.41 0.85 0.6c0.25 0.19 0.79 0.5 1.2 0.69c0.41 0.19 0.89 0.44 1.05 0.56c0.7 0.51 2.89 1.44 3.55 1.51c0.35 0.03 1.5 0.25 2.55 0.47c2.21 0.48 4.7 0.58 6.05 0.25c0.36 -0.09 1.33 -0.3 2.15 -0.47c1.59 -0.33 2.14 -0.5 3.1 -0.98c0.33 -0.16 0.86 -0.35 1.19 -0.42c0.44 -0.09 0.69 -0.21 1 -0.49c0.22 -0.21 0.66 -0.51 0.96 -0.67c1.42 -0.76 3.35 -2.61 4.3 -4.14c0.29 -0.47 0.79 -1.24 1.11 -1.71c1.05 -1.54 1.89 -3.49 1.89 -4.39c0 -0.41 0.1 -1.34 0.21 -2.05c0.55 -3.5 0.61 -4.76 0.29 -5.68c-0.11 -0.31 -0.2 -0.74 -0.2 -0.95c0 -0.21 -0.06 -0.62 -0.14 -0.92c-0.08 -0.3 -0.22 -0.96 -0.31 -1.45c-0.18 -0.97 -0.42 -1.61 -0.78 -2.09c-0.31 -0.42 -1.67 -2.79 -1.67 -2.92c0 -0.19 -0.96 -1.03 -1.6 -1.4c-0.36 -0.21 -0.79 -0.48 -0.97 -0.61c-1.58 -1.2 -5.21 -1.09 -7.5 0.23c-2.23 1.29 -2.57 1.6 -3.44 3.16c-1.04 1.85 -1.15 6.08 -0.19 6.93c0.12 0.11 0.33 0.42 0.46 0.68c0.15 0.29 0.41 0.59 0.65 0.75c0.22 0.15 0.7 0.49 1.06 0.75c1.05 0.79 2.68 1.37 3.84 1.37c1.33 -0 1.96 1.63 1.29 3.35c-0.13 0.33 -0.28 0.87 -0.35 1.21c-0.14 0.74 -1.22 2.62 -1.75 3.05c-1.05 0.85 -2.2 1.58 -2.85 1.79c-0.38 0.12 -1.04 0.39 -1.45 0.59c-1.75 0.84 -4.48 0.31 -6.48 -1.27c-0.2 -0.16 -0.63 -0.46 -0.94 -0.66c-0.73 -0.46 -1.95 -1.92 -2.47 -2.94c-0.14 -0.26 -0.53 -0.97 -0.88 -1.58c-0.39 -0.69 -0.75 -1.48 -0.94 -2.1c-0.17 -0.54 -0.44 -1.33 -0.59 -1.74c-0.16 -0.41 -0.36 -1.1 -0.44 -1.53c-0.09 -0.44 -0.27 -1.04 -0.4 -1.35c-0.51 -1.23 -0.59 -1.63 -1.07 -5.42c-0.11 -0.91 -0.24 -2.28 -0.29 -3.05c-0.06 -0.77 -0.17 -2.26 -0.25 -3.3c-0.41 -5.26 -0.41 -13.75 0 -15.5c0.08 -0.33 0.15 -0.96 0.15 -1.4c0.01 -0.93 0.12 -2.19 0.39 -4.35c0.11 -0.85 0.25 -2 0.31 -2.55c0.06 -0.55 0.16 -1.27 0.24 -1.6c0.22 -1.04 1.27 -4.99 1.37 -5.17c0.05 -0.1 0.23 -0.68 0.39 -1.28c0.21 -0.82 0.38 -1.23 0.64 -1.59c0.2 -0.27 0.5 -0.82 0.67 -1.23c0.21 -0.51 0.45 -0.89 0.83 -1.28c0.29 -0.3 0.72 -0.83 0.94 -1.17c2.17 -3.24 10.49 -2.14 9.15 1.22c-1.87 4.7 -1.79 7.74 0.26 10.45c1.46 1.93 5.65 3.32 7.73 2.57c2.77 -1 3.57 -1.54 4.06 -2.73c0.15 -0.38 0.46 -0.94 0.69 -1.24c1.63 -2.19 1.93 -6.46 0.67 -9.5c-0.2 -0.47 -0.46 -1.15 -0.59 -1.52c-0.13 -0.36 -0.39 -0.88 -0.59 -1.15c-1.83 -2.43 -2.29 -2.96 -3 -3.43c-0.36 -0.23 -0.71 -0.48 -0.77 -0.57c-0.07 -0.08 -0.38 -0.27 -0.68 -0.43c-0.31 -0.15 -0.65 -0.38 -0.76 -0.5c-0.28 -0.31 -0.43 -0.37 -1.31 -0.55c-0.44 -0.09 -1.22 -0.36 -1.74 -0.6c-1.95 -0.9 -6.06 -1.27 -10.02 -0.9zM206.35 82.31c-0.66 0.05 -2.4 0.07 -3.87 0.06c-3.84 -0.03 -3.82 -0.07 -3.13 6.28c0.09 0.77 0.2 2.12 0.24 3c0.07 1.16 0.15 1.78 0.3 2.26c0.2 0.62 0.21 0.99 0.31 6.95c0.06 3.93 0.17 7.47 0.29 9.44c0.27 4.34 0.32 12.84 0.1 15.75c-0.05 0.66 -0.13 1.89 -0.19 2.72c-0.05 0.84 -0.11 1.56 -0.13 1.6c-0.03 0.05 -0.08 2.46 -0.11 5.38c-0.07 6.15 -0.09 6.4 -0.51 9.4c-0.08 0.55 -0.19 1.97 -0.24 3.15c-0.06 1.18 -0.15 2.4 -0.2 2.7c-0.09 0.5 -0.15 1.18 -0.41 4.8c-0.05 0.63 -0.14 1.4 -0.21 1.7c-0.31 1.38 0.36 1.74 2.21 1.24c0.94 -0.26 1 -0.27 5.65 -0.33c4.67 -0.07 5.11 -0.11 5.31 -0.43c0.15 -0.22 0.05 -8.48 -0.12 -9.78c-0.47 -3.83 -0.49 -19.75 -0.02 -20.15c0.44 -0.38 12.92 -0.51 14.88 -0.16c1.64 0.3 1.71 0.68 1.35 7.06c-0.08 1.37 -0.15 3.18 -0.15 4.01c0 1.32 -0.09 2.53 -0.5 6.34c-0.05 0.52 -0.1 1.49 -0.1 2.15c0 1.16 -0.18 3.06 -0.41 4.29c-0.06 0.33 -0.08 0.85 -0.04 1.15c0.04 0.36 0 0.82 -0.09 1.29c-0.4 1.85 0.07 2.35 1.74 1.86c0.45 -0.14 1.34 -0.18 5.05 -0.24c5.39 -0.08 5.51 -0.11 5.76 -1.04c0.27 -0.97 0.06 -5.38 -0.31 -6.66c-0.06 -0.22 -0.1 -3.38 -0.1 -8.65c0 -4.56 -0.05 -9.45 -0.1 -10.85c-0.13 -3.18 -0.13 -30.15 0 -32.75c0.05 -1.05 0.14 -2.4 0.19 -3c1.04 -11.01 1.15 -10.75 -4.67 -10.56c-1.91 0.06 -4.14 0.13 -4.97 0.15c-2.32 0.04 -2.77 0.47 -2.29 2.16c0.1 0.35 0.2 1.48 0.29 3.15c0.08 1.43 0.21 3.3 0.3 4.15c0.09 0.85 0.2 2.72 0.25 4.15c0.09 2.44 0.28 5.14 0.49 7c0.2 1.66 -0.01 13.05 -0.24 13.45c-0.64 1.12 -2.13 1.31 -9.7 1.25c-5.61 -0.05 -6.16 -0.08 -6.51 -0.3c-0.4 -0.26 -0.43 -0.72 -0.49 -8.15c-0.05 -6.91 0 -9.7 0.26 -13.45c0.07 -0.88 0.15 -3.72 0.19 -6.3c0.06 -3.75 0.11 -4.83 0.23 -5.35c0.47 -1.93 -0.43 -2.24 -5.58 -1.89zM32.6 82.5c-0.52 0.04 -1.24 0.15 -1.6 0.23c-0.57 0.13 -1.85 0.14 -10.55 0.09c-12.23 -0.09 -15.4 -0.04 -15.78 0.21c-0.36 0.23 -0.6 0.73 -0.59 1.22c0.14 10.83 0.02 10.32 2.37 10.15c0.77 -0.05 2.33 -0.1 3.47 -0.1c1.7 -0 2.26 -0.04 3.15 -0.21c1.77 -0.35 3.83 -0.18 4.33 0.36c0.51 0.54 0.73 4.66 0.62 11.47c-0.05 2.84 -0.06 5.57 -0.02 6.05c0.11 1.24 0.12 6.73 0.02 17.83c-0.09 10.43 -0.14 11.36 -0.73 15.81c-0.17 1.27 -0.18 1.67 -0.09 3.05c0.1 1.61 0.03 3.16 -0.21 5.34c-0.46 4 0.47 5.11 3.56 4.29c0.22 -0.06 1.21 -0.14 2.2 -0.19c1.33 -0.06 2.13 -0.15 3.05 -0.35c0.69 -0.14 1.76 -0.33 2.38 -0.4c1.51 -0.19 1.77 -0.34 1.86 -1.1c0.31 -2.5 0.27 -4.69 -0.1 -6.6c-0.04 -0.17 -0.1 -2.46 -0.13 -5.1c-0.08 -4.8 -0.08 -4.8 -0.34 -5.53c-0.47 -1.32 -0.48 -1.53 -0.53 -23.37c-0.05 -22.04 -0.06 -21.45 0.46 -21.88c0.36 -0.31 1.66 -0.66 2.67 -0.73c0.43 -0.02 2.28 -0.14 4.11 -0.25c5.36 -0.32 5.42 -0.36 5.42 -3.33c0.01 -1.7 0.2 -3.49 0.45 -4.16c0.4 -1.12 0.3 -2.11 -0.28 -2.52c-0.48 -0.34 -6.1 -0.51 -9.17 -0.28zM131.55 82.71c-0.77 0.04 -1.8 0.12 -2.3 0.18c-0.49 0.06 -1.22 0.11 -1.61 0.11c-1.5 -0 -2.06 0.8 -1.5 2.12c0.09 0.2 0.2 0.74 0.25 1.2c0.06 0.46 0.19 1.63 0.31 2.61c0.11 0.99 0.24 2.58 0.3 3.55c0.08 1.66 0.28 3.12 0.51 3.92c0.06 0.19 0.14 1.2 0.2 2.25c0.05 1.04 0.13 2.3 0.19 2.8c0.06 0.49 0.14 2.11 0.19 3.6c0.08 2.11 0.16 3.07 0.37 4.4c0.27 1.64 0.28 1.89 0.33 6.65c0.03 2.72 0.1 5.01 0.15 5.08c0.1 0.16 0.36 7.96 0.3 9.08c-0.25 4.7 -0.5 7.9 -0.69 8.69c-0.07 0.33 -0.23 1.14 -0.34 1.8c-0.14 0.82 -0.46 1.96 -1.01 3.59c-0.44 1.32 -0.8 2.45 -0.8 2.5c0 2.23 -4.8 5.18 -7.78 4.78c-2.14 -0.29 -4.96 -2.68 -5.28 -4.47c-0.03 -0.22 -0.21 -0.81 -0.39 -1.3c-1.03 -2.87 -1.26 -6.82 -1.05 -18.06c0.06 -3.27 0.15 -6.19 0.2 -6.49c0.06 -0.3 0.17 -1.34 0.25 -2.3c0.08 -0.96 0.23 -2.27 0.34 -2.9c0.11 -0.63 0.25 -1.67 0.3 -2.3c0.06 -0.63 0.17 -1.62 0.25 -2.2c0.08 -0.58 0.2 -1.68 0.26 -2.45c0.05 -0.77 0.19 -1.99 0.3 -2.7c0.11 -0.72 0.2 -1.5 0.2 -1.75c0.01 -0.25 0.07 -0.79 0.15 -1.2c0.08 -0.41 0.21 -1.45 0.3 -2.3c0.16 -1.58 0.18 -1.79 0.54 -4.25c0.3 -2.13 0.5 -3.89 0.56 -5.05c0.07 -1.18 0.27 -2.82 0.5 -4.1c0.22 -1.19 0.32 -3.6 0.15 -3.99c-0.33 -0.8 -1.39 -0.9 -8.53 -0.86c-6.59 0.04 -6.01 -0.21 -6.18 2.68c-0.05 0.95 -0.14 2.19 -0.2 2.77c-0.05 0.58 -0.14 3.93 -0.19 7.45c-0.08 4.93 -0.13 6.6 -0.25 7.29c-0.11 0.63 -0.17 1.88 -0.2 4.4c-0.02 1.99 -0.11 4.2 -0.2 5.11c-0.85 8.94 -0.8 23.87 0.08 26.41c0.14 0.39 0.28 0.99 0.31 1.35c0.14 1.25 0.47 2.89 0.76 3.73c0.17 0.47 0.41 1.42 0.55 2.12c0.2 0.98 0.33 1.39 0.59 1.83c0.19 0.31 0.42 0.85 0.51 1.21c0.08 0.36 0.29 0.85 0.45 1.1c0.16 0.25 0.47 0.79 0.69 1.2c0.21 0.42 0.54 0.94 0.73 1.17c0.18 0.22 0.64 0.81 1.03 1.29c0.63 0.82 1.14 1.4 2.13 2.49c0.2 0.22 0.79 0.67 1.3 1c0.52 0.33 1.15 0.75 1.4 0.93c0.88 0.61 1.61 0.9 2.57 1.02c0.5 0.06 1.17 0.19 1.5 0.29c1.22 0.38 4.94 0.87 5.73 0.76c0.26 -0.04 0.72 -0.13 1.02 -0.2c0.3 -0.07 0.94 -0.16 1.41 -0.19c0.48 -0.03 1.15 -0.14 1.5 -0.25c0.35 -0.1 1.06 -0.31 1.57 -0.45c0.53 -0.15 1.16 -0.41 1.47 -0.61c0.3 -0.19 0.85 -0.5 1.22 -0.69c0.38 -0.18 0.77 -0.43 0.87 -0.55c0.11 -0.12 0.43 -0.35 0.72 -0.51c0.28 -0.17 0.65 -0.47 0.8 -0.68c0.16 -0.2 0.55 -0.64 0.88 -0.97c0.66 -0.68 1.95 -2.23 2.42 -2.91c0.18 -0.25 0.41 -0.55 0.53 -0.68c0.12 -0.12 0.32 -0.5 0.45 -0.83c0.13 -0.34 0.37 -0.81 0.53 -1.05c0.64 -0.94 1.32 -2.5 1.57 -3.63c0.13 -0.61 0.43 -1.6 0.65 -2.2c0.5 -1.33 0.68 -2.05 0.86 -3.5c0.07 -0.61 0.23 -1.53 0.34 -2.05c0.54 -2.53 0.67 -3.61 0.75 -6c0.04 -1.07 0.13 -2.36 0.21 -2.85c0.3 -1.82 0.37 -8.41 0.11 -9.65c-0.15 -0.71 -0.29 -3.64 -0.36 -7.9c-0.04 -2.61 -0.13 -5.22 -0.19 -5.8c-0.41 -4.23 -0.43 -4.88 -0.34 -10.15c0.23 -12.24 0.18 -13.11 -0.77 -13.49c-0.44 -0.18 -4.58 -0.2 -7.45 -0.05z';
+// Silk moving behind the first screen: folds of cloth catching gold light
+function silk(cv) {
+  if (!cv) return; const g = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!g) return cv.remove();
+  const sh = (k, s) => { const x = g.createShader(k); g.shaderSource(x, s); g.compileShader(x); return x }, pr = g.createProgram();
+  g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  g.attachShader(pr, sh(g.FRAGMENT_SHADER, `precision highp float;uniform vec2 r,m;uniform float t;
+float n(vec2 p){return sin(p.x+sin(p.y*1.3+t*.21))*.5+sin(p.y*1.7-p.x*.6+t*.17)*.5;}
+float cloth(vec2 p){p+=vec2(n(p*.8+3.),n(p*.7-t*.05))*.62;p+=vec2(n(p.yx*1.5+t*.09),n(p*1.3))*.3;float a=p.x*2.1+p.y*1.1;return sin(a*2.4+n(p*1.1)*1.7+t*.16)*.5+.5+sin(a*5.1+p.y*1.4-t*.11)*.13;}
+void main(){vec2 u=(gl_FragCoord.xy-.5*r)/min(r.y,r.x*1.3);vec2 q=u*mat2(.82,-.57,.57,.82)*1.15+m*.07;float e=.012,h=cloth(q);
+vec3 N=normalize(vec3(h-cloth(q+vec2(e,0.)),h-cloth(q+vec2(0.,e)),e*2.6));vec3 l=normalize(vec3(-.45+m.x*.5,.62+m.y*.4,.62));
+float d=max(dot(N,l),0.),s=pow(max(dot(reflect(-l,N),vec3(0.,0.,1.)),0.),16.);
+vec3 c=mix(vec3(.052,.048,.062),vec3(.36,.32,.37),d*(.3+.7*h));c+=vec3(.83,.63,.27)*s*.62;c+=vec3(.91,.84,.68)*pow(s,5.)*.4;
+float v=smoothstep(1.25,.15,length(u*vec2(.62,.9)-vec2(.16,.04)));c=mix(vec3(.09,.086,.102),c,.22+.78*v);
+gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)*.012,1.);}`));
+  g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) return cv.remove(); g.useProgram(pr);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(pr, 0, 'p'); const a = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
+  const U = n => g.getUniformLocation(pr, n), ur = U('r'), um = U('m'), ut = U('t'); let on = true, raf = 0, x = 0, y = 0, tx = 0, ty = 0, last = 0, slow = 0, z = Math.min(1, 900 / innerWidth);
+  const fit = () => { cv.width = Math.max(2, cv.clientWidth * z); cv.height = Math.max(2, cv.clientHeight * z); g.viewport(0, 0, cv.width, cv.height); if (calm) draw(9000) };
+  const draw = ms => { x += (tx - x) * .04; y += (ty - y) * .04; g.uniform2f(ur, cv.width, cv.height); g.uniform2f(um, x, y); g.uniform1f(ut, ms / 1000 + 20); g.drawArrays(g.TRIANGLES, 0, 3) };
+  const go = ms => { raf = 0; if (!on) return; raf = requestAnimationFrame(go); if (ms - last < 30) return; if (last && ms - last > 90 && ++slow === 12) { z *= .5; fit() } last = ms; draw(ms) };
+  new ResizeObserver(fit).observe(cv); cv.classList.add('on'); if (calm) return;
+  if (mouse) addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2 }, { passive: true });
+  new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(go) }).observe(cv);
+}
+
+// Header and menu
+const head = $('.hd'); if (head) {
+  const note = $('.note'); let last = 0; const on = () => { const y = scrollY; head.classList.toggle('on', y > 60 || document.body.classList.contains('inner')); head.classList.toggle('up', y > 600 && y > last + 2 && !head.contains(document.activeElement)); last = y }; addEventListener('scroll', on, { passive: true }); on();
+  const d = $('#menu'); $('.mn').onclick = () => { d.showModal(); $('button', d).focus({ focusVisible: false }) }; d.onclick = e => { if (e.target.closest('a,button')) d.close() };
+}
+
+// Bag
+let bag = store.get('bag', []).filter(b => b && byId(b.id) && b.q > 0);
+const items = () => bag.map(b => ({ p: byId(b.id), q: b.q }));
+const save = () => { store.set('bag', bag); const c = $('#bc'); if (c) c.textContent = dg(bag.reduce((s, b) => s + b.q, 0)) };
+const add = (id, q) => { const b = bag.find(x => x.id === id); b ? b.q = Math.min(9, b.q + q) : bag.push({ id, q }); save(); track('AddToCart', [{ p: byId(id), q }]) };
+let tt; const toast = (m, link) => { const e = $('#toast'); e.innerHTML = `<span>${esc(m)}</span>${link ? `<a class="tl" href="${L('/bag')}">${t('View bag')}</a>` : ''}`; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 3800) };
+save(); addEventListener('pageshow', e => { if (e.persisted) { bag = store.get('bag', []).filter(b => byId(b.id)); save(); $$('dialog[open]').forEach(d => d.close()) } });
+/** The photo travels into the bag, so it is clear where the design went. */
+function fly(img) {
+  const to = $('.bag b'); if (calm || !img || !to || !img.animate) return; const a = img.getBoundingClientRect(), b = to.getBoundingClientRect(), k = img.cloneNode(); k.className = 'fly'; k.style.cssText = `left:${a.left}px;top:${Math.max(a.top, 0)}px;width:${a.width}px;height:${Math.min(a.height, innerHeight * .8)}px`; document.body.append(k); head.classList.remove('up');
+  const h = Math.min(a.height, innerHeight * .8), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - Math.max(a.top, 0) - h / 2;
+  k.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .35}px,${dy * .1 - 30}px) scale(.42)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.04)`, opacity: .5 }], { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' }).onfinish = () => { k.remove(); to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)', background: '#D3A640' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' }) };
+}
+
+// Saving and sending an order
+async function place(list, v, btn, source, done) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = t('Saving your order'); let r = {};
+  try { const a = await fetch('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...v, source, site: $('#o-site').value, items: list.map(i => ({ id: i.p.id, q: i.q })) }), signal: AbortSignal.timeout?.(12000) }); r = await a.json() } catch {}
+  btn.disabled = false; btn.textContent = old;
+  if (r.error === 'stock') return toast(t('One of these designs has just sold out. Remove it and try again.'));
+  track(r.no ? 'Purchase' : 'InitiateCheckout', list); if (r.no) done?.(); sheet(list, v, r.no);
+}
+function sheet(list, v, no) {
+  const txt = orderText(list, v, no), u = encodeURIComponent(txt); let d = $('#send'); if (!d) { d = document.createElement('dialog'); d.id = 'send'; d.className = 'sh'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close() }) }
+  d.innerHTML = `<div class="sheet">${no ? `<svg class="ok" viewBox="0 0 60 60" aria-hidden="true"><path pathLength="1" d="M30 3a27 27 0 1 1-.1 0"/><path pathLength="1" d="M18 31l9 9 16-19"/></svg>` : ''}<h2>${t(no ? 'Your order is saved. Send it to confirm' : 'Send your order')}</h2>${no ? `<p class="no">${t('Order number')} <b>${dg(no)}</b></p>` : ''}<p>${t('Send this message and we will reply to confirm the price, stock and delivery.')}</p><pre id="o-txt"></pre>
+  ${C.whatsapp ? `<a class="btn" data-s href="https://wa.me/${C.whatsapp}?text=${u}" target="_blank" rel="noopener">${t('Send on WhatsApp')}</a>` : ''}
+  <a class="btn ${C.whatsapp ? 'line' : ''}" data-s href="https://m.me/${C.messenger}?text=${u}" target="_blank" rel="noopener">${t('Send on Messenger')}</a>
+  <div class="two"><button class="btn line" id="cp" type="button">${t('Copy message')}</button><a class="btn line" href="tel:${C.phone}">${t('Call')} ${C.phone}</a></div><button data-x type="button" class="tl mid">${t(no ? 'Close' : 'Go back')}</button></div>`;
+  $('#o-txt').textContent = txt;
+  $('#cp').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(txt); b.textContent = t('Copied') } catch { getSelection().selectAllChildren($('#o-txt')); b.textContent = t('Select and copy') } };
+  $$('[data-s]', d).forEach(a => a.onclick = () => track('Lead', list)); d.showModal(); $('a.btn', d).focus({ focusVisible: false });
+}
+
+// The photo you tap becomes the first photo of the next page
+$$('.card,#run a').forEach(a => a.addEventListener('click', () => { const i = $('img', a); if (i) i.style.viewTransitionName = 'pic' })); addEventListener('pageshow', e => { if (e.persisted) $$('img').forEach(i => i.style.viewTransitionName = '') });
+
+// Colour filter without leaving the page
+const fl = $('#fl'); if (fl) fl.onclick = e => {
+  const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || !$('#home')) return; e.preventDefault(); const k = a.dataset.c;
+  const run = () => { $$('a', fl).forEach(x => x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); $$('#grid .card').forEach(c => { c.hidden = !!k && c.dataset.c !== k; $('.im', c).classList.add('in') }) };
+  if (!document.startViewTransition || calm) return run(); $$('#grid .card').forEach(c => c.style.viewTransitionName = 'c-' + c.dataset.id); document.startViewTransition(run).finished.finally(() => $$('#grid .card').forEach(c => c.style.viewTransitionName = ''));
+};
+
+silk($('#silk')); if ($('#dust')) dust($('#dust'));
+
+if ($('#home')) {
+  const K = $$('.look'), B = $$('#lk button'); let at = 0, auto = !calm;
+  const look = i => { at = i; K.forEach((e, k) => e.classList.toggle('on', k === i)); B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const c = $('#cl'); c.textContent = K[i].dataset.n; c.href = K[i].dataset.u };
+  B.forEach((b, i) => b.onclick = () => { auto = false; look(i) });
+  if (!calm) K[0]?.classList.remove('on'); setTimeout(() => $$('.look img').forEach(i => i.loading = 'eager'), 1200); intro(ms => setTimeout(() => { look(0); lines($('#hero h1')); fade([$('#hero .cta'), $('#cap')], .2) }, ms));
+  setInterval(() => { if (auto && !document.hidden && scrollY < innerHeight * .5) { const n = (at + 1) % K.length; if ($('img', K[n]).complete) look(n) } }, 7500);
+  if (!calm && mouse) $('#hero').addEventListener('pointermove', e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; $('#looks').style.transform = `translate(${x * -16}px,${y * -8}px)`; $('#hero h1').style.transform = `translate(${x * 12}px,${y * 6}px)` });
+
+  // The runway: scrolling down walks sideways on a computer; on a phone it is swiped
+  const run = $('#run'), tr = $('.track', run), bar = $('.prog i', run), pics = $$('.im img', run); let far = 0;
+  const wide = () => !calm && innerWidth > 820; const size = () => { run.classList.toggle('go', wide()); far = Math.max(0, tr.scrollWidth - innerWidth); run.style.height = wide() ? far + innerHeight + 'px' : ''; walk() };
+  const walk = () => { let k; if (wide()) { k = Math.max(0, Math.min(1, -run.getBoundingClientRect().top / (far || 1))); tr.style.transform = `translate3d(${-far * k}px,0,0)` } else { tr.style.transform = ''; k = tr.scrollLeft / (tr.scrollWidth - tr.clientWidth || 1) } bar.style.transform = `scaleX(${k})`; if (!calm) pics.forEach(p => { const r = p.parentElement.getBoundingClientRect(); if (r.right > 0 && r.left < innerWidth) p.style.transform = `translate3d(${((r.left + r.width / 2) / innerWidth - .5) * -9}%,0,0) scale(1.16)` }) };
+  let q = 0; const tick = () => { if (!q) q = requestAnimationFrame(() => { q = 0; walk(); const r = $('#about').getBoundingClientRect(); if (!calm && r.top < innerHeight && r.bottom > 0) $('#about .bgi').style.transform = `translateY(${r.top / innerHeight * -7}%)`; const g = $('#today .big img'), z = g.getBoundingClientRect(); if (!calm && z.top < innerHeight && z.bottom > 0) g.style.objectPosition = `50% ${18 + z.top / innerHeight * 16}%` }) };
+  addEventListener('scroll', tick, { passive: true }); tr.addEventListener('scroll', tick, { passive: true }); addEventListener('resize', size); addEventListener('load', size); size();
+  tr.addEventListener('focusin', e => { if (wide()) { const a = e.target.closest('a'); if (a) scrollTo({ top: run.offsetTop + Math.min(far, Math.max(0, a.offsetLeft - innerWidth * .3)), behavior: 'instant' }) } });
+  $$('#home h2,#today h3').forEach(lines); reveal([$('#today .big'), $('#today .sml')], .3, 2); fade($$('#today .tx>*:not(h2):not(h3)'), .1, 6); reveal($$('#sg .im'), .14, 3); fade($$('#how li'), .15, 3); fade($$('#set .h p,#about .tx p,#about dl,#about .wrap>img'), .1, 3);
+  const old = /^#p-(lt-\d+)/i.exec(location.hash); if (old) location.replace(L('/design/' + old[1])); if (location.hash === '#bag') location.replace(L('/bag'));
+}
+if ($('#grid')) reveal($$('#grid .im'), .09, 4); if ($('.alone h1')) lines($('.alone h1'));
+
+const pd = $('#pd'); if (pd) {
+  const p = byId(pd.dataset.id); let q = 1; const setq = n => { q = Math.max(1, Math.min(9, n)); $('#qn').textContent = dg(q) }, g = $('#gal'); document.getElementById('q-').onclick = () => setq(q - 1); document.getElementById('q+').onclick = () => setq(q + 1);
+  const now = () => $$('img', g)[innerWidth > 860 ? 0 : Math.round(g.scrollLeft / g.clientWidth)];
+  if (p) { $('#put').onclick = () => { add(p.id, q); fly(now()); toast(t('Added to your bag'), 1) }; $('#buy').onclick = () => { if (!bag.some(b => b.id === p.id)) add(p.id, q); location.href = L('/bag') }; track('ViewContent', [{ p, q: 1 }]) }
+  $('img', g).style.viewTransitionName = 'pic'; g.onscroll = () => { const k = Math.round(g.scrollLeft / g.clientWidth); $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === k)) };
+  g.onclick = e => { const b = e.target.closest('button'); if (b) zoom(b.dataset.s) };
+  if (mouse) { // a gold-rimmed glass over the fabric
+    const l = document.createElement('div'); l.id = 'lens'; document.body.append(l); let on = null; const S = 2.3, R = 105;
+    g.addEventListener('pointermove', e => { const b = e.target.closest('button'); if (!b) return l.classList.remove('on'); const i = $('img', b), r = b.getBoundingClientRect(), z = Math.max(r.width / i.naturalWidth, r.height / i.naturalHeight), w = i.naturalWidth * z, h = i.naturalHeight * z, x = e.clientX - r.left + (w - r.width) * .5, y = e.clientY - r.top + (h - r.height) * .2; if (on !== b) { on = b; l.style.backgroundImage = `url(${i.currentSrc || i.src})` } l.style.backgroundSize = `${w * S}px ${h * S}px`; l.style.backgroundPosition = `${R - x * S}px ${R - y * S}px`; l.style.transform = `translate(${e.clientX - R}px,${e.clientY - R}px)`; l.classList.add('on') });
+    g.addEventListener('pointerleave', () => l.classList.remove('on')); addEventListener('scroll', () => l.classList.remove('on'), { passive: true });
+  }
+  lines($('#inf h1')); reveal($$('#rel .im'), .1, 4); reveal($$('#gal button').slice(1), .1, 2); lines($('#rel h2')); fade([...$('#inf').children].slice(1), .07, 9);
+}
+function zoom(s) { let d = $('#zoom'); if (!d) { d = document.createElement('dialog'); d.id = 'zoom'; document.body.append(d); d.onclick = () => d.close() } d.innerHTML = `<div class="z"><img src="${s}" alt=""></div><button type="button">${t('Close')}</button>`; d.showModal(); const z = $('.z', d); $('img', z).onload = () => z.scrollTo((z.scrollWidth - z.clientWidth) / 2, 0) }
+
+const bg = $('#bg'); if (bg) {
+  const view = () => {
+    if (!bag.length) { bg.innerHTML = `<h1>${t('Your bag is empty')}</h1><p style="margin-bottom:26px">${t('Add a design you like and it will be here.')}</p><a class="btn" href="${L('/collection')}">${t('View the collection')}</a>`; return }
+    bg.innerHTML = `<h1>${t('Your bag')}</h1><div class="g"><div id="its"></div><form class="form" novalidate><h2 style="font-size:36px">${t('Where should we send it?')}</h2>${formHtml()}<button class="btn">${t('Place order')}</button></form></div>`;
+    const list = () => { $('#its').innerHTML = items().map(({ p, q }) => `<div class="it"><a href="${p.url}"><img src="${p.img}" alt="${esc(p.name)}"></a><div><h3>${esc(p.name)}</h3><span class="price">${priceHtml(p)}</span><div class="rw"><div class="qty"><button type="button" data-d="-1" data-id="${p.id}" aria-label="${t('Fewer')}">–</button><b>${dg(q)}</b><button type="button" data-d="1" data-id="${p.id}" aria-label="${t('More')}">+</button></div><button type="button" class="tl" data-rm="${p.id}" style="text-decoration:underline">${t('Remove')}</button></div></div></div>`).join('') + `<p id="sum">${totalHtml(items(), $('#o-out').checked ? 'out' : 'in')}</p>` };
+    list(); $('#its').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rm) bag = bag.filter(x => x.id !== b.dataset.rm); else { const x = bag.find(x => x.id === b.dataset.id); x.q = Math.max(1, Math.min(9, x.q + +b.dataset.d)) } save(); bag.length ? list() : view() };
+    $$('[name=o-area]').forEach(r => r.onchange = list); $('form', bg).onsubmit = e => { e.preventDefault(); const v = readForm(); if (v) place(items(), v, $('form .btn', bg), 'site', () => { bag = []; save(); view() }) };
+  };
+  view(); lines($('h1', bg));
+}
+
+const of = $('#of'); if (of) {
+  const p = byId(of.dataset.id); let q = 1;
+  $('#f').innerHTML = `<div class="qrow"><b>${t('Quantity')}</b><div class="qty"><button type="button" id="qm" aria-label="${t('Fewer')}">–</button><b id="qn">${dg(1)}</b><button type="button" id="qp" aria-label="${t('More')}">+</button></div></div>${formHtml()}<p id="tot"></p><button class="btn" id="go">${t('Place order')}</button>`;
+  const tot = () => { $('#qn').textContent = dg(q); $('#tot').innerHTML = totalHtml([{ p, q }], $('#o-out').checked ? 'out' : 'in') }; tot(); $('#go').disabled = !p.inStock;
+  $('#qm').onclick = () => { q = Math.max(1, q - 1); tot() }; $('#qp').onclick = () => { q = Math.min(9, q + 1); tot() }; $$('[name=o-area]').forEach(r => r.onchange = tot);
+  $('#f').onsubmit = e => { e.preventDefault(); const v = readForm(); if (v) place([{ p, q }], v, $('#go'), 'offer') };
+  lines($('#h h1')); $$('#of h2').forEach(lines); fade($$('#h .t>*:not(h1)'), .12, 4); reveal($$('#pg .im'), .13, 3); track('ViewContent', [{ p, q: 1 }]);
+  const seen = new Set(), io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); $('#bar').classList.toggle('off', seen.size > 0) }, { rootMargin: '-10% 0px' }); io.observe($('#order')); io.observe($('#h .btn'));
+}

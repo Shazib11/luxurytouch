@@ -1,0 +1,13 @@
+# Cloudflare Pages: every push to main goes live by itself
+name = "luxurytouch"
+pages_build_output_dir = "website"
+compatibility_date = "2026-12-20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "luxurytouch"
+database_id = "1fa18f21-c7d4-4617-a2d1-cfdd8854368a"
+
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "4af9abd76a924053938ce81de0e98cd4"
