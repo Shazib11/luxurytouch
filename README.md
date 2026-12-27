@@ -10,7 +10,8 @@
 ## ডেলিভারি চার্জ, ফোন, WhatsApp, Meta Pixel
 সব `website/config.js` ফাইলে।
 
-## হোস্টিং
-`website` ফোল্ডারের ভেতরের সব ফাইল হোস্টিংয়ের `public_html` এ রাখুন। ঠিকানা `https://niboi.com/` হলে অ্যাপ নিজে থেকেই `products.js` আর `config.js` পড়ে দাম ও স্টক আপডেট করবে। অন্য ঠিকানা হলে `android/src/bd/luxurytouch/app/Shop.java` এর `SITE` বদলে নতুন APK বানাতে হবে।
+## লাইভ সাইট
+- ওয়েবসাইট: https://shazib11.github.io/luxurytouch/
+- বুস্টের লিংক: https://shazib11.github.io/luxurytouch/offer.html?p=LT-01 (LT-01 থেকে LT-11)
 
-ফেসবুকে শেয়ার করলে ছবি দেখাতে `index.html` ও `offer.html` এর `og:image` এ পুরো ঠিকানা দিন, যেমন `https://niboi.com/img/og.jpg`।
+`website` ফোল্ডারের ফাইলগুলো `gh-pages` ব্রাঞ্চ থেকে লাইভ হয়। অ্যাপ এই ঠিকানার `products.js` ও `config.js` পড়ে দাম ও স্টক আপডেট করে। নিজের ডোমেইনে নিলে `Shop.java` এর `SITE` আর `og:image` বদলে নতুন APK বানাতে হবে।

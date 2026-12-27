@@ -9,7 +9,7 @@ import org.json.*;
 /** Catalogue, bag, favourites and past orders. Everything the customer saves stays on the phone. */
 final class Shop {
   /** The website folder. When products.js / config.js are there, prices and stock update in the app too. */
-  static final String SITE = "https://niboi.com/";
+  static final String SITE = "https://shazib11.github.io/luxurytouch/";
   String phone = "01600452096", whatsapp = "8801600452096", messenger = "luxurytouchdress"; long inside = -1, outside = -1;
   List<Product> all = new ArrayList<Product>();
   final LinkedHashMap<String, Integer> bag = new LinkedHashMap<String, Integer>();
