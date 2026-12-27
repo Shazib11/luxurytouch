@@ -91,7 +91,7 @@ public final class MainActivity extends Activity {
       f.addView(c, new FrameLayout.LayoutParams(M, W)); f.setContentDescription(n[i]);
       if (i == 3) { badge = text("", 14, NIGHT, strong); badge.setGravity(Gravity.CENTER); badge.setBackgroundColor(CHAMP); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER_HORIZONTAL | Gravity.TOP); p.setMargins(dp(30), dp(4), 0, 0); f.addView(badge, p); }
       f.setOnClickListener(new Tap() { void go() { if (tab == at && stack.isEmpty()) { View s = stage.getChildAt(0); if (s instanceof ScrollView) ((ScrollView) s).smoothScrollTo(0, 0); } else show(at); } });
-      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, W); p.weight = 1; nav.addView(f, p);
+      LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(62)); p.weight = 1; nav.addView(f, p);
     }
     badge();
   }
