@@ -1,5 +1,6 @@
 // Orders from the website and app, and the private side used by /admin.
 import { load, forget, DEFAULTS, path } from './data.js';
+import { status, connect, disconnect, toggle, sync } from './fb.js';
 const enc = new TextEncoder();
 export const reply = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -64,16 +65,20 @@ export async function admin(req, env, ctx, url, act) {
   const changed = p => { forget(); if (p && url.hostname.endsWith('.pages.dev')) ctx.waitUntil(ping(url.origin, [path(p), '/bn' + path(p), '/', '/bn', '/collection']).catch(() => {})) };
   if (act === 'all') {
     const [p, o, s, n] = await env.DB.batch([env.DB.prepare('SELECT * FROM products ORDER BY sort,id'), env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 400'), env.DB.prepare("SELECT v FROM settings WHERE k='site'"), env.DB.prepare("SELECT count(*) n FROM orders WHERE status='new'")]);
-    return reply({ now: Date.now(), products: p.results.map(r => ({ ...r, data: JSON.parse(r.data) })), orders: o.results.map(r => ({ ...r, items: JSON.parse(r.items) })), set: { ...DEFAULTS, ...JSON.parse(s.results[0]?.v || '{}') }, fresh: n.results[0].n });
+    return reply({ now: Date.now(), products: p.results.map(r => ({ ...r, data: JSON.parse(r.data) })), orders: o.results.map(r => ({ ...r, items: JSON.parse(r.items) })), set: { ...DEFAULTS, ...JSON.parse(s.results[0]?.v || '{}') }, fresh: n.results[0].n, fb: await status(env) });
   }
   if (act === 'new') return reply(await env.DB.prepare("SELECT count(*) n, max(id) last FROM orders WHERE status='new'").first());
   if (!post) return reply({ error: 'method' }, 405);
   if (act === 'image') {
-    const len = +(req.headers.get('content-length') || 0); if (!len || len > 3e6) return reply({ error: 'size' }, 413);
-    const a = await req.arrayBuffer(), h = new Uint8Array(a, 0, Math.min(3, a.byteLength)); if (a.byteLength > 3e6 || h[0] !== 0xff || h[1] !== 0xd8 || h[2] !== 0xff) return reply({ error: 'type' }, 415);
-    const n = 'u_' + random(8); await env.MEDIA.put(n, a); return reply({ ok: true, name: n });
+    const len = +(req.headers.get('content-length') || 0); if (!len || len > 6e6) return reply({ error: 'size' }, 413);
+    const a = await req.arrayBuffer(), h = new Uint8Array(a, 0, Math.min(3, a.byteLength)); if (a.byteLength > 6e6 || h[0] !== 0xff || h[1] !== 0xd8 || h[2] !== 0xff) return reply({ error: 'type' }, 415);
+    const size = url.searchParams.get('size'), of = url.searchParams.get('of'), n = /^u_[0-9a-f]{16}$/.test(of) ? of : 'u_' + random(8); await env.MEDIA.put(n + (['960', '480'].includes(size) ? '-' + size : ''), a, { metadata: { t: 'image/jpeg' } }); return reply({ ok: true, name: n });
   }
   const b = await body(req);
+  if (act === 'fb-connect') { const o = await connect(env, { ...b, page: b.page || 'luxurytouchdress' }); if (o.ok) ctx.waitUntil(sync(env, true)); return reply(o, o.ok ? 200 : 400) }
+  if (act === 'fb-off') { await disconnect(env); return reply({ ok: true }) }
+  if (act === 'fb-toggle') { await toggle(env, b.on); return reply({ ok: true }) }
+  if (act === 'fb-sync') { const o = await sync(env, true); o.added?.filter(x => !x.hidden).forEach(x => changed(x.data)); return reply({ added: (o.added || []).map(({ data, ...x }) => x), error: o.error || '' }) }
   if (act === 'logout') { await env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(await sha(t)).run(); return reply({ ok: true }, 200, { 'set-cookie': cookie('', 0) }) }
   if (act === 'password') {
     const a = JSON.parse(await setting(env, 'auth')); if (!same(await sha(str(b.old, 64)), a.hash)) return reply({ error: 'wrong' }, 403); if (!/^[0-9a-f]{32}$/.test(b.salt) || !/^[0-9a-f]{64}$/.test(b.hash)) return reply({ error: 'form' }, 400);
@@ -82,7 +87,7 @@ export async function admin(req, env, ctx, url, act) {
   if (act === 'product') {
     const p = clean(b.data || {}); if (!p) return reply({ error: 'form' }, 400); const now = Date.now(), at = num(b.publish_at, 9e12) || 0;
     if (b.id) {
-      const old = await env.DB.prepare('SELECT data FROM products WHERE id=?').bind(String(b.id)).first(); if (!old) return reply({ error: 'gone' }, 404); p.code = JSON.parse(old.data).code; p.id = String(b.id);
+      const old = await env.DB.prepare('SELECT data FROM products WHERE id=?').bind(String(b.id)).first(); if (!old) return reply({ error: 'gone' }, 404); p.code = JSON.parse(old.data).code; p.id = String(b.id); const was = JSON.parse(old.data); if (was.fb) p.fb = was.fb; if (was.fabric) p.fabric = was.fabric;
       await env.DB.prepare('UPDATE products SET data=?,hidden=?,publish_at=?,sort=?,updated_at=? WHERE id=?').bind(JSON.stringify(p), b.hidden ? 1 : 0, at, num(b.sort) ?? 500, now, p.id).run();
     } else {
       const last = num(await setting(env, 'code')) || 16, n = last + 1; p.code = 'LT-' + String(n).padStart(2, '0'); p.id = 'p' + n;

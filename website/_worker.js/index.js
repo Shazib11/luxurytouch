@@ -2,6 +2,7 @@ import BN from './i18n.js';
 import { load, shelf, path, DAY, today } from './data.js';
 import * as pg from './pages.js';
 import { order, admin, reply, KEY } from './api.js';
+import { sync } from './fb.js';
 const SAFE = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' };
 const send = (b, type, cache = 'public, max-age=60', status = 200) => new Response(b, { status, headers: { 'content-type': type + '; charset=utf-8', 'cache-control': cache, ...SAFE } });
 const html = (b, status = 200) => send(b, 'text/html', 'public, max-age=0, must-revalidate', status);
@@ -16,8 +17,9 @@ async function serve(req, env, ctx) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply({ error: 'method' }, 405);
   if (p === '/admin' || p === '/admin/') { const r = await env.ASSETS.fetch(new URL('/admin-app', url)); return new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...SAFE, 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" } }) }
   if (p.startsWith('/admin-app')) return go('/admin');
-  let m = /^\/media\/(u_[0-9a-f]{16})\.jpg$/.exec(p);
-  if (m) { const s = await env.MEDIA.get(m[1], { type: 'stream', cacheTtl: 86400 }); return s ? new Response(s, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', ...SAFE } }) : send('', 'text/plain', 'no-store', 404) }
+  let m = /^\/media\/(u_[0-9a-f]{16})(-960|-480)?\.jpg$/.exec(p);
+  if (p === '/api/tick') { ctx.waitUntil(sync(env).catch(() => {})); return reply({ ok: true }) }
+  if (m) { const s = await env.MEDIA.get(m[1] + (m[2] || ''), { type: 'stream', cacheTtl: 86400 }) || (m[2] && await env.MEDIA.get(m[1], { type: 'stream', cacheTtl: 86400 })); return s ? new Response(s, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', ...SAFE } }) : send('', 'text/plain', 'no-store', 404) }
   if (p === '/bn.js') return send('window.LT_BN=' + js(BN), 'text/javascript', 'public, max-age=31536000, immutable');
   if (p === `/${KEY}.txt`) return send(KEY, 'text/plain');
   if (p === '/.well-known/assetlinks.json') return send(js([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'bd.luxurytouch.app', sha256_cert_fingerprints: [CERT] } }]), 'application/json');
@@ -28,7 +30,7 @@ async function serve(req, env, ctx) {
   if (p === '/' && url.searchParams.get('lang') === 'bn') return go('/bn');
   if (p.length > 1 && p.endsWith('/')) return go(p.replace(/\/+$/, '') + url.search || '/');
 
-  const cat = await load(env), sh = shelf(cat);
+  const cat = await load(env), sh = shelf(cat); if (!/\.(js|xml)$/.test(p)) ctx.waitUntil(sync(env).catch(() => {}));
   if (p === '/products.js') return send('window.LT_PRODUCTS = ' + js(sh.list.map(({ at, updated, ...x }) => x)) + ';', 'text/javascript');
   if (p === '/config.js') { const s = cat.set; return send(`window.LT_CONFIG = {\n  phone: '${s.phone}',\n  whatsapp: '${s.whatsapp}',\n  deliveryInside: ${s.deliveryInside},\n  deliveryOutside: ${s.deliveryOutside},\n  looks: '${[...new Set([...sh.hero, ...sh.looks].map(x => x.id))].join(',')}',\n  today: '${sh.looks[0]?.id || ''}'\n};`, 'text/javascript') }
   let lang = 'en';

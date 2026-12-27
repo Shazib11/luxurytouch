@@ -168,14 +168,15 @@ public final class MainActivity extends Activity {
     tc.addView(text(new java.text.SimpleDateFormat("EEEE, d MMMM", L.bn ? new Locale("bn", "BD") : Locale.UK).format(new Date()), 15.5f, PINK, strong)); tc.addView(text(td.name, 29, INK, display)); tc.addView(text(L.t("We choose a new one every day.", "প্রতিদিন নতুন একটা বেছে রাখি।"), 15.5f, SOFT, body));
     FrameLayout.LayoutParams tq = new FrameLayout.LayoutParams(M, W, Gravity.BOTTOM); tq.setMargins(0, 0, dp(48), 0); tf.addView(tc, tq); tf.setOnClickListener(new Tap() { void go() { product(td); } }); rise(tf); c.addView(tf, new LinearLayout.LayoutParams(M, dp(470)));
 
-    head(c, L.t("See how they look worn", "পরলে যেমন দেখায়"), INK);
-    HorizontalScrollView hv = new HorizontalScrollView(this); hv.setHorizontalScrollBarEnabled(false); hv.setClipToPadding(false); hv.setPadding(dp(22), 0, dp(10), 0); LinearLayout strip = row();
-    for (Product p : shop.looks()) if (p != td) strip.addView(card(p, p.look(), dp(262), dp(348), 25), lp(dp(262), W, 0, 0, 12, 0)); hv.addView(strip); c.addView(hv);
+    LinearLayout rm = col(); rm.setBackgroundColor(NIGHT); rm.setPadding(0, 0, 0, dp(26)); head(rm, L.t("The 3D showroom", "থ্রিডি শোরুম"), 0xFFF3EEE4); rm.addView(text(L.t("Drag to walk around the models. Tap a set to open it.", "আঙুল দিয়ে ঘুরিয়ে দেখুন। পছন্দ হলে চাপ দিয়ে খুলুন।"), 17, 0xFFC9C3CB, body), lp(M, W, 22, 0, 22, 18));
+    float rw = Math.min(getResources().getDisplayMetrics().widthPixels * .56f, dp(270)); rm.addView(new Ring(this, shop.looks(), display, new Ring.Pick() { public void go(Product p) { product(p); } }), new LinearLayout.LayoutParams(M, (int) (rw * 1.46f) + dp(66)));
+    c.addView(rm, lp(M, W, 0, 44, 0, 0));
 
     head(c, L.t("The collection", "কালেকশন"), INK); List<Product> some = ordered(); grid(c, some.subList(0, Math.min(6, some.size())));
     c.addView(btn(L.t("View all ", "সব দেখুন, ") + shop.n(shop.all.size()) + L.t(" designs", "টি ডিজাইন"), INK, WHITE, 0, new Tap() { void go() { colour = ""; scroll[1] = 0; show(1); } }), lp(M, W, 22, 10, 22, 0));
 
     final Product set = shop.get("j"); if (set != null && set.pieces.size() == 3) { LinearLayout dk = col(); dk.setBackgroundColor(NIGHT); dk.setPadding(0, 0, 0, dp(52)); head(dk, L.t("Three pieces, made to be worn together", "তিনটা পিস, একসঙ্গে পরার জন্য"), 0xFFF3EEE4);
+      dk.addView(btn(L.t("Touch the fabric in 3D", "কাপড়টা থ্রিডিতে ছুঁয়ে দেখুন"), CHAMP, NIGHT, 0, new Tap() { void go() { List<String> f = new ArrayList<String>(); for (Product p : ordered()) if (p.pieces.size() > 1 && f.size() < 7) f.add(p.pieces.get(1)[2]); fabric(f, 0); } }), lp(M, W, 22, 0, 22, 24));
       HorizontalScrollView sv = new HorizontalScrollView(this); sv.setHorizontalScrollBarEnabled(false); sv.setClipToPadding(false); sv.setPadding(dp(22), 0, dp(10), 0); LinearLayout sr = row();
       for (final String[] x : set.pieces) { LinearLayout b = col(); Img im = new Img(this, x[2]); b.addView(im, new LinearLayout.LayoutParams(dp(236), dp(290))); b.addView(text(x[0], 27, CHAMP, display), lp(M, W, 0, 10, 0, 0)); b.addView(text(x[1], 15.5f, 0xFFC9C3CB, body), lp(M, W, 0, 2, 0, 0)); b.setOnClickListener(new Tap() { void go() { product(set); } }); sr.addView(b, lp(dp(236), W, 0, 0, 14, 0)); }
       sv.addView(sr); dk.addView(sv); c.addView(dk, lp(M, W, 0, 60, 0, 0)); }
@@ -231,6 +232,8 @@ public final class MainActivity extends Activity {
     final Art ht = icon(Art.HEART, INK, 22, "", null); heart(ht, p, true); ht.setOnClickListener(new Tap() { void go() { flip(p); heart(ht, p, true); } }); q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(14), 0); ph.addView(ht, q);
     Art sh = icon(Art.SHARE, INK, 22, L.t("Share", "শেয়ার করুন"), new Tap() { void go() { Intent s = new Intent(Intent.ACTION_SEND); s.setType("text/plain"); s.putExtra(Intent.EXTRA_TEXT, p.name + " (" + p.code + "), Luxury Touch\n" + Shop.SITE + (L.bn ? "bn/" : "") + p.path()); startActivity(Intent.createChooser(s, L.t("Share", "শেয়ার করুন"))); } }); sh.setBackgroundColor(0xE6FFFFFF); q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(66), 0); ph.addView(sh, q);
     c.addView(ph, new LinearLayout.LayoutParams(M, photoHeight())); c.addView(dots, new LinearLayout.LayoutParams(M, dp(3)));
+    LinearLayout zr = row(); zr.addView(btn(L.t("Zoom", "জুম"), WHITE, INK, LINE, new Tap() { void go() { zoom(p.images.get(0)); } }), new LinearLayout.LayoutParams(0, W, 1)); LinearLayout.LayoutParams zq = new LinearLayout.LayoutParams(0, W, 1.7f); zq.leftMargin = dp(10);
+    zr.addView(btn(L.t("See the fabric in 3D", "কাপড় থ্রিডিতে দেখুন"), NIGHT, WHITE, 0, new Tap() { void go() { fabric(p.images, p.pieces.size() > 1 ? Math.max(0, p.images.indexOf(p.pieces.get(1)[2])) : 0); } }), zq); c.addView(zr, lp(M, W, 22, 16, 22, 0));
     c.addView(text(p.name, 46, INK, display), lp(M, W, 22, 20, 22, 0));
     LinearLayout pr = row(); pr.addView(text(Shop.price(p), 20, p.price > 0 ? PINK : INK, strong), new LinearLayout.LayoutParams(W, W)); if (p.price > 0 && p.oldPrice > p.price) { TextView o = text(Shop.taka(p.oldPrice), 17, SOFT, body); o.setPaintFlags(o.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG); pr.addView(o, lp(W, W, 10, 2, 0, 0)); } c.addView(pr, lp(M, W, 22, 4, 22, 0));
     c.addView(text(p.desc, 17.5f, 0xFF49444F, body), lp(M, W, 22, 12, 22, 20));
@@ -244,6 +247,17 @@ public final class MainActivity extends Activity {
     page.addView(bar, new LinearLayout.LayoutParams(M, W)); push(page, true);
   }
   void zoom(String im) { FrameLayout f = new FrameLayout(this); f.setBackgroundColor(NIGHT); f.addView(new Zoom(this, im), new FrameLayout.LayoutParams(M, M)); Art x = icon(Art.CLOSE, INK, 20, L.t("Close", "বন্ধ করুন"), new Tap() { void go() { back(); } }); x.setBackgroundColor(WHITE); FrameLayout.LayoutParams q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(14), 0); f.addView(x, q); push(f, false); }
+
+  private Cloth cloth;
+  /** The real print on a cloth that can be turned by hand, with the other photos below it. */
+  void fabric(final List<String> pics, int first) {
+    if (pics.isEmpty()) return; LinearLayout c = col(); c.setBackgroundColor(NIGHT); c.addView(new View(this), new LinearLayout.LayoutParams(M, top)); TextView h = text(L.t("Drag to turn the cloth", "আঙুল দিয়ে কাপড়টা ঘোরান"), 17, 0xFFC9C3CB, body); h.setGravity(Gravity.CENTER); c.addView(h, lp(M, W, 20, 16, 20, 6));
+    cloth = new Cloth(this, pics.get(first)); final Cloth cl = cloth; c.addView(cl, new LinearLayout.LayoutParams(M, 0, 1)); HorizontalScrollView sv = new HorizontalScrollView(this); sv.setHorizontalScrollBarEnabled(false); sv.setFillViewport(true); LinearLayout r = row(); r.setGravity(Gravity.CENTER); r.setPadding(dp(16), dp(10), dp(6), dp(12));
+    for (int i = 0; i < pics.size(); i++) { final String n = pics.get(i); Img v = new Img(this, n); v.setContentDescription(L.t("Photo ", "ছবি ") + shop.n(i + 1)); v.setOnClickListener(new Tap() { void go() { cl.show(n); } }); r.addView(v, lp(dp(58), dp(76), 0, 0, 10, 0)); } sv.addView(r); c.addView(sv);
+    c.addView(btn(L.t("Close", "বন্ধ করুন"), CHAMP, NIGHT, 0, new Tap() { void go() { back(); } }), lp(M, W, 22, 0, 22, 18)); still = true; push(c, false); still = false;
+  }
+  protected void onPause() { super.onPause(); if (cloth != null) cloth.onPause(); }
+  protected void onResume() { super.onResume(); if (cloth != null) cloth.onResume(); }
 
   // ---- bag ----
   View bag() {

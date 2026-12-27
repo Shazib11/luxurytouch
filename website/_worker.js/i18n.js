@@ -76,8 +76,6 @@ export default {
  "Today's look": "আজকের লুক",
  "We choose a new one every day.": "প্রতিদিন নতুন একটা বেছে রাখি।",
  "View this look": "লুকটা দেখুন",
- "On the runway": "রানওয়েতে",
- "See how each set falls when it is worn.": "পরার পর কোন সেট কেমন লাগে দেখুন।",
  "The kameez, orna and salwar of each design share one palette.": "প্রতিটি ডিজাইনে কামিজ, ওড়না আর সালোয়ারের রং মিলিয়ে করা।",
  "Enter your name, mobile number and address. You do not need an account.": "নাম, মোবাইল নম্বর আর ঠিকানা দিন। কোনো অ্যাকাউন্ট লাগবে না।",
  "Place the order": "অর্ডার দিন",
@@ -100,5 +98,18 @@ export default {
  "Kameez": "কামিজ",
  "Orna": "ওড়না",
  "Salwar": "সালোয়ার",
- "Hold to look closer": "কাছ থেকে দেখতে ছবিতে চাপুন"
+ "Hold to look closer": "কাছ থেকে দেখতে ছবিতে চাপুন",
+ "The 3D showroom": "থ্রিডি শোরুম",
+ "Drag to walk around the models. Tap a set to open it.": "আঙুল দিয়ে ঘুরিয়ে দেখুন। পছন্দ হলে চাপ দিয়ে খুলুন।",
+ "Touch the fabric": "কাপড়টা ছুঁয়ে দেখুন",
+ "This is the real print on a 3D cloth. Press it, pull it, turn it round.": "আসল প্রিন্টটাই থ্রিডি কাপড়ে। চাপ দিন, টানুন, ঘুরিয়ে দেখুন।",
+ "View this set": "সেটটা দেখুন",
+ "The fabric": "কাপড়",
+ "Zoom": "জুম",
+ "See the fabric in 3D": "কাপড়টা থ্রিডিতে দেখুন",
+ "Pinch or double-tap to zoom": "দুই আঙুলে বা দুবার চাপ দিয়ে জুম করুন",
+ "Previous photo": "আগের ছবি",
+ "Next photo": "পরের ছবি",
+ "Zoom out": "ছোট করুন",
+ "Drag to turn the cloth": "আঙুল দিয়ে কাপড়টা ঘোরান"
 };
