@@ -22,5 +22,5 @@ import sys
 def f(n,b): return bytes([n<<3|2,len(b)])+b
 open(sys.argv[1],'wb').write(f(1,f(2,b'1.17.2'))+f(3,b''.join(f(1,x) for x in(b'assets/**.jpg',b'assets/**.webp',b'assets/**.ttf'))))
 P
-rm -f LuxuryTouch.aab; (cd $B && zip -qr -X ../../LuxuryTouch.aab BundleConfig.pb base)
+rm -f LuxuryTouch.aab; (cd $B && zip -qrD -X ../../LuxuryTouch.aab BundleConfig.pb base)
 jarsigner -keystore "$KEYSTORE" -storepass:file "$KEYPASS" -sigalg SHA256withRSA -digestalg SHA-256 LuxuryTouch.aab "$ALIAS" >/dev/null
