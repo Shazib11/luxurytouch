@@ -4,6 +4,7 @@ const C = window.LT_CONFIG;
 const LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); let l = q; try { if (q) localStorage.setItem('lt-lang', q); else l = localStorage.getItem('lt-lang') } catch {} return l === 'bn' ? 'bn' : 'en' })(), bnOn = LANG === 'bn';
 document.documentElement.lang = LANG;
 const BN = {
+ "Privacy": "প্রাইভেসি",
  "Collection": "কালেকশন",
  "The set": "সেটে যা থাকছে",
  "How to order": "অর্ডারের নিয়ম",
@@ -184,7 +185,7 @@ function chrome(home) {
   const f = document.createElement('footer'); f.className = 'ft';
   f.innerHTML = `<div class="wrap"><div class="a"><img class="lg" src="img/logo-white.svg" alt="Luxury Touch"><p>Three-piece sets for women, from East Baridhara, Dhaka.</p></div>
   <div><h3>Shop</h3><ul><li><a href="${go('collection')}">All designs</a></li>${home ? '<li><a href="#bag">Your bag</a></li>' : ''}<li><a href="${go('set')}">What is in the set</a></li></ul></div>
-  <div><h3>Help</h3><ul><li><a href="${go('how')}">How to order</a></li><li><a href="${m}" target="_blank" rel="noopener">Ask a question</a></li><li><a href="${go('about')}">About us</a></li></ul></div>
+  <div><h3>Help</h3><ul><li><a href="${go('how')}">How to order</a></li><li><a href="${m}" target="_blank" rel="noopener">Ask a question</a></li><li><a href="${go('about')}">About us</a></li><li><a href="privacy.html">Privacy</a></li></ul></div>
   <div class="d"><h3>Contact</h3><ul><li><a href="tel:${C.phone}">${C.phone}</a></li>${C.whatsapp ? `<li><a href="https://wa.me/${C.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></li>` : ''}<li><a href="${C.facebook}" target="_blank" rel="noopener">Facebook</a></li></ul></div></div>
   <div class="end"><div class="wrap"><span>© ${new Date().getFullYear()} Luxury Touch</span><span>A style for every story</span></div></div>`;
   document.body.append(f); return h;

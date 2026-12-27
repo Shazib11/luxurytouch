@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">Luxury Touch</string>
-  <color name="wine">#3A0B25</color>
+  <color name="night">#17161A</color>
   <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
-    <item name="android:windowBackground">@color/wine</item>
-    <item name="android:colorAccent">#D3146F</item>
+    <item name="android:windowBackground">@color/night</item>
+    <item name="android:colorAccent">#94690F</item>
     <item name="android:statusBarColor">@android:color/transparent</item>
-    <item name="android:navigationBarColor">#FFFFFF</item>
+    <item name="android:navigationBarColor">#17161A</item>
   </style>
 </resources>

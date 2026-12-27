@@ -12,11 +12,13 @@ final class Product {
     for (int i = 0; i < l.length(); i++) {
       JSONObject o = l.getJSONObject(i); Product p = new Product();
       p.id = o.getString("id"); p.code = o.getString("code"); p.name = o.getString("name"); p.colour = o.optString("colour", "");
-      p.desc = o.optString("desc", ""); p.stitch = o.optString("stitch", ""); p.tone = android.graphics.Color.parseColor(o.optString("tone", "#3A0B25"));
+      p.desc = o.optString("desc", ""); p.stitch = o.optString("stitch", ""); p.tone = android.graphics.Color.parseColor(o.optString("tone", "#17161A"));
       p.price = o.optLong("price", 0); p.oldPrice = o.optLong("oldPrice", 0); p.inStock = o.optBoolean("inStock", true);
       JSONArray im = o.getJSONArray("images"); for (int k = 0; k < im.length(); k++) p.images.add(clean(im.getString(k)));
       JSONArray pc = o.optJSONArray("pieces");
       if (pc != null) for (int k = 0; k < pc.length(); k++) { JSONObject q = pc.getJSONObject(k); p.pieces.add(new String[]{q.optString("t"), q.optString("d"), clean(q.optString("img"))}); }
+      JSONObject en = L.bn ? null : o.optJSONObject("en");
+      if (en != null) { p.name = en.optString("name", p.name); p.colour = en.optString("colour", p.colour); p.desc = en.optString("desc", p.desc); p.stitch = en.optString("stitch", ""); JSONArray ep = en.optJSONArray("pieces"); if (ep != null) for (int k = 0; k < ep.length() && k < p.pieces.size(); k++) { p.pieces.get(k)[0] = ep.getJSONArray(k).optString(0); p.pieces.get(k)[1] = ep.getJSONArray(k).optString(1); } }
       if (p.images.isEmpty()) throw new JSONException("no image"); out.add(p);
     }
     if (out.isEmpty()) throw new JSONException("empty"); return out;

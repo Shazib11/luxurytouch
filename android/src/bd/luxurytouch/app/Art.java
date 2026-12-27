@@ -27,6 +27,7 @@ final class Art extends View {
     else { q.moveTo(5, 5); q.lineTo(19, 19); q.moveTo(19, 5); q.lineTo(5, 19); c.drawPath(q, p); }
     c.restore();
   }
+  static void word(Canvas c, int color, Paint p) { p.setStyle(Paint.Style.FILL); p.setColor(color); if (word != null) c.drawPath(word, p); }
   /** Reads the traced wordmark: M/m, l, c and z only. */
   static void init(String s) {
     Path q = new Path(); int i = 0, n = s.length(); char cmd = 'M'; float x = 0, y = 0, sx = 0, sy = 0; float[] v = new float[6];

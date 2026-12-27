@@ -37,19 +37,20 @@ final class Shop {
   long fee(boolean out) { return out ? outside : inside; }
   static String bn(Object o) { StringBuilder s = new StringBuilder(); for (char ch : String.valueOf(o).toCharArray()) s.append(ch >= '0' && ch <= '9' ? (char) (ch - '0' + 0x9E6) : ch); return s.toString(); }
   static String en(String o) { StringBuilder s = new StringBuilder(); for (char ch : o.toCharArray()) s.append(ch >= 0x9E6 && ch <= 0x9EF ? (char) (ch - 0x9E6 + '0') : ch); return s.toString(); }
-  static String taka(long n) { String r = String.valueOf(n); StringBuilder s = new StringBuilder(); for (int i = 0; i < r.length(); i++) { int left = r.length() - i; if (i > 0 && (left == 3 || (left > 3 && (left - 3) % 2 == 0))) s.append(','); s.append(r.charAt(i)); } return "৳" + bn(s); }
-  static String price(Product p) { return !p.inStock ? "স্টক শেষ" : p.price > 0 ? taka(p.price) : "দাম মেসেজে জানুন"; }
+  static String taka(long n) { String r = String.valueOf(n); StringBuilder s = new StringBuilder(); for (int i = 0; i < r.length(); i++) { int left = r.length() - i; if (i > 0 && (left == 3 || (left > 3 && (left - 3) % 2 == 0))) s.append(','); s.append(r.charAt(i)); } return L.bn ? "৳" + bn(s) : "Tk " + s; }
+  String n(Object o) { return L.bn ? bn(o) : String.valueOf(o); }
+  static String price(Product p) { return !p.inStock ? L.t("Sold out", "স্টক শেষ") : p.price > 0 ? taka(p.price) : L.t("Message for price", "দাম মেসেজে জানুন"); }
   String totalLine(boolean out) {
     long s = sub(), f = fee(out);
-    return s < 0 ? "দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই নেবেন।" : f < 0 ? "মোট " + taka(s) + ", ডেলিভারি চার্জ আলাদা" : "মোট " + taka(s + f) + ", ডেলিভারি " + taka(f) + " সহ";
+    return s < 0 ? L.t("We confirm the price and delivery charge in our reply, before you commit.", "দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই নেবেন।") : f < 0 ? L.t("Total ", "মোট ") + taka(s) + L.t(", delivery charged separately", ", ডেলিভারি চার্জ আলাদা") : L.t("Total ", "মোট ") + taka(s + f) + L.t(", delivery ", ", ডেলিভারি ") + taka(f) + L.t(" included", " সহ");
   }
   String message(String name, String ph, boolean out, String addr, String note) {
-    StringBuilder s = new StringBuilder("আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।\n\n");
-    for (Map.Entry<String, Integer> e : bag.entrySet()) { Product p = get(e.getKey()); s.append(p.code).append(' ').append(p.name).append(" × ").append(bn(e.getValue())); if (p.price > 0) s.append(" = ").append(taka(p.price * e.getValue())); s.append('\n'); }
+    StringBuilder s = new StringBuilder(L.t("Hello Luxury Touch, I would like to order:\n\n", "আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।\n\n"));
+    for (Map.Entry<String, Integer> e : bag.entrySet()) { Product p = get(e.getKey()); s.append(p.code).append(' ').append(p.name).append(" x ").append(e.getValue()); if (p.price > 0) s.append(" = ").append(taka(p.price * e.getValue())); s.append('\n'); }
     long t = sub(), f = fee(out);
-    s.append(t < 0 ? "দাম ও ডেলিভারি চার্জ জানাবেন।" : f < 0 ? "মোট " + taka(t) + " (ডেলিভারি চার্জ জানাবেন)" : "ডেলিভারি " + taka(f) + ", মোট " + taka(t + f));
-    s.append("\n\nনাম: ").append(name).append("\nমোবাইল: ").append(ph).append("\nএলাকা: ").append(out ? "ঢাকার বাইরে" : "ঢাকার ভেতরে").append("\nঠিকানা: ").append(addr);
-    if (note.length() > 0) s.append("\nনোট: ").append(note); return s.toString();
+    s.append(t < 0 ? L.t("Please confirm the price and delivery charge.", "দাম ও ডেলিভারি চার্জ জানাবেন।") : f < 0 ? L.t("Total ", "মোট ") + taka(t) + L.t(" (please confirm the delivery charge)", " (ডেলিভারি চার্জ জানাবেন)") : L.t("Delivery ", "ডেলিভারি ") + taka(f) + L.t(", total ", ", মোট ") + taka(t + f));
+    s.append(L.t("\n\nName: ", "\n\nনাম: ")).append(name).append(L.t("\nMobile: ", "\nমোবাইল: ")).append(ph).append(L.t("\nArea: ", "\nএলাকা: ")).append(out ? L.t("Outside Dhaka", "ঢাকার বাইরে") : L.t("Inside Dhaka", "ঢাকার ভেতরে")).append(L.t("\nAddress: ", "\nঠিকানা: ")).append(addr);
+    if (note.length() > 0) s.append(L.t("\nNote: ", "\nনোট: ")).append(note); return s.toString();
   }
   JSONArray orders() { try { return new JSONArray(sp.getString("orders", "[]")); } catch (JSONException e) { return new JSONArray(); } }
   void remember(String msg) {

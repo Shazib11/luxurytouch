@@ -3,21 +3,27 @@ import android.content.Context;
 import android.graphics.*;
 import android.os.*;
 import android.util.LruCache;
-import android.widget.ImageView;
+import android.view.View;
 import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
 /** Photo view: decodes off the main thread, from the app itself, the phone's cache or the website. */
-final class Img extends ImageView {
+final class Img extends View {
+  private Bitmap pic; private final Matrix m = new Matrix(); private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
   interface Got { void got(Bitmap b); }
   private static final ExecutorService POOL = Executors.newFixedThreadPool(3);
   private static final Handler MAIN = new Handler(Looper.getMainLooper());
   private static final LruCache<String, Bitmap> MEM = new LruCache<String, Bitmap>((int) Math.min(96L << 20, Runtime.getRuntime().maxMemory() / 4)) { protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); } };
   private String want;
-  Img(Context c, String name) { super(c); setScaleType(ScaleType.CENTER_CROP); setBackgroundColor(0xFFEFE6EC); show(name); }
+  Img(Context c, String name) { super(c); setBackgroundColor(0xFFE9E6EA); show(name); }
+  /** Fills the box; photos with a person keep the face. */
+  protected void onDraw(Canvas c) {
+    if (pic == null) return; float w = getWidth(), h = getHeight(), z = Math.max(w / pic.getWidth(), h / pic.getHeight());
+    m.setScale(z, z); m.postTranslate((w - pic.getWidth() * z) / 2, (h - pic.getHeight() * z) * (want.startsWith("m_") ? .2f : .5f)); c.drawBitmap(pic, m, paint);
+  }
   void show(final String name) {
-    want = name; Bitmap b = MEM.get(name); if (b != null) { setImageBitmap(b); return; }
-    load(getContext(), name, new Got() { public void got(Bitmap r) { if (r != null && name.equals(want)) { setImageBitmap(r); setAlpha(0f); animate().alpha(1f).setDuration(220).start(); } } });
+    want = name; Bitmap b = MEM.get(name); if (b != null) { pic = b; invalidate(); return; }
+    load(getContext(), name, new Got() { public void got(Bitmap r) { if (r != null && name.equals(want)) { pic = r; invalidate(); setAlpha(0f); animate().alpha(1f).setDuration(220).start(); } } });
   }
   static void load(Context c0, final String name, final Got g) {
     final Context c = c0.getApplicationContext(); Bitmap b = MEM.get(name); if (b != null) { g.got(b); return; }
