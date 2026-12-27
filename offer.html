@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Luxury Touch অর্ডার</title>
+<meta name="claude:search" content="Single-dress order page for Luxury Touch, a Dhaka three-piece brand, made to receive visitors from a Facebook ad. The visitor sees one design in a door-shaped frame, looks at its kameez, orna and salwar, fills in name, mobile and address, and sends the order by WhatsApp or Messenger. Bangla product landing page with bold fabric colours.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Luxury Touch থ্রি-পিস। কাছ থেকে দেখুন, ঠিকানা দিন, মেসেজে অর্ডার করুন।">
+<meta property="og:title" content="Luxury Touch থ্রি-পিস"><meta property="og:description" content="কাছ থেকে দেখুন, মেসেজে অর্ডার করুন।"><meta property="og:image" content="https://shazib11.github.io/luxurytouch/img/og.jpg">
+<link rel="icon" href="img/icon.png"><link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<style>
+body{padding-bottom:76px;background:var(--ink)}#order,#ot{background:#fff}
+#h{background:var(--tone);color:#fff;transition:background 1.1s var(--ease);overflow:hidden}
+#h .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5vw;align-items:center;min-height:min(100svh,900px);padding-block:118px 40px}
+#h .door{height:min(80svh,740px)}#h .t{display:grid;gap:20px;justify-items:start}
+#h .lg{width:104px;margin-bottom:10px}#h h1{font-size:clamp(50px,6.6vw,104px)}#h .ds{font-size:20px;max-width:32ch}#h .price{font-size:28px}#h .price s{color:#ffffffb0}
+@media(max-width:860px){body{padding-bottom:84px}#h .wrap{grid-template-columns:1fr;gap:22px;padding-block:88px 38px;min-height:0}#h .door{height:min(58svh,540px);width:90%;justify-self:center;margin-top:0}#h .t{display:contents}#h .lg{order:-2;width:62px;margin:0}#h .door{order:-1}#h .t>*{justify-self:start}#h h1{font-size:clamp(46px,14vw,72px)}#h .ds{font-size:18px}}
+#ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#ps figure{margin:0;background:var(--wine);color:#fff}#ps figure:nth-child(2){background:var(--ink)}#ps img{width:100%;aspect-ratio:6/7;object-fit:cover}#ps figcaption{padding:24px max(24px,2vw) 40px}#ps b{display:block;font:400 36px/1.35 AD}
+@media(max-width:700px){#ps{grid-template-columns:1fr}#ps figure{display:grid;grid-template-columns:1fr 1fr;align-items:center}#ps figure:nth-child(2) img{order:2}#ps figcaption{padding:18px}#ps b{font-size:32px}}
+#order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,100px);padding-block:clamp(56px,8vw,120px);align-items:start}
+#order h2{font-size:clamp(38px,4.8vw,66px)}#order .l{display:grid;gap:20px}#order .l>img{width:100%;aspect-ratio:7/6;object-fit:cover}
+#tot{font-size:19px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:860px){#order .wrap{grid-template-columns:1fr}#order .l>img{display:none}}
+#pr{background:var(--wine);color:#fff}#pr .wrap{display:flex;flex-wrap:wrap;gap:18px 7vw;padding-block:44px;align-items:baseline}#pr b{font:400 40px/1.35 AD;margin-right:12px}
+#ot{padding-block:clamp(48px,6vw,90px) 60px}#ot h2{font-size:36px;margin-bottom:20px}#ot .s{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:14px}#ot button{flex:0 0 clamp(150px,17vw,230px);scroll-snap-align:start;text-align:left}#ot img{width:100%;aspect-ratio:4/5;object-fit:cover}#ot b{display:block;font:400 22px/1.35 AD;padding-top:10px}
+#bar{position:fixed;z-index:30;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:11px max(18px,5vw);transition:transform .3s}#bar.off{transform:translateY(110%)}#bar b{font:400 23px/1.35 AD;display:block}#bar span{color:var(--soft);font-size:16px}#bar div{margin-right:auto}#bar .btn{min-height:52px}
+</style>
+<section id="h"><div class="wrap"><div class="door" id="door"></div><div class="t"><h1 id="n"></h1><p class="ds" id="d"></p><p class="price" id="pr1"></p><a class="btn white" href="#order">অর্ডার করুন</a></div></div></section>
+<section id="ps" aria-label="সেটে যা থাকছে"></section>
+<section id="order"><div class="wrap"><div class="l"><h2>এই সেটটা আপনার জন্য রাখি?</h2><p id="hw"></p><img id="oi" alt=""></div>
+<form class="form" id="f" novalidate></form></div></section>
+<section id="pr"><div class="wrap"><span><b>২২ হাজার</b>ফেসবুক ফলোয়ার</span><span><b>৮৯ রিভিউ</b>সবাই রেকমেন্ড করেছেন</span><span><b>ঢাকা</b>পূর্ব বারিধারা থেকে</span></div></section>
+<section id="ot"><div class="wrap"><h2>অন্য রং, অন্য নকশা</h2><div class="s" id="os"></div></div></section>
+<div id="bar"><div><b id="bn"></b><span id="bp"></span></div><a class="btn" href="#order">অর্ডার করুন</a></div>
+<script src="config.js"></script><script src="products.js"></script><script src="shop.js"></script>
+<script>
+{
+// প্রতিটা ডিজাইনের আলাদা লিংক: offer.html?p=LT-01  (বুস্টে এই লিংক দিন)
+const want = () => (new URLSearchParams(location.search).get('p') || '').toLowerCase();
+const find = c => P.find(p => p.code.toLowerCase() === c);
+let p = find(location.hash.slice(1)) || find(want()) || P[1], q = 1;
+chrome(false);
+$('#f').innerHTML = `<div style="display:flex;align-items:center;gap:18px"><b>কয়টা সেট?</b><div class="qty"><button type="button" id="qm" aria-label="কমান">–</button><b id="qn">১</b><button type="button" id="qp" aria-label="বাড়ান">+</button></div></div>${formHtml()}<p id="tot"></p><button class="btn" id="go">অর্ডার করুন</button>`;
+const tot = () => { const t = totals([{ p, q }], $('#o-out').checked ? 'out' : 'in'); $('#qn').textContent = bn(q); $('#tot').innerHTML = t.known ? `<b>মোট ${taka(t.all)}</b>${t.f == null ? ', ডেলিভারি চার্জ আলাদা' : `, ডেলিভারি ${taka(t.f)} সহ`}` : 'দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব।' };
+function show(first) {
+  document.title = p.name + ', Luxury Touch'; document.documentElement.style.setProperty('--tone', p.tone);
+  first ? ($('#door').innerHTML = doorHtml(p.images[0], p.name, true), silk($('#door'))) : openDoor($('#door'), p.images[0], p.name);
+  $('#n').className = ''; $('#n').textContent = p.name; lines($('#n')); $('#d').textContent = p.desc; $('#pr1').innerHTML = priceHtml(p); $('#bn').textContent = p.name; $('#bp').innerHTML = priceHtml(p);
+  $('#ps').innerHTML = p.pieces.map(x => `<figure><img src="${pic(x.img)}" alt="${esc(p.name)}, ${x.t}"><figcaption><b>${x.t}</b>${esc(x.d)}</figcaption></figure>`).join('');
+  $('#hw').textContent = 'নাম, মোবাইল আর ঠিকানা লিখুন। অর্ডারের মেসেজ নিজে থেকেই লেখা হয়ে যাবে, আপনি শুধু WhatsApp বা Messenger-এ পাঠাবেন।';
+  $('#oi').src = pic(p.images[1]); $('#oi').alt = p.name; $('#go').disabled = !p.inStock;
+  $('#os').innerHTML = P.filter(x => x !== p && x.inStock).map(x => `<button type="button" data-id="${x.id}"><img src="${pic(x.images[0])}" alt="" loading="lazy"><b>${esc(x.name)}</b></button>`).join('');
+  reveal($$('#ps figure'), 'rv', .14, 3); tot(); track('ViewContent', [{ p, q: 1 }]);
+}
+show(true); setTimeout(() => { const l = $('#door .leaf'); l && swing(l) }, 450);
+$('#os').onclick = e => { const b = e.target.closest('button'); if (!b) return; p = byId(b.dataset.id); q = 1; scrollTo({ top: 0, behavior: 'instant' }); show(); history.replaceState(null, '', '#' + p.code.toLowerCase()) };
+$('#qm').onclick = () => { q = Math.max(1, q - 1); tot() }; $('#qp').onclick = () => { q = Math.min(9, q + 1); tot() };
+$$('[name=o-area]').forEach(r => r.onchange = tot);
+$('#f').onsubmit = e => { e.preventDefault(); const v = readForm(); if (v) sendSheet([{ p, q }], v) };
+lines($('#order h2')); lines($('#ot h2')); reveal($$('#pr span'), 'up1', .12, 3);
+const seen = new Set(), io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); $('#bar').classList.toggle('off', seen.size > 0) }, { rootMargin: '-12% 0px' }); io.observe($('#order')); io.observe($('#h .btn'));
+}
+</script>
+</body>
+</html>
