@@ -1,20 +1,25 @@
 # Luxury Touch
 
-- `website/index.html`: মূল ওয়েবসাইট
-- `website/offer.html`: বুস্টের ল্যান্ডিং পেজ। প্রতিটা ডিজাইনের আলাদা লিংক: `offer.html?p=LT-01` থেকে `offer.html?p=LT-16`
-- `android/`: native Android অ্যাপ (Java, কোনো WebView নেই)
+মেয়েদের থ্রি-পিসের দোকান: ওয়েবসাইট, বুস্ট পেজ, অ্যাডমিন প্যানেল আর আলাদা অ্যান্ড্রয়েড অ্যাপ।
 
-## দাম ও স্টক বদলানো
-`website/products.js` খুলে `"price": null` এর জায়গায় সংখ্যা লিখুন, যেমন `"price": 2450`। আগের দাম কাটা দেখাতে `"oldPrice": 2900`। স্টক শেষ হলে `"inStock": false`।
+| কী | কোথায় |
+|---|---|
+| ওয়েবসাইট (ইংরেজি) | https://luxurytouchdress.pages.dev/ |
+| ওয়েবসাইট (বাংলা) | https://luxurytouchdress.pages.dev/bn |
+| বুস্ট পেজ | `/offer?p=LT-13&lang=bn` (ডিজাইনের কোড বদলে দিন) |
+| অ্যাডমিন | `/admin` |
 
-## ডেলিভারি চার্জ, ফোন, WhatsApp, Meta Pixel
-সব `website/config.js` ফাইলে।
+## কোন ফোল্ডারে কী
+- `website/` ওয়েবসাইট। `_worker.js/` সার্ভার: `pages.js` পেজ, `api.js` অর্ডার আর অ্যাডমিন, `data.js` প্রতিদিনের বদল, `i18n.js` বাংলা লেখা।
+- `android/` অ্যান্ড্রয়েড অ্যাপের কোড (ওয়েবভিউ নয়)। `build.sh` দিয়ে APK আর AAB তৈরি হয়।
+- `schema.sql` ডেটাবেসের গঠন। `wrangler.toml` Cloudflare সেটিং।
 
-## লাইভ সাইট
-- ওয়েবসাইট: https://shazib11.github.io/luxurytouch/
-- বুস্টের লিংক: https://shazib11.github.io/luxurytouch/offer.html?p=LT-01 (LT-01 থেকে LT-16)
+দাম, স্টক, ছবি আর নতুন ডিজাইন কোডে নয়, `/admin` থেকে বদলাবেন।
 
-`website` ফোল্ডারের ফাইলগুলো `gh-pages` ব্রাঞ্চ থেকে লাইভ হয়। অ্যাপ এই ঠিকানার `products.js` ও `config.js` পড়ে দাম ও স্টক আপডেট করে। নিজের ডোমেইনে নিলে `Shop.java` এর `SITE` আর `og:image` বদলে নতুন APK বানাতে হবে।
+## যা নিজে থেকে বদলায়
+আজকের লুক, কালেকশনের সাজানো, তারিখ দিয়ে রাখা নতুন ডিজাইন, মেয়াদ শেষ হওয়া ঘোষণা আর সাইটম্যাপ।
 
-## ভাষা
-ডিফল্ট ইংরেজি। লিংকের শেষে `lang=bn` দিলে বাংলায় খোলে, যেমন `offer.html?p=LT-12&lang=bn`। `products.js` এ বাংলা লেখা অ্যাপ ও বাংলা সাইটের জন্য, `en` অংশটা ইংরেজি সাইটের জন্য।
+## কোড বদলালে
+Cloudflare > Workers & Pages > luxurytouchdress থেকে নতুন deployment দিন। `shop.css` বা `shop.js` বদলালে `pages.js`-এর `V` এক বাড়ান, অ্যাডমিন ফাইল বদলালে `admin-app.html`-এর `?v=`।
+
+অ্যাপের সাইনিং key আর পাসওয়ার্ড কখনো এখানে রাখবেন না।
