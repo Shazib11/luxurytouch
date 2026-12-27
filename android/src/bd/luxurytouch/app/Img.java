@@ -45,7 +45,7 @@ final class Img extends View {
     try {
       if (!f.exists()) {
         HttpURLConnection u = (HttpURLConnection) new URL(Shop.SITE + (own ? "media/" : "p/") + name + (own || !name.endsWith("-960") ? ".jpg" : ".webp")).openConnection(); u.setConnectTimeout(8000); u.setReadTimeout(12000);
-        File t = File.createTempFile("dl", null, c.getCacheDir()); InputStream in = u.getInputStream(); FileOutputStream o = new FileOutputStream(t);
+        File t = File.createTempFile("photo", null, c.getCacheDir()); InputStream in = u.getInputStream(); FileOutputStream o = new FileOutputStream(t);
         try { byte[] b = new byte[16384]; int n; long all = 0; while ((n = in.read(b)) > 0) { all += n; if (all > 8000000) throw new IOException("too big"); o.write(b, 0, n); } } finally { o.close(); in.close(); }
         if (!t.renameTo(f)) return null;
       }
