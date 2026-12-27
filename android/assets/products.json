@@ -1,60 +1,5 @@
 [
  {
-  "id": "h",
-  "code": "LT-01",
-  "name": "লাল গোলাপ",
-  "colour": "লাল",
-  "tone": "#B3122E",
-  "price": null,
-  "oldPrice": null,
-  "inStock": true,
-  "stitch": "",
-  "desc": "কোনাকুনি গলায় সোনালি লেস, পাশে ঝোলানো ঝুমকা। লাল জমিনে বড় ম্যাজেন্টা গোলাপ।",
-  "images": [
-   "h_yoke",
-   "h_dup",
-   "h_body",
-   "h_sal"
-  ],
-  "pieces": [
-   {
-    "t": "কামিজ",
-    "img": "h_yoke",
-    "d": "ক্রস গলা, সোনালি লেস, বড় ফুলের প্রিন্ট"
-   },
-   {
-    "t": "ওড়না",
-    "img": "h_dup",
-    "d": "লাল ওড়নায় গোলাপ, কমলা ফুলেল পাড়"
-   },
-   {
-    "t": "সালোয়ার",
-    "img": "h_sal",
-    "d": "সোনালি বুটির সালোয়ার, নিচে মুক্তার ঝুল"
-   }
-  ],
-  "en": {
-   "name": "Red Rose",
-   "colour": "Red",
-   "desc": "Large magenta roses on red, a wrap neckline edged in gold lace, and tassels down the side.",
-   "pieces": [
-    [
-     "Kameez",
-     "Wrap neckline with gold lace"
-    ],
-    [
-     "Orna",
-     "Red orna with roses and an orange floral border"
-    ],
-    [
-     "Salwar",
-     "Gold-dotted salwar with pearl drops at the hem"
-    ]
-   ],
-   "stitch": ""
-  }
- },
- {
   "id": "j",
   "code": "LT-02",
   "name": "ফিরোজা বাহার",
@@ -105,6 +50,139 @@
     [
      "Salwar",
      "White salwar with small turquoise motifs"
+    ]
+   ],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "k",
+  "code": "LT-06",
+  "name": "কালো ফুলেল",
+  "colour": "কালো",
+  "tone": "#1B2433",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "কালচে নীল জমিনে পুরোনো গোলাপি ফুল, গলায় মুক্তার বোতাম।",
+  "images": [
+   "k_full",
+   "k_yoke",
+   "k_dup",
+   "k_sal"
+  ],
+  "pieces": [
+   {
+    "t": "কামিজ",
+    "img": "k_yoke",
+    "d": "মুক্তার বোতাম, সোনালি বর্ডার"
+   },
+   {
+    "t": "ওড়না",
+    "img": "k_dup",
+    "d": "স্বচ্ছ ওড়নায় ফুলেল প্রিন্ট"
+   },
+   {
+    "t": "সালোয়ার",
+    "img": "k_sal",
+    "d": "নিচের দিকে চাপা ফুলেল সালোয়ার"
+   }
+  ],
+  "en": {
+   "name": "Midnight Floral",
+   "colour": "Black",
+   "desc": "Dusty pink flowers on blue-black, with pearl buttons at the neck.",
+   "pieces": [
+    [
+     "Kameez",
+     "Pearl buttons and a gold border"
+    ],
+    [
+     "Orna",
+     "Sheer orna with a floral print"
+    ],
+    [
+     "Salwar",
+     "Floral salwar, narrow at the ankle"
+    ]
+   ],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "p",
+  "code": "LT-16",
+  "name": "কালো সোনালি",
+  "colour": "কালো",
+  "tone": "#23232B",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "কালো জমিনে সোনালি আর গোলাপি ফুল, চওড়া সোনালি পাড়ের ওড়না।",
+  "images": [
+   "m_black"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Black Gold",
+   "colour": "Black",
+   "desc": "Gold and rose flowers on black, with a broad gold-bordered orna.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "h",
+  "code": "LT-01",
+  "name": "লাল গোলাপ",
+  "colour": "লাল",
+  "tone": "#B3122E",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "কোনাকুনি গলায় সোনালি লেস, পাশে ঝোলানো ঝুমকা। লাল জমিনে বড় ম্যাজেন্টা গোলাপ।",
+  "images": [
+   "h_yoke",
+   "h_dup",
+   "h_body",
+   "h_sal"
+  ],
+  "pieces": [
+   {
+    "t": "কামিজ",
+    "img": "h_yoke",
+    "d": "ক্রস গলা, সোনালি লেস, বড় ফুলের প্রিন্ট"
+   },
+   {
+    "t": "ওড়না",
+    "img": "h_dup",
+    "d": "লাল ওড়নায় গোলাপ, কমলা ফুলেল পাড়"
+   },
+   {
+    "t": "সালোয়ার",
+    "img": "h_sal",
+    "d": "সোনালি বুটির সালোয়ার, নিচে মুক্তার ঝুল"
+   }
+  ],
+  "en": {
+   "name": "Red Rose",
+   "colour": "Red",
+   "desc": "Large magenta roses on red, a wrap neckline edged in gold lace, and tassels down the side.",
+   "pieces": [
+    [
+     "Kameez",
+     "Wrap neckline with gold lace"
+    ],
+    [
+     "Orna",
+     "Red orna with roses and an orange floral border"
+    ],
+    [
+     "Salwar",
+     "Gold-dotted salwar with pearl drops at the hem"
     ]
    ],
    "stitch": ""
@@ -167,6 +245,30 @@
   }
  },
  {
+  "id": "l",
+  "code": "LT-12",
+  "name": "আইভরি আনারকলি",
+  "colour": "সাদা",
+  "tone": "#8C7A45",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "হালকা আইভরি রঙের বড় ঘেরের আনারকলি, কোনাকুনি গলা আর পাশে ঝুমকা।",
+  "images": [
+   "m_white",
+   "m_white2"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Ivory Anarkali",
+   "colour": "Ivory",
+   "desc": "A sweeping ivory anarkali with a crossed neckline, side tassels and a soft gold print.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
   "id": "a",
   "code": "LT-04",
   "name": "হালকা বেগুনি",
@@ -222,6 +324,84 @@
   }
  },
  {
+  "id": "g",
+  "code": "LT-07",
+  "name": "ম্যাজেন্টা বেগুনি",
+  "colour": "বেগুনি",
+  "tone": "#54289C",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "ঘিয়ে রঙের জামায় ম্যাজেন্টা লেস। ওড়নায় ঘিয়ে, ম্যাজেন্টা আর বেগুনি।",
+  "images": [
+   "g_yoke",
+   "g_dup",
+   "g_sleeve",
+   "g_sal"
+  ],
+  "pieces": [
+   {
+    "t": "কামিজ",
+    "img": "g_yoke",
+    "d": "ম্যাজেন্টা লেসের গলা, সোনালি নকশা"
+   },
+   {
+    "t": "ওড়না",
+    "img": "g_dup",
+    "d": "ঘিয়ে, ম্যাজেন্টা ও বেগুনি ওড়না"
+   },
+   {
+    "t": "সালোয়ার",
+    "img": "g_sal",
+    "d": "হালকা রঙের সালোয়ারে সোনালি পাতা"
+   }
+  ],
+  "en": {
+   "name": "Magenta and Violet",
+   "colour": "Purple",
+   "desc": "A beige kameez with magenta lace. The orna runs through beige, magenta and violet.",
+   "pieces": [
+    [
+     "Kameez",
+     "Magenta lace neckline with a gold pattern"
+    ],
+    [
+     "Orna",
+     "Beige, magenta and violet orna"
+    ],
+    [
+     "Salwar",
+     "Pale salwar with gold leaves"
+    ]
+   ],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "m",
+  "code": "LT-13",
+  "name": "গোলাপি বাগান",
+  "colour": "গোলাপি",
+  "tone": "#A83A6B",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "সাদা জমিনে গোলাপি ফুল আর নীল পাতা, সঙ্গে গোলাপি বুটির স্বচ্ছ ওড়না।",
+  "images": [
+   "m_rose"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Pink Garden",
+   "colour": "Pink",
+   "desc": "Pink blooms and blue leaves on white, with a sheer orna dotted in pink.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
   "id": "c",
   "code": "LT-05",
   "name": "হলুদ নীল",
@@ -272,116 +452,6 @@
     [
      "Salwar",
      "Yellow salwar with a diagonal gold pattern"
-    ]
-   ],
-   "stitch": ""
-  }
- },
- {
-  "id": "k",
-  "code": "LT-06",
-  "name": "কালো ফুলেল",
-  "colour": "কালো",
-  "tone": "#1B2433",
-  "price": null,
-  "oldPrice": null,
-  "inStock": true,
-  "stitch": "",
-  "desc": "কালচে নীল জমিনে পুরোনো গোলাপি ফুল, গলায় মুক্তার বোতাম।",
-  "images": [
-   "k_full",
-   "k_yoke",
-   "k_dup",
-   "k_sal"
-  ],
-  "pieces": [
-   {
-    "t": "কামিজ",
-    "img": "k_yoke",
-    "d": "মুক্তার বোতাম, সোনালি বর্ডার"
-   },
-   {
-    "t": "ওড়না",
-    "img": "k_dup",
-    "d": "স্বচ্ছ ওড়নায় ফুলেল প্রিন্ট"
-   },
-   {
-    "t": "সালোয়ার",
-    "img": "k_sal",
-    "d": "নিচের দিকে চাপা ফুলেল সালোয়ার"
-   }
-  ],
-  "en": {
-   "name": "Midnight Floral",
-   "colour": "Black",
-   "desc": "Dusty pink flowers on blue-black, with pearl buttons at the neck.",
-   "pieces": [
-    [
-     "Kameez",
-     "Pearl buttons and a gold border"
-    ],
-    [
-     "Orna",
-     "Sheer orna with a floral print"
-    ],
-    [
-     "Salwar",
-     "Floral salwar, narrow at the ankle"
-    ]
-   ],
-   "stitch": ""
-  }
- },
- {
-  "id": "g",
-  "code": "LT-07",
-  "name": "ম্যাজেন্টা বেগুনি",
-  "colour": "বেগুনি",
-  "tone": "#54289C",
-  "price": null,
-  "oldPrice": null,
-  "inStock": true,
-  "stitch": "",
-  "desc": "ঘিয়ে রঙের জামায় ম্যাজেন্টা লেস। ওড়নায় ঘিয়ে, ম্যাজেন্টা আর বেগুনি।",
-  "images": [
-   "g_yoke",
-   "g_dup",
-   "g_sleeve",
-   "g_sal"
-  ],
-  "pieces": [
-   {
-    "t": "কামিজ",
-    "img": "g_yoke",
-    "d": "ম্যাজেন্টা লেসের গলা, সোনালি নকশা"
-   },
-   {
-    "t": "ওড়না",
-    "img": "g_dup",
-    "d": "ঘিয়ে, ম্যাজেন্টা ও বেগুনি ওড়না"
-   },
-   {
-    "t": "সালোয়ার",
-    "img": "g_sal",
-    "d": "হালকা রঙের সালোয়ারে সোনালি পাতা"
-   }
-  ],
-  "en": {
-   "name": "Magenta and Violet",
-   "colour": "Purple",
-   "desc": "A beige kameez with magenta lace. The orna runs through beige, magenta and violet.",
-   "pieces": [
-    [
-     "Kameez",
-     "Magenta lace neckline with a gold pattern"
-    ],
-    [
-     "Orna",
-     "Beige, magenta and violet orna"
-    ],
-    [
-     "Salwar",
-     "Pale salwar with gold leaves"
     ]
    ],
    "stitch": ""
@@ -499,6 +569,29 @@
   }
  },
  {
+  "id": "n",
+  "code": "LT-14",
+  "name": "রয়েল বেগুনি",
+  "colour": "বেগুনি",
+  "tone": "#4B2270",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "গাঢ় বেগুনি জামায় সোনালি বুটি, ওড়না আর ঘেরে চওড়া নকশার পাড়।",
+  "images": [
+   "m_purple"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Royal Purple",
+   "colour": "Purple",
+   "desc": "Deep purple with small gold motifs and a wide patterned border on the orna and hem.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
   "id": "f",
   "code": "LT-10",
   "name": "গোলাপি কুঁড়ি",
@@ -609,76 +702,6 @@
   }
  },
  {
-  "id": "l",
-  "code": "LT-12",
-  "name": "আইভরি আনারকলি",
-  "colour": "সাদা",
-  "tone": "#8C7A45",
-  "price": null,
-  "oldPrice": null,
-  "inStock": true,
-  "stitch": "",
-  "desc": "হালকা আইভরি রঙের বড় ঘেরের আনারকলি, কোনাকুনি গলা আর পাশে ঝুমকা।",
-  "images": [
-   "m_white",
-   "m_white2"
-  ],
-  "pieces": [],
-  "en": {
-   "name": "Ivory Anarkali",
-   "colour": "Ivory",
-   "desc": "A sweeping ivory anarkali with a crossed neckline, side tassels and a soft gold print.",
-   "pieces": [],
-   "stitch": ""
-  }
- },
- {
-  "id": "m",
-  "code": "LT-13",
-  "name": "গোলাপি বাগান",
-  "colour": "গোলাপি",
-  "tone": "#A83A6B",
-  "price": null,
-  "oldPrice": null,
-  "inStock": true,
-  "stitch": "",
-  "desc": "সাদা জমিনে গোলাপি ফুল আর নীল পাতা, সঙ্গে গোলাপি বুটির স্বচ্ছ ওড়না।",
-  "images": [
-   "m_rose"
-  ],
-  "pieces": [],
-  "en": {
-   "name": "Pink Garden",
-   "colour": "Pink",
-   "desc": "Pink blooms and blue leaves on white, with a sheer orna dotted in pink.",
-   "pieces": [],
-   "stitch": ""
-  }
- },
- {
-  "id": "n",
-  "code": "LT-14",
-  "name": "রয়েল বেগুনি",
-  "colour": "বেগুনি",
-  "tone": "#4B2270",
-  "price": null,
-  "oldPrice": null,
-  "inStock": true,
-  "stitch": "",
-  "desc": "গাঢ় বেগুনি জামায় সোনালি বুটি, ওড়না আর ঘেরে চওড়া নকশার পাড়।",
-  "images": [
-   "m_purple"
-  ],
-  "pieces": [],
-  "en": {
-   "name": "Royal Purple",
-   "colour": "Purple",
-   "desc": "Deep purple with small gold motifs and a wide patterned border on the orna and hem.",
-   "pieces": [],
-   "stitch": ""
-  }
- },
- {
   "id": "o",
   "code": "LT-15",
   "name": "লাল সোনালি",
@@ -697,29 +720,6 @@
    "name": "Scarlet Gold",
    "colour": "Red",
    "desc": "Gold flowers on scarlet, with an orna that ends in orange and teal.",
-   "pieces": [],
-   "stitch": ""
-  }
- },
- {
-  "id": "p",
-  "code": "LT-16",
-  "name": "কালো সোনালি",
-  "colour": "কালো",
-  "tone": "#23232B",
-  "price": null,
-  "oldPrice": null,
-  "inStock": true,
-  "stitch": "",
-  "desc": "কালো জমিনে সোনালি আর গোলাপি ফুল, চওড়া সোনালি পাড়ের ওড়না।",
-  "images": [
-   "m_black"
-  ],
-  "pieces": [],
-  "en": {
-   "name": "Black Gold",
-   "colour": "Black",
-   "desc": "Gold and rose flowers on black, with a broad gold-bordered orna.",
    "pieces": [],
    "stitch": ""
   }

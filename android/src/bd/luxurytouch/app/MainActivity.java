@@ -41,8 +41,13 @@ public final class MainActivity extends Activity {
     show(tab);
     if (b == null) { final Intro in = new Intro(this); root.addView(in, new FrameLayout.LayoutParams(M, M)); in.open(); }
     if (Build.VERSION.SDK_INT >= 33) modernBack();
-    shop.refresh(new Runnable() { public void run() { if (stack.isEmpty() && tab != 3) show(tab); badge(); } });
+    shop.refresh(new Runnable() { public void run() { if (stack.isEmpty() && tab != 3) { quick = true; show(tab); quick = false; } badge(); if (want != null) link(want); } });
+    if (b == null) link(getIntent());
   }
+  private Intent want;
+  protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
+  /** Opens the design when a website link such as /design/lt-12-ivory-anarkali is opened with the app. */
+  void link(Intent i) { want = null; Uri u = i == null ? null : i.getData(); if (u == null || u.getPath() == null) return; java.util.regex.Matcher m = java.util.regex.Pattern.compile("/design/(lt-\\d+)", 2).matcher(u.getPath()); if (!m.find()) return; for (Product p : shop.all) if (p.code.equalsIgnoreCase(m.group(1))) { while (!stack.isEmpty()) stage.removeView(stack.remove(stack.size() - 1)); product(p); return; } want = i; }
   protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); o.putInt("tab", tab); o.putString("colour", colour); }
 
   // ---- back ----
@@ -73,7 +78,24 @@ public final class MainActivity extends Activity {
   Drawable press(int fill, int stroke, int ripple) { return new RippleDrawable(android.content.res.ColorStateList.valueOf(ripple), box(fill, stroke), box(WHITE, 0)); }
   TextView btn(String s, int fill, int ink, int stroke, Tap t) { TextView b = text(s, 17, ink, strong); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(54)); b.setPadding(dp(18), dp(6), dp(18), dp(6)); b.setBackground(press(fill, stroke, 0x33D3A640)); b.setOnClickListener(t); return b; }
   Art icon(int kind, int color, int size, String label, Tap t) { Art a = new Art(this, kind, color); int p = dp((48 - size) / 2f); a.setPadding(p, p, p, p); a.setContentDescription(label); if (t != null) a.setOnClickListener(t); return a; }
-  ScrollView scroller(View v) { ScrollView s = new ScrollView(this) { protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); if (looks != null && t < ot) looks.invalidate(); } }; s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
+  ScrollView scroller(View v) { ScrollView s = new ScrollView(this) { protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); if (looks != null && t < ot) looks.invalidate(); arrive(); } }; s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
+  // ---- motion ----
+  private final ArrayList<View> coming = new ArrayList<View>(); private boolean quick;
+  /** The view waits a little lower and unseen, then settles into place the first time it is on screen. */
+  void rise(final View v) { if (quick || !moving()) return; v.setAlpha(0); v.setTranslationY(dp(46)); coming.add(v); v.post(new Runnable() { public void run() { arrive(); } }); }
+  boolean moving() { return android.provider.Settings.Global.getFloat(getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0; }
+  void arrive() { int n = 0; for (Iterator<View> i = coming.iterator(); i.hasNext();) { View v = i.next(); if (v.getWidth() == 0 || !inside(v)) continue; i.remove(); v.animate().alpha(1).translationY(0).setStartDelay(70 * n++).setDuration(620).setInterpolator(new android.view.animation.DecelerateInterpolator(2.4f)).start(); } }
+  private boolean inside(View v) { int[] p = new int[2]; v.getLocationInWindow(p); return p[1] < root.getHeight() && p[1] + v.getHeight() > 0 && p[0] < root.getWidth(); }
+  /** The tapped photo grows into the first photo of the design's page. */
+  void grow(final Img from, final Product p) {
+    if (!moving() || from.getWidth() == 0) { product(p); return; } final int[] a = new int[2], r = new int[2]; from.getLocationInWindow(a); root.getLocationInWindow(r); final float x = a[0] - r[0], y = a[1] - r[1]; final int w = from.getWidth(), h = from.getHeight(), ww = root.getWidth(), hh = photoHeight();
+    final Img v = new Img(this, p.images.get(0)); final FrameLayout.LayoutParams q = new FrameLayout.LayoutParams(w, h); v.setTranslationX(x); v.setTranslationY(y); final View veil = new View(this); veil.setBackgroundColor(WHITE); veil.setAlpha(0); veil.setClickable(true); root.addView(veil, new FrameLayout.LayoutParams(M, M)); root.addView(v, q);
+    android.animation.ValueAnimator an = android.animation.ValueAnimator.ofFloat(0, 1); an.setDuration(430); an.setInterpolator(new android.view.animation.PathInterpolator(.5f, 0, .1f, 1));
+    an.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() { public void onAnimationUpdate(android.animation.ValueAnimator m) { float t = (Float) m.getAnimatedValue(); q.width = Math.round(w + (ww - w) * t); q.height = Math.round(h + (hh - h) * t); v.setTranslationX(x * (1 - t)); v.setTranslationY(y * (1 - t)); v.requestLayout(); veil.setAlpha(Math.min(1, t * 1.5f)); } });
+    an.addListener(new android.animation.AnimatorListenerAdapter() { public void onAnimationEnd(android.animation.Animator z) { still = true; product(p); still = false; root.post(new Runnable() { public void run() { v.animate().alpha(0).setDuration(160).withEndAction(new Runnable() { public void run() { root.removeView(v); } }).start(); veil.animate().alpha(0).setDuration(260).withEndAction(new Runnable() { public void run() { root.removeView(veil); } }).start(); } }); } }); an.start();
+  }
+  private boolean still;
+  int photoHeight() { return Math.min(getResources().getDisplayMetrics().widthPixels * 5 / 4, getResources().getDisplayMetrics().heightPixels * 6 / 10); }
   void say(String s) { if (toast != null) toast.cancel(); toast = Toast.makeText(this, s, Toast.LENGTH_SHORT); toast.show(); }
   void lightBar(boolean darkIcons) {
     int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN; if (darkIcons && Build.VERSION.SDK_INT >= 23) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -100,7 +122,7 @@ public final class MainActivity extends Activity {
   int bottomPad(boolean typing) { return !stack.isEmpty() ? bottom : typing ? bottom : dp(62) + bottom; }
   void show(int t) {
     hideKeys(); View old = stage.getChildAt(0); if (old instanceof ScrollView && stack.isEmpty()) scroll[tab] = old.getScrollY();
-    boolean same = t == tab; Looks.still = false; stack.clear(); stage.removeAllViews(); tab = t; nav.setVisibility(View.VISIBLE);
+    boolean same = t == tab; Looks.still = false; coming.clear(); stack.clear(); stage.removeAllViews(); tab = t; nav.setVisibility(View.VISIBLE);
     final View v = t == 0 ? home() : t == 1 ? collection() : t == 2 ? saved() : bag();
     v.setPadding(0, 0, 0, bottomPad(false)); stage.addView(v, new FrameLayout.LayoutParams(M, M));
     final int y = scroll[t]; if (y > 0 && t < 3) v.post(new Runnable() { public void run() { v.scrollTo(0, y); } });
@@ -111,7 +133,7 @@ public final class MainActivity extends Activity {
   void push(View v, boolean darkIcons) {
     hideKeys(); View s = stage.getChildAt(0); if (stack.isEmpty() && s instanceof ScrollView) scroll[tab] = s.getScrollY();
     Looks.still = true; stack.add(v); v.setPadding(0, 0, 0, bottom); stage.addView(v, new FrameLayout.LayoutParams(M, M)); nav.setVisibility(View.GONE); lightBar(darkIcons);
-    v.setTranslationX(getResources().getDisplayMetrics().widthPixels); v.animate().translationX(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2.2f)).start();
+    if (still) return; v.setTranslationX(getResources().getDisplayMetrics().widthPixels); v.animate().translationX(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2.2f)).start();
   }
   void pop() {
     final View v = stack.remove(stack.size() - 1);
@@ -121,12 +143,10 @@ public final class MainActivity extends Activity {
   void hideKeys() { View f = getCurrentFocus(); if (f != null) { ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0); f.clearFocus(); } }
 
   // ---- home ----
-  static final String ORDER = "jkphdlagmcbenfio";
-  /** Shop-window order; anything new from the website goes first. */
-  List<Product> ordered() { List<Product> l = new ArrayList<Product>(); for (Product p : shop.all) if (ORDER.indexOf(p.id) < 0) l.add(p); for (char ch : ORDER.toCharArray()) { Product p = shop.get(String.valueOf(ch)); if (p != null) l.add(p); } return l; }
+  List<Product> ordered() { return shop.all; }
   void head(LinearLayout c, String s, int color) { c.addView(text(s, 36, color, display), lp(M, W, 22, 56, 22, 18)); }
   View home() {
-    LinearLayout c = col(); final List<Product> hs = new ArrayList<Product>(); for (String id : new String[]{"l", "m", "n", "o"}) { Product p = shop.get(id); if (p != null && p.inStock) hs.add(p); } if (hs.isEmpty()) hs.add(ordered().get(0));
+    LinearLayout c = col(); final List<Product> hs = new ArrayList<Product>(); List<Product> lk = shop.looks(); hs.addAll(lk.subList(0, Math.min(4, lk.size())));
     int sh = getResources().getDisplayMetrics().heightPixels; FrameLayout hero = new FrameLayout(this); hero.setBackgroundColor(NIGHT);
     final TextView name = text(hs.get(0).name, 23, CHAMP, display); final LinearLayout dots = row();
     for (int i = 0; i < hs.size(); i++) { View v = new View(this); v.setBackgroundColor(CHAMP); v.setAlpha(i == 0 ? 1 : .3f); dots.addView(v, lp(dp(26), dp(2), 0, 0, 6, 0)); }
@@ -144,9 +164,13 @@ public final class MainActivity extends Activity {
     FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(M, W, Gravity.BOTTOM); tp.setMargins(dp(22), 0, dp(22), dp(26)); hero.addView(t, tp);
     c.addView(hero, new LinearLayout.LayoutParams(M, Math.max(dp(600), sh - dp(62) - (Build.VERSION.SDK_INT >= 35 ? bottom : 0))));
 
+    final Product td = shop.today(); head(c, L.t("Today's look", "আজকের লুক"), INK); FrameLayout tf = new FrameLayout(this); Img ti = new Img(this, td.look()); tf.addView(ti, new FrameLayout.LayoutParams(M, M)); LinearLayout tc = col(); tc.setBackgroundColor(WHITE); tc.setPadding(dp(20), dp(12), dp(20), dp(12));
+    tc.addView(text(new java.text.SimpleDateFormat("EEEE, d MMMM", L.bn ? new Locale("bn", "BD") : Locale.UK).format(new Date()), 15.5f, PINK, strong)); tc.addView(text(td.name, 29, INK, display)); tc.addView(text(L.t("We choose a new one every day.", "প্রতিদিন নতুন একটা বেছে রাখি।"), 15.5f, SOFT, body));
+    FrameLayout.LayoutParams tq = new FrameLayout.LayoutParams(M, W, Gravity.BOTTOM); tq.setMargins(0, 0, dp(48), 0); tf.addView(tc, tq); tf.setOnClickListener(new Tap() { void go() { product(td); } }); rise(tf); c.addView(tf, new LinearLayout.LayoutParams(M, dp(470)));
+
     head(c, L.t("See how they look worn", "পরলে যেমন দেখায়"), INK);
     HorizontalScrollView hv = new HorizontalScrollView(this); hv.setHorizontalScrollBarEnabled(false); hv.setClipToPadding(false); hv.setPadding(dp(22), 0, dp(10), 0); LinearLayout strip = row();
-    for (Product p : ordered()) for (String im : p.images) if (im.startsWith("m_")) { strip.addView(card(p, im, dp(262), dp(348), 25), lp(dp(262), W, 0, 0, 12, 0)); break; } hv.addView(strip); c.addView(hv);
+    for (Product p : shop.looks()) if (p != td) strip.addView(card(p, p.look(), dp(262), dp(348), 25), lp(dp(262), W, 0, 0, 12, 0)); hv.addView(strip); c.addView(hv);
 
     head(c, L.t("The collection", "কালেকশন"), INK); List<Product> some = ordered(); grid(c, some.subList(0, Math.min(6, some.size())));
     c.addView(btn(L.t("View all ", "সব দেখুন, ") + shop.n(shop.all.size()) + L.t(" designs", "টি ডিজাইন"), INK, WHITE, 0, new Tap() { void go() { colour = ""; scroll[1] = 0; show(1); } }), lp(M, W, 22, 10, 22, 0));
@@ -165,14 +189,14 @@ public final class MainActivity extends Activity {
     LinearLayout ft = col(); ft.setBackgroundColor(NIGHT); ft.setPadding(dp(22), dp(50), dp(22), dp(44)); ft.addView(new Art(this, Art.LOGO, WHITE), new LinearLayout.LayoutParams(dp(130), dp(127)));
     ft.addView(text(L.t("Three-piece sets for women, from East Baridhara, Dhaka.", "মেয়েদের থ্রি-পিস, পূর্ব বারিধারা, ঢাকা থেকে।"), 16.5f, 0xFFC9C3CB, body), lp(M, W, 0, 18, 0, 18));
     LinearLayout fr = row(); fr.addView(btn(L.t("Call us", "কল করুন"), 0, CHAMP, 0x80E9DCBC, new Tap() { void go() { open("tel:" + shop.phone); } }), wt(W, 0, 0, 10, 0)); fr.addView(btn("Facebook", 0, CHAMP, 0x80E9DCBC, new Tap() { void go() { open("https://www.facebook.com/luxurytouchdress"); } }), wt(W, 0, 0, 0, 0)); ft.addView(fr);
-    TextView pv = text(L.t("Privacy", "প্রাইভেসি"), 15.5f, 0xFFC9C3CB, strong); pv.setGravity(Gravity.CENTER_VERTICAL); pv.setMinHeight(dp(48)); pv.setOnClickListener(new Tap() { void go() { open(Shop.SITE + "privacy.html"); } }); ft.addView(pv, lp(W, W, 0, 12, 0, 0));
+    TextView pv = text(L.t("Privacy", "প্রাইভেসি"), 15.5f, 0xFFC9C3CB, strong); pv.setGravity(Gravity.CENTER_VERTICAL); pv.setMinHeight(dp(48)); pv.setOnClickListener(new Tap() { void go() { open(Shop.SITE + (L.bn ? "bn/privacy" : "privacy")); } }); ft.addView(pv, lp(W, W, 0, 12, 0, 0));
     c.addView(ft, lp(M, W, 0, 54, 0, 0)); return scroller(c);
   }
   View card(final Product p, String im, int w, int h, float size) {
     LinearLayout c = col(); FrameLayout f = new FrameLayout(this); f.addView(new Img(this, im), new FrameLayout.LayoutParams(M, M));
     final Art ht = icon(Art.HEART, WHITE, 22, L.t("Save", "পছন্দে রাখুন"), null); heart(ht, p, true); ht.setOnClickListener(new Tap() { void go() { flip(p); heart(ht, p, true); if (tab == 2 && stack.isEmpty()) show(2); } }); f.addView(ht, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP));
     c.addView(f, new LinearLayout.LayoutParams(w, h)); c.addView(text(p.name, size, INK, display), lp(M, W, w == M ? 22 : 0, 8, 4, 0)); c.addView(text(Shop.price(p), 15.5f, SOFT, body), lp(M, W, w == M ? 22 : 0, 0, 4, 26));
-    c.setOnClickListener(new Tap() { void go() { product(p); } }); return c;
+    final Img ph = (Img) f.getChildAt(0); c.setOnClickListener(new Tap() { void go() { grow(ph, p); } }); rise(c); return c;
   }
   void flip(Product p) { if (!shop.fav.remove(p.id)) { shop.fav.add(p.id); say(L.t("Added to your saved list", "পছন্দের তালিকায় রাখা হলো")); } shop.save(); }
   void heart(Art a, Product p, boolean chip) { boolean on = shop.fav.contains(p.id); a.set(on ? PINK : INK, on); a.setBackgroundColor(chip ? 0xE6FFFFFF : 0); a.setContentDescription(on ? L.t("Remove from saved", "পছন্দ থেকে সরান") : L.t("Save", "পছন্দে রাখুন")); }
@@ -205,8 +229,8 @@ public final class MainActivity extends Activity {
     ph.addView(pg, new FrameLayout.LayoutParams(M, M));
     Art bk = icon(Art.BACK, INK, 22, L.t("Go back", "ফিরে যান"), new Tap() { void go() { back(); } }); bk.setBackgroundColor(0xE6FFFFFF); FrameLayout.LayoutParams q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.LEFT | Gravity.TOP); q.setMargins(dp(14), top + dp(10), 0, 0); ph.addView(bk, q);
     final Art ht = icon(Art.HEART, INK, 22, "", null); heart(ht, p, true); ht.setOnClickListener(new Tap() { void go() { flip(p); heart(ht, p, true); } }); q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(14), 0); ph.addView(ht, q);
-    Art sh = icon(Art.SHARE, INK, 22, L.t("Share", "শেয়ার করুন"), new Tap() { void go() { Intent s = new Intent(Intent.ACTION_SEND); s.setType("text/plain"); s.putExtra(Intent.EXTRA_TEXT, p.name + " (" + p.code + "), Luxury Touch\n" + Shop.SITE + "#p-" + p.code.toLowerCase(Locale.US)); startActivity(Intent.createChooser(s, L.t("Share", "শেয়ার করুন"))); } }); sh.setBackgroundColor(0xE6FFFFFF); q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(66), 0); ph.addView(sh, q);
-    c.addView(ph, new LinearLayout.LayoutParams(M, Math.min(getResources().getDisplayMetrics().widthPixels * 5 / 4, getResources().getDisplayMetrics().heightPixels * 6 / 10))); c.addView(dots, new LinearLayout.LayoutParams(M, dp(3)));
+    Art sh = icon(Art.SHARE, INK, 22, L.t("Share", "শেয়ার করুন"), new Tap() { void go() { Intent s = new Intent(Intent.ACTION_SEND); s.setType("text/plain"); s.putExtra(Intent.EXTRA_TEXT, p.name + " (" + p.code + "), Luxury Touch\n" + Shop.SITE + (L.bn ? "bn/" : "") + p.path()); startActivity(Intent.createChooser(s, L.t("Share", "শেয়ার করুন"))); } }); sh.setBackgroundColor(0xE6FFFFFF); q = new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP); q.setMargins(0, top + dp(10), dp(66), 0); ph.addView(sh, q);
+    c.addView(ph, new LinearLayout.LayoutParams(M, photoHeight())); c.addView(dots, new LinearLayout.LayoutParams(M, dp(3)));
     c.addView(text(p.name, 46, INK, display), lp(M, W, 22, 20, 22, 0));
     LinearLayout pr = row(); pr.addView(text(Shop.price(p), 20, p.price > 0 ? PINK : INK, strong), new LinearLayout.LayoutParams(W, W)); if (p.price > 0 && p.oldPrice > p.price) { TextView o = text(Shop.taka(p.oldPrice), 17, SOFT, body); o.setPaintFlags(o.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG); pr.addView(o, lp(W, W, 10, 2, 0, 0)); } c.addView(pr, lp(M, W, 22, 4, 22, 0));
     c.addView(text(p.desc, 17.5f, 0xFF49444F, body), lp(M, W, 22, 12, 22, 20));
@@ -240,7 +264,7 @@ public final class MainActivity extends Activity {
     c.addView(btn(L.t("Order now", "অর্ডার করুন"), WINE, WHITE, 0, new Tap() { void go() {
       String n = name.getText().toString().trim(), t = Shop.en(ph.getText().toString()).replaceAll("[\\s-]", "").replaceAll("^\\+?88", ""), a = addr.getText().toString().trim();
       if (n.isEmpty()) { bad(name, L.t("Enter your name", "নাম লিখুন")); return; } if (!t.matches("01[3-9]\\d{8}")) { bad(ph, L.t("Enter an 11-digit mobile number", "১১ সংখ্যার মোবাইল নম্বর লিখুন")); return; } if (a.length() < 8) { bad(addr, L.t("Enter the house, road and area", "বাসা, রোড ও এলাকা সহ ঠিকানা লিখুন")); return; }
-      shop.sp.edit().putString("me-name", n).putString("me-phone", t).putString("me-addr", a).apply(); hideKeys(); sheet(shop.message(n, t, out[0], a, note.getText().toString().trim()), true); } }), lp(M, W, 22, 24, 22, 0));
+      shop.sp.edit().putString("me-name", n).putString("me-phone", t).putString("me-addr", a).apply(); hideKeys(); send(n, t, out[0], a, note.getText().toString().trim()); } }), lp(M, W, 22, 24, 22, 0));
     history(c); return scroller(c);
   }
   TextView step(String s, String label, final String id, final int by, final TextView num, final TextView sum, final boolean[] out) { TextView b = text(s, 22, INK, body); b.setGravity(Gravity.CENTER); b.setContentDescription(label); b.setOnClickListener(new Tap() { void go() { int n = Math.max(1, Math.min(9, shop.bag.get(id) + by)); shop.bag.put(id, n); shop.save(); num.setText(shop.n(n)); sum.setText(shop.totalLine(out[0])); badge(); } }); return b; }
@@ -253,10 +277,18 @@ public final class MainActivity extends Activity {
   }
 
   // ---- send ----
+  private boolean busy;
+  void send(final String n, final String ph, final boolean out, final String a, final String note) {
+    if (busy) return; busy = true; say(L.t("Saving your order", "অর্ডার জমা হচ্ছে"));
+    shop.place(n, ph, out, a, note, new Shop.Placed() { public void done(int no, boolean gone) { busy = false; if (isFinishing()) return; if (toast != null) toast.cancel();
+      if (gone) { say(L.t("One of these designs has just sold out. Remove it and try again.", "একটা ডিজাইনের স্টক এইমাত্র শেষ হয়েছে। সেটা সরিয়ে আবার চেষ্টা করুন।")); shop.refresh(new Runnable() { public void run() { show(tab); } }); return; }
+      String m = shop.message(no, n, ph, out, a, note); if (no > 0) { shop.remember(m); shop.bag.clear(); shop.save(); badge(); saved = no; } sheet(m, no == 0); saved = 0; } });
+  }
+  private int saved;
   void sheet(final String msg, final boolean fresh) {
     over.removeAllViews(); final View dim = new View(this); dim.setBackgroundColor(0xCC17161A); dim.setOnClickListener(new Tap() { void go() { closeSheet(); } }); over.addView(dim, new FrameLayout.LayoutParams(M, M));
     LinearLayout c = col(); c.setPadding(dp(22), dp(24), dp(22), dp(18) + bottom); c.setBackgroundColor(WHITE); c.setClickable(true);
-    c.addView(text(fresh ? L.t("One last step: send your order", "শেষ ধাপ: মেসেজটা পাঠান") : L.t("Send this message again", "এই মেসেজটা আবার পাঠান"), 32, INK, display)); c.addView(text(L.t("Your message is written. Send it, and we will reply to confirm.", "মেসেজ তৈরি আছে, আপনি শুধু পাঠাবেন। আমরা উত্তর দিয়ে নিশ্চিত করব।"), 16.5f, SOFT, body), lp(M, W, 0, 4, 0, 14));
+    c.addView(text(saved > 0 ? L.t("Order " + saved + " is saved. Send it to confirm", "অর্ডার " + Shop.bn(saved) + " জমা হয়েছে। পাঠিয়ে নিশ্চিত করুন") : fresh ? L.t("One last step: send your order", "শেষ ধাপ: মেসেজটা পাঠান") : L.t("Send this message again", "এই মেসেজটা আবার পাঠান"), 32, INK, display)); c.addView(text(L.t("Your message is written. Send it, and we will reply to confirm.", "মেসেজ তৈরি আছে, আপনি শুধু পাঠাবেন। আমরা উত্তর দিয়ে নিশ্চিত করব।"), 16.5f, SOFT, body), lp(M, W, 0, 4, 0, 14));
     TextView t = text(msg, 15.5f, INK, body); t.setTextIsSelectable(true); t.setPadding(dp(14), dp(12), dp(14), dp(12)); ScrollView s = scroller(t); s.setBackgroundColor(PALE); c.addView(s, new LinearLayout.LayoutParams(M, dp(196)));
     if (shop.whatsapp.length() > 0) c.addView(btn(L.t("Send on WhatsApp", "WhatsApp-এ পাঠান"), WINE, WHITE, 0, new Tap() { void go() { sent(msg, fresh); open("https://wa.me/" + shop.whatsapp + "?text=" + Uri.encode(msg)); } }), lp(M, W, 0, 14, 0, 0));
     c.addView(btn(L.t("Send on Messenger", "Messenger-এ পাঠান"), WHITE, WINE, WINE, new Tap() { void go() { sent(msg, fresh); copy(msg); say(L.t("Message copied. Paste it if the chat opens empty.", "মেসেজ কপি হয়েছে। চ্যাটে না দেখালে পেস্ট করুন।")); open("https://m.me/" + shop.messenger + "?text=" + Uri.encode(msg)); } }), lp(M, W, 0, 10, 0, 0));

@@ -19,7 +19,7 @@ final class Img extends View {
   /** Fills the box; photos with a person keep the face. */
   protected void onDraw(Canvas c) {
     if (pic == null) return; float w = getWidth(), h = getHeight(), z = Math.max(w / pic.getWidth(), h / pic.getHeight());
-    m.setScale(z, z); m.postTranslate((w - pic.getWidth() * z) / 2, (h - pic.getHeight() * z) * (want.startsWith("m_") ? .2f : .5f)); c.drawBitmap(pic, m, paint);
+    m.setScale(z, z); m.postTranslate((w - pic.getWidth() * z) / 2, (h - pic.getHeight() * z) * (want.startsWith("m_") || want.startsWith("u_") ? .2f : .5f)); c.drawBitmap(pic, m, paint);
   }
   void show(final String name) {
     want = name; Bitmap b = MEM.get(name); if (b != null) { pic = b; invalidate(); return; }
@@ -38,7 +38,7 @@ final class Img extends View {
     File f = new File(c.getCacheDir(), name + ".jpg");
     try {
       if (!f.exists()) {
-        HttpURLConnection u = (HttpURLConnection) new URL(Shop.SITE + "img/" + name + ".jpg").openConnection(); u.setConnectTimeout(8000); u.setReadTimeout(12000);
+        HttpURLConnection u = (HttpURLConnection) new URL(Shop.SITE + (name.startsWith("u_") ? "media/" : "img/") + name + ".jpg").openConnection(); u.setConnectTimeout(8000); u.setReadTimeout(12000);
         File t = File.createTempFile("dl", null, c.getCacheDir()); InputStream in = u.getInputStream(); FileOutputStream o = new FileOutputStream(t);
         try { byte[] b = new byte[16384]; int n; long all = 0; while ((n = in.read(b)) > 0) { all += n; if (all > 8000000) throw new IOException("too big"); o.write(b, 0, n); } } finally { o.close(); in.close(); }
         if (!t.renameTo(f)) return null;

@@ -1,6 +1,6 @@
 # অ্যাপটা বানিয়ে আসল Android emulator এ চালিয়ে স্ক্রিনশট নেয়
 name: Android check
-on: { workflow_dispatch: {}, push: { paths: ['android/**', '.github/workflows/android-check.yml'] } }
+on: { workflow_dispatch: { inputs: { order: { description: 'Send one test order', default: '' } } }, push: { paths: ['android/**', '.github/workflows/android-check.yml'] } }
 permissions: { contents: write }
 jobs:
   run:
@@ -19,7 +19,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: "${{ matrix.api }}", arch: x86_64, target: "${{ matrix.api != 26 && 'google_apis' || 'default' }}", profile: pixel_4, script: "bash android/smoke.sh ${{ matrix.api == 26 && 'android/LuxuryTouch.apk' || '/tmp/universal.apk' }}" }
+        with: { api-level: "${{ matrix.api }}", arch: x86_64, target: "${{ matrix.api != 26 && 'google_apis' || 'default' }}", profile: pixel_4, script: "bash android/smoke.sh ${{ matrix.api == 26 && 'android/LuxuryTouch.apk' || '/tmp/universal.apk' }} ${{ matrix.api == 36 && inputs.order || '' }}" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "shots-${{ matrix.api }}", path: shots }
@@ -28,4 +28,4 @@ jobs:
         run: |
           sudo apt-get install -y -qq imagemagick >/dev/null; mkdir /tmp/o; for f in shots/*.png; do convert "$f" -quality 86 "/tmp/o/${{ matrix.api }}-$(basename "$f" .png).jpg"; done; cp shots/log.txt /tmp/o/${{ matrix.api }}-log.txt
           git config user.name ci; git config user.email ci@users.noreply.github.com; git fetch -q origin app-screenshots && git checkout -q -B app-screenshots origin/app-screenshots || { git checkout -q --orphan app-screenshots; git rm -rfq .; }
-          cp /tmp/o/* .; git rm -q --cached --ignore-unmatch '35-*' && rm -f 35-*; git add -A -- '*.jpg' '*-log.txt'; git commit -qm "Screenshots"; git push -q origin app-screenshots
+          rm -f ${{ matrix.api }}-*; cp /tmp/o/* .; git rm -q --cached --ignore-unmatch '35-*' && rm -f 35-*; git add -A; git commit -qm "Screenshots"; git push -q origin app-screenshots

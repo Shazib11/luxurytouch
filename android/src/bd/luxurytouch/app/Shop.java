@@ -9,8 +9,8 @@ import org.json.*;
 /** Catalogue, bag, favourites and past orders. Everything the customer saves stays on the phone. */
 final class Shop {
   /** The website folder. When products.js / config.js are there, prices and stock update in the app too. */
-  static final String SITE = "https://shazib11.github.io/luxurytouch/";
-  String phone = "01600452096", whatsapp = "8801600452096", messenger = "luxurytouchdress"; long inside = -1, outside = -1;
+  static final String SITE = "https://luxurytouchdress.pages.dev/";
+  String phone = "01600452096", whatsapp = "8801600452096", messenger = "luxurytouchdress"; long inside = -1, outside = -1; String looks = "l,n,o,m,p,j,d,c,e";
   List<Product> all = new ArrayList<Product>();
   final LinkedHashMap<String, Integer> bag = new LinkedHashMap<String, Integer>();
   final LinkedHashSet<String> fav = new LinkedHashSet<String>();
@@ -44,8 +44,8 @@ final class Shop {
     long s = sub(), f = fee(out);
     return s < 0 ? L.t("We confirm the price and delivery charge in our reply, before you commit.", "দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই নেবেন।") : f < 0 ? L.t("Total ", "মোট ") + taka(s) + L.t(", delivery charged separately", ", ডেলিভারি চার্জ আলাদা") : L.t("Total ", "মোট ") + taka(s + f) + L.t(", delivery ", ", ডেলিভারি ") + taka(f) + L.t(" included", " সহ");
   }
-  String message(String name, String ph, boolean out, String addr, String note) {
-    StringBuilder s = new StringBuilder(L.t("Hello Luxury Touch, I would like to order:\n\n", "আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।\n\n"));
+  String message(int no, String name, String ph, boolean out, String addr, String note) {
+    StringBuilder s = new StringBuilder(L.t("Hello Luxury Touch, I would like to order:\n\n", "আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।\n\n")); if (no > 0) s.insert(s.length() - 1, L.t("Order number: ", "অর্ডার নম্বর: ") + no + "\n");
     for (Map.Entry<String, Integer> e : bag.entrySet()) { Product p = get(e.getKey()); s.append(p.code).append(' ').append(p.name).append(" x ").append(e.getValue()); if (p.price > 0) s.append(" = ").append(taka(p.price * e.getValue())); s.append('\n'); }
     long t = sub(), f = fee(out);
     s.append(t < 0 ? L.t("Please confirm the price and delivery charge.", "দাম ও ডেলিভারি চার্জ জানাবেন।") : f < 0 ? L.t("Total ", "মোট ") + taka(t) + L.t(" (please confirm the delivery charge)", " (ডেলিভারি চার্জ জানাবেন)") : L.t("Delivery ", "ডেলিভারি ") + taka(f) + L.t(", total ", ", মোট ") + taka(t + f));
@@ -57,9 +57,10 @@ final class Shop {
     try { JSONArray old = orders(), n = new JSONArray(); JSONObject o = new JSONObject(); o.put("t", System.currentTimeMillis()); o.put("m", msg); n.put(o); for (int i = 0; i < old.length() && i < 19; i++) n.put(old.get(i)); sp.edit().putString("orders", n.toString()).apply(); } catch (JSONException e) { }
   }
   private void config(String s) {
-    inside = num(s, "deliveryInside", inside); outside = num(s, "deliveryOutside", outside);
+    inside = num(s, "deliveryInside", -1); outside = num(s, "deliveryOutside", -1);
     Matcher m = Pattern.compile("phone:\\s*'(\\d{11})'").matcher(s); if (m.find()) phone = m.group(1);
     m = Pattern.compile("whatsapp:\\s*'(\\d*)'").matcher(s); if (m.find()) whatsapp = m.group(1);
+    m = Pattern.compile("looks:\\s*'([\\w,-]*)'").matcher(s); if (m.find()) looks = m.group(1);
   }
   private static long num(String s, String k, long d) { Matcher m = Pattern.compile(k + ":\\s*(\\d{1,6})").matcher(s); return m.find() ? Long.parseLong(m.group(1)) : d; }
   /** Quietly looks for newer prices, stock and designs on the website. Any failure keeps what is on the phone. */
@@ -77,6 +78,24 @@ final class Shop {
           changed.run();
         } });
       } catch (Exception e) { }
+    } }; t.setDaemon(true); t.start();
+  }
+  /** Designs with a photo on a model, in today's order: the website changes it every day. */
+  List<Product> looks() { List<Product> l = new ArrayList<Product>(); for (String k : looks.split(",")) { Product p = get(k); if (p != null && p.inStock) l.add(p); } if (l.isEmpty()) l.add(all.get(0)); return l; }
+  /** Today's choice. Without internet the phone's own date decides. */
+  Product today() { List<Product> l = looks(); return l.get((int) ((System.currentTimeMillis() + 21600000L) / 86400000L % l.size())); }
+  interface Placed { void done(int no, boolean soldOut); }
+  /** Saves the order in the shop's own list. Number 0 means it could not be saved, and the message still works. */
+  void place(final String name, final String ph, final boolean out, final String addr, final String note, final Placed cb) {
+    final Handler h = new Handler(Looper.getMainLooper()); final JSONObject o = new JSONObject();
+    try { JSONArray l = new JSONArray(); for (Map.Entry<String, Integer> e : bag.entrySet()) { JSONObject i = new JSONObject(); i.put("id", e.getKey()); i.put("q", e.getValue().intValue()); l.put(i); } o.put("name", name); o.put("phone", ph); o.put("area", out ? "out" : "in"); o.put("addr", addr); o.put("note", note); o.put("source", "app"); o.put("items", l); } catch (JSONException e) { }
+    Thread t = new Thread() { public void run() {
+      int no = 0; boolean gone = false;
+      try {
+        HttpURLConnection u = (HttpURLConnection) new URL(SITE + "api/order").openConnection(); u.setConnectTimeout(8000); u.setReadTimeout(10000); u.setRequestMethod("POST"); u.setDoOutput(true); u.setRequestProperty("Content-Type", "application/json");
+        try { OutputStream w = u.getOutputStream(); w.write(o.toString().getBytes("UTF-8")); w.close(); int c = u.getResponseCode(); if (c == 200) no = new JSONObject(read(u.getInputStream())).optInt("no"); else gone = c == 409; } finally { u.disconnect(); }
+      } catch (Exception e) { }
+      final int n = no; final boolean g = gone; h.post(new Runnable() { public void run() { cb.done(n, g); } });
     } }; t.setDaemon(true); t.start();
   }
   private static String http(String f) throws IOException {

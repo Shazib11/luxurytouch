@@ -24,7 +24,7 @@ final class Looks extends View {
     java.util.Random r = new java.util.Random(7); for (float[] s : specks) { s[0] = r.nextFloat(); s[1] = r.nextFloat(); s[2] = .6f + r.nextFloat() * 1.3f; s[3] = r.nextFloat() * 6; }
     setClickable(true); setFocusable(true); setContentDescription(items.get(0).name);
     for (int i = 0; i < pics.length; i++) { final int k = i; Bitmap b = null; try { InputStream in = c.getAssets().open("cut/" + items.get(i).id + ".webp"); try { b = BitmapFactory.decodeStream(in); } finally { in.close(); } } catch (IOException e) { }
-      if (b != null) { pics[i] = b; cut[i] = true; } else Img.load(c, items.get(i).images.get(0), new Img.Got() { public void got(Bitmap x) { pics[k] = x; invalidate(); } }); }
+      if (b != null) { pics[i] = b; cut[i] = true; } else Img.load(c, items.get(i).look(), new Img.Got() { public void got(Bitmap x) { pics[k] = x; invalidate(); } }); }
   }
   int index() { return cur; }
   protected void onSizeChanged(int w, int h, int ow, int oh) {
