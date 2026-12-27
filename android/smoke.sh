@@ -18,9 +18,9 @@ print((a[0]+a[2])//2,(a[1]+a[3])//2)
 P
 ); [ "$X" = 0 ] || adb shell input tap $X $Y; sleep ${2:-3}; }
 tapText "Zoom"; adb shell input tap $((W/2)) $((H/2)); adb shell input tap $((W/2)) $((H/2)); sleep 2; s 8-zoom; adb shell input keyevent 4; sleep 1
-tapText "See the fabric in 3D" 5; s 9-cloth; adb shell input swipe $((W*3/10)) $((H*45/100)) $((W*7/10)) $((H*50/100)) 900; s 10-cloth2; adb shell input keyevent 3; sleep 1; adb shell am start -n $P/.MainActivity; sleep 3; s 11-back; adb shell input keyevent 4; sleep 1
-adb shell am start -a android.intent.action.VIEW -d https://luxurytouchdress.pages.dev/bn/design/lt-13-pink-garden $P; sleep 3; s 12-link
-t 75 $NB; s 13-bag
+tapText "See the fabric in 3D" 5; s 9-cloth; sleep 1; s 10-later; adb shell input swipe $((W*3/10)) $((H*45/100)) $((W*7/10)) $((H*50/100)) 900 & sleep .8; s 11-turn; wait; adb shell input keyevent 3; sleep 1; adb shell am start -n $P/.MainActivity; sleep 3; s 12-back; adb shell input keyevent 4; sleep 1
+adb shell am start -a android.intent.action.VIEW -d https://luxurytouchdress.pages.dev/bn/design/lt-13-pink-garden $P; sleep 3; s 13-link
+t 75 $NB; s 14-bag
 if [ "$2" = order ]; then
   edit(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; read X Y < <(python3 - "$1" "$2" <<'P'
 import re,sys
@@ -29,6 +29,6 @@ i=int(sys.argv[2]); a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)
 print((a[0]+a[2])//2,(a[1]+a[3])//2)
 P
 ); [ "$X" = 0 ] || adb shell input tap $X $Y; sleep 1.5; }
-  edit box 0; adb shell input text TEST; adb shell input keyevent 4; sleep 1; edit box 1; adb shell input text 01712345678; adb shell input keyevent 4; sleep 1; up 45; edit box 2; adb shell input text Test%sorder%sdelete; adb shell input keyevent 4; sleep 1; up; edit "Order now" 0; sleep 6; s 14-sent
+  edit box 0; adb shell input text TEST; adb shell input keyevent 4; sleep 1; edit box 1; adb shell input text 01712345678; adb shell input keyevent 4; sleep 1; up 45; edit box 2; adb shell input text Test%sorder%sdelete; adb shell input keyevent 4; sleep 1; up; edit "Order now" 0; sleep 6; s 15-sent
 fi
-adb shell pidof $P > shots/pid.txt; adb logcat -d -s AndroidRuntime:E > shots/log.txt; cat shots/log.txt; grep -q FATAL shots/log.txt && exit 1; test -s shots/pid.txt
+adb shell pidof $P > shots/pid.txt; adb logcat -d -s AndroidRuntime:E LuxuryTouch:E > shots/log.txt; cat shots/log.txt; grep -qE 'FATAL|3D' shots/log.txt && exit 1; test -s shots/pid.txt
