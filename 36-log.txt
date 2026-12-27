@@ -1,0 +1,11 @@
+--------- beginning of crash
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: FATAL EXCEPTION: pool-4-thread-3
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: Process: bd.luxurytouch.app, PID: 2327
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: java.lang.IllegalArgumentException: Prefix string too short
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: 	at java.io.File.createTempFile(File.java:1996)
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: 	at bd.luxurytouch.app.Img.remote(Img.java:48)
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: 	at bd.luxurytouch.app.Img.access$300(Img.java:11)
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: 	at bd.luxurytouch.app.Img$4.run(Img.java:42)
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+12-27 17:20:48.636  2327  2407 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1119)
