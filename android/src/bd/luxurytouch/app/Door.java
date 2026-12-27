@@ -2,11 +2,15 @@ package bd.luxurytouch.app;
 import android.animation.*;
 import android.content.Context;
 import android.graphics.*;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.*;
 import android.view.animation.*;
 import java.util.List;
 /** The logo's open door. Drag sideways to swing it: the next fabric is waiting behind. */
 final class Door extends View {
+  /** True while another page covers the door, so it stops drawing. */
+  static boolean still; private final long born = SystemClock.uptimeMillis(); private final boolean calm; private final Rect seen = new Rect();
   interface Turn { void at(int from, int to, float t); void settled(int i); }
   private final List<Product> items; private final Turn turn; private final Bitmap[] pics; private final Path leaf = new Path(), frame = new Path();
   private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -15,7 +19,7 @@ final class Door extends View {
   Door(Context c, List<Product> items, Turn turn) {
     super(c); this.items = items; this.turn = turn; pics = new Bitmap[items.size()]; d = getResources().getDisplayMetrics().density;
     line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(2 * d); line.setColor(0xFFFFFFFF); slop = ViewConfiguration.get(c).getScaledTouchSlop();
-    cam.setLocation(0, 0, -14 * d);
+    cam.setLocation(0, 0, -14 * d); calm = Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
     setClickable(true); setFocusable(true); setContentDescription(items.get(0).name);
     for (int i = 0; i < pics.length; i++) { final int k = i; Img.load(c, items.get(i).images.get(0), new Img.Got() { public void got(Bitmap b) { pics[k] = b; invalidate(); } }); }
   }
@@ -28,8 +32,8 @@ final class Door extends View {
   }
   private void paint(Canvas c, int i, int shade) {
     Bitmap b = pics[i]; if (b == null) { fill.setShader(null); fill.setColor(0x33FFFFFF); c.drawPath(leaf, fill); return; }
-    float w = getWidth(), h = getHeight(), z = Math.max(w / b.getWidth(), h / b.getHeight());
-    BitmapShader sh = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); Matrix k = new Matrix(); k.setScale(z, z); k.postTranslate((w - b.getWidth() * z) / 2, (h - b.getHeight() * z) / 2); sh.setLocalMatrix(k);
+    float w = getWidth(), h = getHeight(), z = Math.max(w / b.getWidth(), h / b.getHeight()) * 1.07f, a = calm ? 0 : (SystemClock.uptimeMillis() - born) / 1000f, sx = (float) Math.sin(a * .55f) * w * .024f, sy = (float) Math.sin(a * .38f + 1) * h * .022f;
+    BitmapShader sh = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); Matrix k = new Matrix(); k.setScale(z, z); k.postTranslate((w - b.getWidth() * z) / 2 + sx, (h - b.getHeight() * z) / 2 + sy); sh.setLocalMatrix(k);
     fill.setColor(0xFFFFFFFF); fill.setShader(sh); c.drawPath(leaf, fill); fill.setShader(null);
     if (shade > 0) { fill.setColor(shade << 24); c.drawPath(leaf, fill); }
   }
@@ -39,8 +43,14 @@ final class Door extends View {
       c.save(); cam.save(); cam.rotateY(-94 * t); cam.getMatrix(m); cam.restore();
       m.preTranslate(-getWidth(), -getHeight() / 2f); m.postTranslate(getWidth(), getHeight() / 2f); c.concat(m); paint(c, cur, (int) (110 * t)); c.restore();
     } else paint(c, cur, 0);
+    if (!calm) { // a slow band of light over the gold thread
+      float p = ((SystemClock.uptimeMillis() - born) % 6200) / 2200f;
+      if (p < 1) { float w = getWidth(), x = -w * .5f + p * w * 1.9f; fill.setColor(0xFFFFFFFF); fill.setShader(new LinearGradient(x, 0, x + w * .42f, w * .2f, new int[]{0x00FFF3D0, 0x4DFFF3D0, 0x00FFF3D0}, null, Shader.TileMode.CLAMP)); c.drawPath(leaf, fill); fill.setShader(null); }
+      if (!still && hasWindowFocus() && getGlobalVisibleRect(seen)) postInvalidateDelayed(16);
+    }
     c.drawPath(frame, line);
   }
+  public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) invalidate(); }
   void go(int i) { if (i == cur || t > 0) return; next = i; settle(1, 850); }
   private void set(float v) { t = Math.max(0, Math.min(1, v)); turn.at(cur, next, t); invalidate(); }
   private void settle(final float to, int ms) {

@@ -41,7 +41,7 @@ final class Shop {
   static String price(Product p) { return !p.inStock ? "স্টক শেষ" : p.price > 0 ? taka(p.price) : "দাম মেসেজে জানুন"; }
   String totalLine(boolean out) {
     long s = sub(), f = fee(out);
-    return s < 0 ? "দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই কনফার্ম করবেন।" : f < 0 ? "মোট " + taka(s) + ", ডেলিভারি চার্জ আলাদা" : "মোট " + taka(s + f) + ", ডেলিভারি " + taka(f) + " সহ";
+    return s < 0 ? "দাম আর ডেলিভারি চার্জ মেসেজের উত্তরে জানিয়ে দেব। পছন্দ হলে তবেই নেবেন।" : f < 0 ? "মোট " + taka(s) + ", ডেলিভারি চার্জ আলাদা" : "মোট " + taka(s + f) + ", ডেলিভারি " + taka(f) + " সহ";
   }
   String message(String name, String ph, boolean out, String addr, String note) {
     StringBuilder s = new StringBuilder("আসসালামু আলাইকুম, Luxury Touch থেকে অর্ডার করতে চাই।\n\n");

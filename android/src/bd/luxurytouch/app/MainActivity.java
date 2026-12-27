@@ -17,7 +17,7 @@ public final class MainActivity extends Activity {
   static final int WINE = 0xFF3A0B25, INK = 0xFF21091A, SOFT = 0xFF6D5564, LINE = 0xFFE4D9E0, PINK = 0xFFD3146F, WHITE = 0xFFFFFFFF, PALE = 0xFFF6F0F4;
   static final int M = -1, W = -2;
   Typeface display, body, strong; Shop shop; FrameLayout root, stage, over; LinearLayout nav; Art[] icons = new Art[4]; TextView[] labels = new TextView[4]; TextView badge;
-  int tab, top, bottom, heroAt; String colour = "সব"; final ArrayList<View> stack = new ArrayList<View>(); float d; Toast toast;
+  int tab, top, bottom, heroAt; String colour = "সব"; final ArrayList<View> stack = new ArrayList<View>(); float d; Toast toast; Door door;
   final int[] scroll = new int[4];
 
   protected void onCreate(Bundle b) {
@@ -65,14 +65,14 @@ public final class MainActivity extends Activity {
   int dp(float v) { return Math.round(v * d); }
   LinearLayout col() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
   LinearLayout row() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.HORIZONTAL); return l; }
-  TextView text(String s, float sp, int color, Typeface f) { TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setTypeface(f); t.setLineSpacing(0, f == display ? .98f : 1.1f); return t; }
+  TextView text(String s, float sp, int color, Typeface f) { TextView t = new TextView(this); t.setText(s); t.setTextSize(sp); t.setTextColor(color); t.setTypeface(f); if (f == display) t.setPadding(0, dp(sp * .13f), 0, dp(sp * .1f)); t.setLineSpacing(0, f == display ? 1f : 1.06f); return t; }
   LinearLayout.LayoutParams lp(int w, int h, float l, float t, float r, float b) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h); p.setMargins(dp(l), dp(t), dp(r), dp(b)); return p; }
   LinearLayout.LayoutParams wt(int h, float l, float t, float r, float b) { LinearLayout.LayoutParams p = lp(0, h, l, t, r, b); p.weight = 1; return p; }
   Drawable box(int fill, int stroke) { GradientDrawable g = new GradientDrawable(); g.setColor(fill); if (stroke != 0) g.setStroke(dp(1.4f), stroke); return g; }
   Drawable press(int fill, int stroke, int ripple) { return new RippleDrawable(android.content.res.ColorStateList.valueOf(ripple), box(fill, stroke), box(WHITE, 0)); }
   TextView btn(String s, int fill, int ink, int stroke, Tap t) { TextView b = text(s, 17, ink, strong); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(54)); b.setPadding(dp(18), dp(6), dp(18), dp(6)); b.setBackground(press(fill, stroke, 0x33D3146F)); b.setOnClickListener(t); return b; }
   Art icon(int kind, int color, int size, String label, Tap t) { Art a = new Art(this, kind, color); int p = dp((48 - size) / 2f); a.setPadding(p, p, p, p); a.setContentDescription(label); if (t != null) a.setOnClickListener(t); return a; }
-  ScrollView scroller(View v) { ScrollView s = new ScrollView(this); s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
+  ScrollView scroller(View v) { ScrollView s = new ScrollView(this) { protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); if (door != null && t < ot) door.invalidate(); } }; s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
   void say(String s) { if (toast != null) toast.cancel(); toast = Toast.makeText(this, s, Toast.LENGTH_SHORT); toast.show(); }
   void lightBar(boolean darkIcons) {
     int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN; if (darkIcons && Build.VERSION.SDK_INT >= 23) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
@@ -86,9 +86,9 @@ public final class MainActivity extends Activity {
     String[] n = {"হোম", "কালেকশন", "পছন্দ", "ব্যাগ"}; int[] k = {Art.HOME, Art.GRID, Art.HEART, Art.BAG};
     for (int i = 0; i < 4; i++) {
       final int at = i; FrameLayout f = new FrameLayout(this); LinearLayout c = col(); c.setGravity(Gravity.CENTER_HORIZONTAL); c.setPadding(0, dp(9), 0, dp(7));
-      icons[i] = new Art(this, k[i], SOFT); c.addView(icons[i], new LinearLayout.LayoutParams(dp(25), dp(25))); labels[i] = text(n[i], 12.5f, SOFT, strong); labels[i].setGravity(Gravity.CENTER); c.addView(labels[i], new LinearLayout.LayoutParams(W, W));
+      icons[i] = new Art(this, k[i], SOFT); c.addView(icons[i], new LinearLayout.LayoutParams(dp(25), dp(25))); labels[i] = text(n[i], 13, SOFT, strong); labels[i].setGravity(Gravity.CENTER); c.addView(labels[i], new LinearLayout.LayoutParams(W, W));
       f.addView(c, new FrameLayout.LayoutParams(M, W)); f.setContentDescription(n[i]);
-      if (i == 3) { badge = text("", 12, WHITE, strong); badge.setGravity(Gravity.CENTER); badge.setBackgroundColor(PINK); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(19), dp(19), Gravity.CENTER_HORIZONTAL | Gravity.TOP); p.setMargins(dp(26), dp(5), 0, 0); f.addView(badge, p); }
+      if (i == 3) { badge = text("", 16, WHITE, display); badge.setGravity(Gravity.CENTER); badge.setBackgroundColor(PINK); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER_HORIZONTAL | Gravity.TOP); p.setMargins(dp(30), dp(4), 0, 0); f.addView(badge, p); }
       f.setOnClickListener(new Tap() { void go() { if (tab == at && stack.isEmpty()) { View s = stage.getChildAt(0); if (s instanceof ScrollView) ((ScrollView) s).smoothScrollTo(0, 0); } else show(at); } });
       LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, W); p.weight = 1; nav.addView(f, p);
     }
@@ -99,7 +99,7 @@ public final class MainActivity extends Activity {
   int bottomPad(boolean typing) { return !stack.isEmpty() ? bottom : typing ? bottom : dp(62) + bottom; }
   void show(int t) {
     hideKeys(); View old = stage.getChildAt(0); if (old instanceof ScrollView && stack.isEmpty()) scroll[tab] = old.getScrollY();
-    boolean same = t == tab; stack.clear(); stage.removeAllViews(); tab = t; nav.setVisibility(View.VISIBLE);
+    boolean same = t == tab; Door.still = false; stack.clear(); stage.removeAllViews(); tab = t; nav.setVisibility(View.VISIBLE);
     final View v = t == 0 ? home() : t == 1 ? collection() : t == 2 ? saved() : bag();
     v.setPadding(0, 0, 0, bottomPad(false)); stage.addView(v, new FrameLayout.LayoutParams(M, M));
     final int y = scroll[t]; if (y > 0 && t < 3) v.post(new Runnable() { public void run() { v.scrollTo(0, y); } });
@@ -109,12 +109,12 @@ public final class MainActivity extends Activity {
   }
   void push(View v, boolean darkIcons) {
     hideKeys(); View s = stage.getChildAt(0); if (stack.isEmpty() && s instanceof ScrollView) scroll[tab] = s.getScrollY();
-    stack.add(v); v.setPadding(0, 0, 0, bottom); stage.addView(v, new FrameLayout.LayoutParams(M, M)); nav.setVisibility(View.GONE); lightBar(darkIcons);
+    Door.still = true; stack.add(v); v.setPadding(0, 0, 0, bottom); stage.addView(v, new FrameLayout.LayoutParams(M, M)); nav.setVisibility(View.GONE); lightBar(darkIcons);
     v.setTranslationX(getResources().getDisplayMetrics().widthPixels); v.animate().translationX(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2.2f)).start();
   }
   void pop() {
     final View v = stack.remove(stack.size() - 1);
-    if (stack.isEmpty()) { nav.setVisibility(View.VISIBLE); lightBar(tab != 0); if (tab == 2) { stage.removeAllViews(); show(2); return; } }
+    if (stack.isEmpty()) { Door.still = false; stage.getChildAt(0).invalidate(); if (door != null) door.invalidate(); nav.setVisibility(View.VISIBLE); lightBar(tab != 0); if (tab == 2) { stage.removeAllViews(); show(2); return; } }
     v.animate().translationX(v.getWidth()).setDuration(240).withEndAction(new Runnable() { public void run() { stage.removeView(v); } }).start();
   }
   void hideKeys() { View f = getCurrentFocus(); if (f != null) { ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(f.getWindowToken(), 0); f.clearFocus(); } }
@@ -129,7 +129,7 @@ public final class MainActivity extends Activity {
     final TextView name = text(hs.get(0).name, 46, WHITE, display), sub = text(hs.get(0).desc, 16.5f, 0xF2FFFFFF, body); sub.setMinLines(2); sub.setMaxLines(3);
     final LinearLayout dots = row(); final ArgbEvaluator mix = new ArgbEvaluator();
     for (int i = 0; i < hs.size(); i++) { View v = new View(this); v.setBackgroundColor(WHITE); v.setAlpha(i == 0 ? 1 : .35f); dots.addView(v, wt(dp(3), 0, 0, i == hs.size() - 1 ? 0 : 5, 0)); }
-    final Door door = new Door(this, hs, new Door.Turn() {
+    final Door door = this.door = new Door(this, hs, new Door.Turn() {
       public void at(int a, int b, float t) { hero.setBackgroundColor((Integer) mix.evaluate(t, hs.get(a).tone, hs.get(b).tone)); float f = Math.abs(1 - 2 * t); name.setAlpha(f); sub.setAlpha(f); Product p = hs.get(t > .5f ? b : a); if (!name.getText().toString().equals(p.name)) { name.setText(p.name); sub.setText(p.desc); } }
       public void settled(int i) { heroAt = i; for (int k = 0; k < dots.getChildCount(); k++) dots.getChildAt(k).setAlpha(k == i ? 1 : .35f); } });
     door.setOnClickListener(new Tap() { void go() { product(hs.get(door.index())); } });
@@ -160,7 +160,7 @@ public final class MainActivity extends Activity {
   View card(final Product p, int w, int h, boolean big) {
     LinearLayout c = col(); FrameLayout f = new FrameLayout(this); f.addView(new Img(this, p.images.get(0)), new FrameLayout.LayoutParams(M, M));
     final Art ht = icon(Art.HEART, WHITE, 22, "পছন্দে রাখুন", null); heart(ht, p, true); ht.setOnClickListener(new Tap() { void go() { flip(p); heart(ht, p, true); if (tab == 2 && stack.isEmpty()) show(2); } }); f.addView(ht, new FrameLayout.LayoutParams(dp(48), dp(48), Gravity.RIGHT | Gravity.TOP));
-    c.addView(f, new LinearLayout.LayoutParams(w, h)); c.addView(text(p.name, big ? 28 : 21, INK, display), lp(M, W, 10, 8, 4, 0)); c.addView(text(Shop.price(p), 14.5f, SOFT, body), lp(M, W, 10, 0, 4, 22));
+    c.addView(f, new LinearLayout.LayoutParams(w, h)); c.addView(text(p.name, big ? 28 : 21, INK, display), lp(M, W, 10, 8, 4, 0)); c.addView(text(Shop.price(p), 15.5f, SOFT, body), lp(M, W, 10, 0, 4, 22));
     c.setOnClickListener(new Tap() { void go() { product(p); } }); return c;
   }
   void flip(Product p) { if (!shop.fav.remove(p.id)) { shop.fav.add(p.id); say("পছন্দের তালিকায় রাখা হলো"); } shop.save(); }
@@ -221,8 +221,8 @@ public final class MainActivity extends Activity {
     final boolean[] out = {shop.sp.getBoolean("out", false)}; final TextView sum = text(shop.totalLine(out[0]), 17, INK, body);
     for (final String id : new ArrayList<String>(shop.bag.keySet())) {
       final Product p = shop.get(id); LinearLayout r = row(); Img im = new Img(this, p.images.get(0)); im.setOnClickListener(new Tap() { void go() { product(p); } }); r.addView(im, new LinearLayout.LayoutParams(dp(112), dp(138))); LinearLayout t = col(); t.addView(text(p.name, 25, INK, display)); t.addView(text(Shop.price(p), 15, SOFT, body));
-      LinearLayout q = row(); q.setGravity(Gravity.CENTER_VERTICAL); q.setBackground(box(WHITE, 0xFFBBA8B3)); final TextView num = text(Shop.bn(shop.bag.get(id)), 18, INK, strong); num.setGravity(Gravity.CENTER);
-      q.addView(step("–", "কমান", id, -1, num, sum, out), new LinearLayout.LayoutParams(dp(46), dp(46))); q.addView(num, new LinearLayout.LayoutParams(dp(34), W)); q.addView(step("+", "বাড়ান", id, 1, num, sum, out), new LinearLayout.LayoutParams(dp(46), dp(46)));
+      LinearLayout q = row(); q.setGravity(Gravity.CENTER_VERTICAL); q.setBackground(box(WHITE, 0xFFBBA8B3)); final TextView num = text(Shop.bn(shop.bag.get(id)), 27, INK, display); num.setGravity(Gravity.CENTER);
+      q.addView(step("–", "কমান", id, -1, num, sum, out), new LinearLayout.LayoutParams(dp(46), dp(46))); q.addView(num, new LinearLayout.LayoutParams(dp(42), W)); q.addView(step("+", "বাড়ান", id, 1, num, sum, out), new LinearLayout.LayoutParams(dp(46), dp(46)));
       LinearLayout a = row(); a.setGravity(Gravity.CENTER_VERTICAL); a.addView(q, new LinearLayout.LayoutParams(W, W)); TextView rm = text("সরান", 16, SOFT, strong); rm.setGravity(Gravity.CENTER); rm.setMinHeight(dp(46)); rm.setOnClickListener(new Tap() { void go() { shop.bag.remove(id); shop.save(); show(3); } }); a.addView(rm, lp(W, W, 18, 0, 0, 0)); t.addView(a, lp(W, W, 0, 10, 0, 0)); r.addView(t, wt(W, 16, 2, 12, 0)); c.addView(r, lp(M, W, 0, 0, 0, 4)); }
     c.addView(sum, lp(M, W, 22, 14, 22, 0));
     c.addView(text("কোথায় পাঠাব?", 34, INK, display), lp(M, W, 22, 34, 22, 8));
@@ -230,7 +230,7 @@ public final class MainActivity extends Activity {
     final LinearLayout ar = row(); final TextView[] ab = new TextView[2];
     for (int i = 0; i < 2; i++) { final boolean o = i == 1; ab[i] = btn(o ? "ঢাকার বাইরে" : "ঢাকার ভেতরে", 0, INK, 0, null); ab[i].setOnClickListener(new Tap() { void go() { out[0] = o; shop.sp.edit().putBoolean("out", o).apply(); area(ab, o); sum.setText(shop.totalLine(o)); } }); ar.addView(ab[i], wt(W, 0, 0, 0, 0)); } area(ab, out[0]); c.addView(ar, lp(M, W, 22, 16, 22, 0));
     final EditText addr = field(c, "পুরো ঠিকানা (বাসা, রোড, এলাকা, জেলা)", "addr", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS), note = field(c, "কিছু বলার থাকলে", "", InputType.TYPE_CLASS_TEXT); addr.setMinLines(2); addr.setGravity(Gravity.TOP);
-    c.addView(btn("অর্ডার মেসেজ তৈরি করুন", WINE, WHITE, 0, new Tap() { void go() {
+    c.addView(btn("অর্ডার করুন", WINE, WHITE, 0, new Tap() { void go() {
       String n = name.getText().toString().trim(), t = Shop.en(ph.getText().toString()).replaceAll("[\\s-]", "").replaceAll("^\\+?88", ""), a = addr.getText().toString().trim();
       if (n.isEmpty()) { bad(name, "নাম লিখুন"); return; } if (!t.matches("01[3-9]\\d{8}")) { bad(ph, "১১ সংখ্যার মোবাইল নম্বর লিখুন"); return; } if (a.length() < 8) { bad(addr, "বাসা, রোড ও এলাকা সহ ঠিকানা লিখুন"); return; }
       shop.sp.edit().putString("me-name", n).putString("me-phone", t).putString("me-addr", a).apply(); hideKeys(); sheet(shop.message(n, t, out[0], a, note.getText().toString().trim()), true); } }), lp(M, W, 22, 24, 22, 0));
@@ -249,7 +249,7 @@ public final class MainActivity extends Activity {
   void sheet(final String msg, final boolean fresh) {
     over.removeAllViews(); final View dim = new View(this); dim.setBackgroundColor(0xCC21091A); dim.setOnClickListener(new Tap() { void go() { closeSheet(); } }); over.addView(dim, new FrameLayout.LayoutParams(M, M));
     LinearLayout c = col(); c.setPadding(dp(22), dp(24), dp(22), dp(18) + bottom); c.setBackgroundColor(WHITE); c.setClickable(true);
-    c.addView(text(fresh ? "শেষ ধাপ: মেসেজটা পাঠান" : "এই মেসেজটা আবার পাঠান", 32, INK, display)); c.addView(text("মেসেজ তৈরি আছে, আপনি শুধু সেন্ড করবেন। আমরা উত্তর দিয়ে কনফার্ম করব।", 16.5f, SOFT, body), lp(M, W, 0, 4, 0, 14));
+    c.addView(text(fresh ? "শেষ ধাপ: মেসেজটা পাঠান" : "এই মেসেজটা আবার পাঠান", 32, INK, display)); c.addView(text("মেসেজ তৈরি আছে, আপনি শুধু পাঠাবেন। আমরা উত্তর দিয়ে নিশ্চিত করব।", 16.5f, SOFT, body), lp(M, W, 0, 4, 0, 14));
     TextView t = text(msg, 15.5f, INK, body); t.setTextIsSelectable(true); t.setPadding(dp(14), dp(12), dp(14), dp(12)); ScrollView s = scroller(t); s.setBackgroundColor(PALE); c.addView(s, new LinearLayout.LayoutParams(M, dp(196)));
     if (shop.whatsapp.length() > 0) c.addView(btn("WhatsApp-এ পাঠান", WINE, WHITE, 0, new Tap() { void go() { sent(msg, fresh); open("https://wa.me/" + shop.whatsapp + "?text=" + Uri.encode(msg)); } }), lp(M, W, 0, 14, 0, 0));
     c.addView(btn("Messenger-এ পাঠান", WHITE, WINE, WINE, new Tap() { void go() { sent(msg, fresh); copy(msg); say("মেসেজ কপি হয়েছে। চ্যাটে না দেখালে পেস্ট করুন।"); open("https://m.me/" + shop.messenger + "?text=" + Uri.encode(msg)); } }), lp(M, W, 0, 10, 0, 0));
