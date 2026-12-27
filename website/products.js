@@ -1,5 +1,6 @@
-// দাম বসাতে price এর null এর জায়গায় সংখ্যা লিখুন, যেমন "price": 2450
-// স্টক শেষ হলে "inStock": false
+// Set a price by replacing null with a number, for example "price": 2450
+// When a design sells out: "inStock": false
+// "en" is the website text, the rest is the app text.
 window.LT_PRODUCTS = [
  {
   "id": "h",
@@ -18,7 +19,6 @@ window.LT_PRODUCTS = [
    "h_body",
    "h_sal"
   ],
-  "wide": "h_wide",
   "pieces": [
    {
     "t": "কামিজ",
@@ -35,7 +35,27 @@ window.LT_PRODUCTS = [
     "img": "h_sal",
     "d": "সোনালি বুটির সালোয়ার, নিচে মুক্তার ঝুল"
    }
-  ]
+  ],
+  "en": {
+   "name": "Red Rose",
+   "colour": "Red",
+   "desc": "Large magenta roses on red, a wrap neckline edged in gold lace, and tassels down the side.",
+   "pieces": [
+    [
+     "Kameez",
+     "Wrap neckline with gold lace"
+    ],
+    [
+     "Orna",
+     "Red orna with roses and an orange floral border"
+    ],
+    [
+     "Salwar",
+     "Gold-dotted salwar with pearl drops at the hem"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "j",
@@ -52,9 +72,9 @@ window.LT_PRODUCTS = [
    "j_flare",
    "j_yoke",
    "j_dup",
-   "j_sal"
+   "j_sal",
+   "m_j"
   ],
-  "wide": "j_wide",
   "pieces": [
    {
     "t": "কামিজ",
@@ -71,7 +91,27 @@ window.LT_PRODUCTS = [
     "img": "j_sal",
     "d": "সাদা সালোয়ারে ছোট ফিরোজা বুটি"
    }
-  ]
+  ],
+  "en": {
+   "name": "Turquoise",
+   "colour": "Blue",
+   "desc": "A full flared kameez in turquoise florals, with an orange yoke and gold motifs along the magenta border.",
+   "pieces": [
+    [
+     "Kameez",
+     "Orange yoke with a magenta border and V neckline"
+    ],
+    [
+     "Orna",
+     "Turquoise floral orna with a wide magenta border"
+    ],
+    [
+     "Salwar",
+     "White salwar with small turquoise motifs"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "d",
@@ -88,9 +128,9 @@ window.LT_PRODUCTS = [
    "d_yoke",
    "d_dup",
    "d_sleeve",
-   "d_sal"
+   "d_sal",
+   "m_d"
   ],
-  "wide": "d_wide",
   "pieces": [
    {
     "t": "কামিজ",
@@ -107,7 +147,27 @@ window.LT_PRODUCTS = [
     "img": "d_sal",
     "d": "সাদা সালোয়ারে লাল বুটি, নিচে মুক্তা"
    }
-  ]
+  ],
+  "en": {
+   "name": "Red Garden",
+   "colour": "Red",
+   "desc": "White flowers on red, an orange yoke, and a deep yellow border worked in gold.",
+   "pieces": [
+    [
+     "Kameez",
+     "Gathered kameez with an orange yoke"
+    ],
+    [
+     "Orna",
+     "Red and white orna framed in deep yellow"
+    ],
+    [
+     "Salwar",
+     "White salwar with red motifs and pearl drops"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "a",
@@ -126,7 +186,6 @@ window.LT_PRODUCTS = [
    "a_dup",
    "a_sal"
   ],
-  "wide": "a_full",
   "pieces": [
    {
     "t": "কামিজ",
@@ -143,7 +202,27 @@ window.LT_PRODUCTS = [
     "img": "a_sal",
     "d": "নেভি সালোয়ারে হালকা বেগুনি নকশা"
    }
-  ]
+  ],
+  "en": {
+   "name": "Soft Lilac",
+   "colour": "Purple",
+   "desc": "Gold and navy embroidery on pale lilac, with deep navy sleeves.",
+   "pieces": [
+    [
+     "Kameez",
+     "Embroidered from neckline to hem"
+    ],
+    [
+     "Orna",
+     "Lilac printed orna"
+    ],
+    [
+     "Salwar",
+     "Navy salwar with a pale lilac pattern"
+    ]
+   ],
+   "stitch": "Unstitched"
+  }
  },
  {
   "id": "c",
@@ -160,9 +239,9 @@ window.LT_PRODUCTS = [
    "c_yoke",
    "c_sleeve",
    "c_dup",
-   "c_sal"
+   "c_sal",
+   "m_c"
   ],
-  "wide": "c_yoke",
   "pieces": [
    {
     "t": "কামিজ",
@@ -179,7 +258,27 @@ window.LT_PRODUCTS = [
     "img": "c_sal",
     "d": "হলুদ সালোয়ারে কোনাকুনি সোনালি নকশা"
    }
-  ]
+  ],
+  "en": {
+   "name": "Yellow and Blue",
+   "colour": "Yellow",
+   "desc": "Bright yellow with turquoise lace at the neck. The orna moves from yellow to sky blue to deep blue.",
+   "pieces": [
+    [
+     "Kameez",
+     "Turquoise lace neckline with silver motifs"
+    ],
+    [
+     "Orna",
+     "Three-colour orna with gold bands"
+    ],
+    [
+     "Salwar",
+     "Yellow salwar with a diagonal gold pattern"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "k",
@@ -198,7 +297,6 @@ window.LT_PRODUCTS = [
    "k_dup",
    "k_sal"
   ],
-  "wide": "k_full",
   "pieces": [
    {
     "t": "কামিজ",
@@ -215,7 +313,27 @@ window.LT_PRODUCTS = [
     "img": "k_sal",
     "d": "নিচের দিকে চাপা ফুলেল সালোয়ার"
    }
-  ]
+  ],
+  "en": {
+   "name": "Midnight Floral",
+   "colour": "Black",
+   "desc": "Dusty pink flowers on blue-black, with pearl buttons at the neck.",
+   "pieces": [
+    [
+     "Kameez",
+     "Pearl buttons and a gold border"
+    ],
+    [
+     "Orna",
+     "Sheer orna with a floral print"
+    ],
+    [
+     "Salwar",
+     "Floral salwar, narrow at the ankle"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "g",
@@ -234,7 +352,6 @@ window.LT_PRODUCTS = [
    "g_sleeve",
    "g_sal"
   ],
-  "wide": "g_wide",
   "pieces": [
    {
     "t": "কামিজ",
@@ -251,7 +368,27 @@ window.LT_PRODUCTS = [
     "img": "g_sal",
     "d": "হালকা রঙের সালোয়ারে সোনালি পাতা"
    }
-  ]
+  ],
+  "en": {
+   "name": "Magenta and Violet",
+   "colour": "Purple",
+   "desc": "A beige kameez with magenta lace. The orna runs through beige, magenta and violet.",
+   "pieces": [
+    [
+     "Kameez",
+     "Magenta lace neckline with a gold pattern"
+    ],
+    [
+     "Orna",
+     "Beige, magenta and violet orna"
+    ],
+    [
+     "Salwar",
+     "Pale salwar with gold leaves"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "b",
@@ -270,7 +407,6 @@ window.LT_PRODUCTS = [
    "b_dup",
    "b_sal"
   ],
-  "wide": "b_full",
   "pieces": [
    {
     "t": "কামিজ",
@@ -287,7 +423,27 @@ window.LT_PRODUCTS = [
     "img": "b_sal",
     "d": "ফিরোজা প্রিন্টের সালোয়ার"
    }
-  ]
+  ],
+  "en": {
+   "name": "Emerald Geometric",
+   "colour": "Green",
+   "desc": "Geometric print in deep green and turquoise, with orange thread work across the chest.",
+   "pieces": [
+    [
+     "Kameez",
+     "Round neckline with orange thread work"
+    ],
+    [
+     "Orna",
+     "Green orna with a tasselled edge"
+    ],
+    [
+     "Salwar",
+     "Turquoise printed salwar"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "e",
@@ -304,9 +460,9 @@ window.LT_PRODUCTS = [
    "e_yoke",
    "e_sleeve",
    "e_dup",
-   "e_sal"
+   "e_sal",
+   "m_e"
   ],
-  "wide": "e_yoke",
   "pieces": [
    {
     "t": "কামিজ",
@@ -323,7 +479,27 @@ window.LT_PRODUCTS = [
     "img": "e_sal",
     "d": "গোলাপি সালোয়ারে লতাপাতা"
    }
-  ]
+  ],
+  "en": {
+   "name": "Rani Pink",
+   "colour": "Pink",
+   "desc": "Gold bouquets on rani pink, with lace at the sleeves and hem.",
+   "pieces": [
+    [
+     "Kameez",
+     "V neckline with gold lace and flowers"
+    ],
+    [
+     "Orna",
+     "Pink to grey orna with a floral border"
+    ],
+    [
+     "Salwar",
+     "Pink salwar with trailing vines"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "f",
@@ -342,7 +518,6 @@ window.LT_PRODUCTS = [
    "f_sleeve",
    "f_sal"
   ],
-  "wide": "f_yoke",
   "pieces": [
    {
     "t": "কামিজ",
@@ -359,7 +534,27 @@ window.LT_PRODUCTS = [
     "img": "f_sal",
     "d": "বড় ফুলের প্রিন্টের সালোয়ার"
    }
-  ]
+  ],
+  "en": {
+   "name": "Pink Buds",
+   "colour": "Pink",
+   "desc": "Rows of magenta buds on beige, finished with orange piping.",
+   "pieces": [
+    [
+     "Kameez",
+     "Orange and magenta bordered neckline"
+    ],
+    [
+     "Orna",
+     "Sheer floral orna with an orange border"
+    ],
+    [
+     "Salwar",
+     "Salwar in a larger floral print"
+    ]
+   ],
+   "stitch": ""
+  }
  },
  {
   "id": "i",
@@ -378,7 +573,6 @@ window.LT_PRODUCTS = [
    "i_dup",
    "i_sal"
   ],
-  "wide": "i_yoke",
   "pieces": [
    {
     "t": "কামিজ",
@@ -395,6 +589,142 @@ window.LT_PRODUCTS = [
     "img": "i_sal",
     "d": "লাল সালোয়ারে সবুজ লতা"
    }
-  ]
+  ],
+  "en": {
+   "name": "Olive Border",
+   "colour": "Red",
+   "desc": "A red kameez with an olive green orna, orange and maroon at its centre.",
+   "pieces": [
+    [
+     "Kameez",
+     "V neckline with gold lace"
+    ],
+    [
+     "Orna",
+     "Olive, maroon and orange orna with paisley corners"
+    ],
+    [
+     "Salwar",
+     "Red salwar with green vines"
+    ]
+   ],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "l",
+  "code": "LT-12",
+  "name": "আইভরি আনারকলি",
+  "colour": "সাদা",
+  "tone": "#8C7A45",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "হালকা আইভরি রঙের বড় ঘেরের আনারকলি, কোনাকুনি গলা আর পাশে ঝুমকা।",
+  "images": [
+   "m_white",
+   "m_white2"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Ivory Anarkali",
+   "colour": "Ivory",
+   "desc": "A sweeping ivory anarkali with a crossed neckline, side tassels and a soft gold print.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "m",
+  "code": "LT-13",
+  "name": "গোলাপি বাগান",
+  "colour": "গোলাপি",
+  "tone": "#A83A6B",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "সাদা জমিনে গোলাপি ফুল আর নীল পাতা, সঙ্গে গোলাপি বুটির স্বচ্ছ ওড়না।",
+  "images": [
+   "m_rose"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Pink Garden",
+   "colour": "Pink",
+   "desc": "Pink blooms and blue leaves on white, with a sheer orna dotted in pink.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "n",
+  "code": "LT-14",
+  "name": "রয়েল বেগুনি",
+  "colour": "বেগুনি",
+  "tone": "#4B2270",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "গাঢ় বেগুনি জামায় সোনালি বুটি, ওড়না আর ঘেরে চওড়া নকশার পাড়।",
+  "images": [
+   "m_purple"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Royal Purple",
+   "colour": "Purple",
+   "desc": "Deep purple with small gold motifs and a wide patterned border on the orna and hem.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "o",
+  "code": "LT-15",
+  "name": "লাল সোনালি",
+  "colour": "লাল",
+  "tone": "#B0201C",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "উজ্জ্বল লালে সোনালি ফুল, ওড়নায় কমলা আর সবুজাভ নীল।",
+  "images": [
+   "m_red"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Scarlet Gold",
+   "colour": "Red",
+   "desc": "Gold flowers on scarlet, with an orna that ends in orange and teal.",
+   "pieces": [],
+   "stitch": ""
+  }
+ },
+ {
+  "id": "p",
+  "code": "LT-16",
+  "name": "কালো সোনালি",
+  "colour": "কালো",
+  "tone": "#23232B",
+  "price": null,
+  "oldPrice": null,
+  "inStock": true,
+  "stitch": "",
+  "desc": "কালো জমিনে সোনালি আর গোলাপি ফুল, চওড়া সোনালি পাড়ের ওড়না।",
+  "images": [
+   "m_black"
+  ],
+  "pieces": [],
+  "en": {
+   "name": "Black Gold",
+   "colour": "Black",
+   "desc": "Gold and rose flowers on black, with a broad gold-bordered orna.",
+   "pieces": [],
+   "stitch": ""
+  }
  }
 ];
