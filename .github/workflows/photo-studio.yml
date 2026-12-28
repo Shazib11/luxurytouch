@@ -1,7 +1,8 @@
 # ছবির স্টুডিও: অপেক্ষায় থাকা ছবি এনে পরিষ্কার আর HD করে, তারপর ওয়েবসাইটকে জানায়। নিজে থেকেই চলে।
 name: Photo studio
 on:
-  schedule: [{ cron: '8,23,38,53 * * * *' }]
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 permissions: { contents: write, id-token: write, pages: write, actions: write }
 concurrency: { group: photo-studio, cancel-in-progress: false }
