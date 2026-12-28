@@ -69,7 +69,7 @@ final class Shop {
     final Handler h = new Handler(Looper.getMainLooper());
     Thread t = new Thread() { public void run() {
       try {
-        final String js = http("products.js"); final List<Product> l = Product.parse(js); String cfg = ""; try { cfg = http("config.js"); } catch (IOException e) { }
+        final String js = http("products.js?n=800"); final List<Product> l = Product.parse(js); String cfg = ""; try { cfg = http("config.js"); } catch (IOException e) { }
         final String cf = cfg; if (cf.length() > 0) sp.edit().putLong("at", System.currentTimeMillis()).apply();
         if (js.equals(sp.getString("catalog", "")) && cf.equals(sp.getString("config", ""))) return;
         h.post(new Runnable() { public void run() {

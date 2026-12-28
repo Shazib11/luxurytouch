@@ -1,6 +1,6 @@
 import BN from './i18n.js';
 import { path, modelPic, slugify } from './data.js';
-export const V = '3'; // raise when shop.css, shop.js or admin files change
+export const V = '4'; // raise when shop.css, shop.js or admin files change
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 // Every photo exists in three sizes, so a phone never downloads more than it shows. Zoom opens the full one.
@@ -15,12 +15,12 @@ export function speak(lang, cat, shelf, origin) {
   const digits = s => bn ? String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(s);
   const taka = n => (bn ? '৳' : 'Tk ') + digits(Number(n).toLocaleString('en-IN'));
   const say = p => { const e = p.en || {}; return bn ? { ...p, url: L(path(p)) } : { ...p, name: e.name || p.name, colour: e.colour || p.colour, desc: e.desc || p.desc, stitch: e.stitch || '', pieces: p.pieces.map((x, i) => ({ img: x.img, t: e.pieces?.[i]?.[0] || x.t, d: e.pieces?.[i]?.[1] || '' })), url: L(path(p)) } };
-  const P = shelf.list.map(say), looks = shelf.looks.map(say), hero = shelf.hero.map(say);
+  const P = shelf['P' + lang] ||= shelf.list.map(say), looks = shelf.looks.map(say), hero = shelf.hero.map(say);
   const price = p => !p.inStock ? t('Sold out') : p.price ? taka(p.price) + (p.oldPrice > p.price ? `<s>${taka(p.oldPrice)}</s>` : '') : t('Message for price');
   return { bn, lang, t, L, digits, taka, P, looks, hero, price, set: cat.set, origin, day: shelf.day, version: shelf.version, raw: shelf.list };
 }
 const hue = p => slugify(p.en?.colour || p.colour);
-export const colours = c => { const m = new Map(); for (const p of c.P) if (!m.has(hue(p))) m.set(hue(p), p.colour); return m };
+export const colours = c => { const m = new Map(); for (const p of c.all || c.P) if (!m.has(hue(p))) m.set(hue(p), p.colour); return m };
 const alt = (c, p) => c.bn ? `${p.name}, ${p.colour} থ্রি-পিস` : `${p.name}, ${p.colour.toLowerCase()} three-piece`;
 const card = (c, p, i = 9) => `<a class="card" href="${p.url}" data-c="${hue(p)}" data-id="${esc(p.id)}"><div class="im">${im(p.images[0], alt(c, p), CARD, i > 3 ? '' : 'fetchpriority="auto"')}${p.images[1] ? im(p.images[1], '', CARD) : ''}${p.fresh ? `<i class="new">${c.t('New')}</i>` : ''}</div><div class="tx"><h3>${esc(p.name)}</h3><span class="price">${c.price(p)}</span></div></a>`;
 const filter = (c, on) => `<nav id="fl" aria-label="${c.bn ? 'রং ধরে দেখুন' : 'Filter by colour'}"><a href="${c.L('/collection')}" data-c="" ${on ? '' : 'aria-current="true"'}>${c.t('All')}</a>${[...colours(c)].map(([k, n]) => `<a href="${c.L('/colour/' + k)}" data-c="${k}" ${on === k ? 'aria-current="true"' : ''}>${esc(n)}</a>`).join('')}</nav>`;
@@ -81,6 +81,7 @@ const steps = c => `<ol><li><i>${c.digits(1)}</i><h3>${c.t('Choose a design')}</
 const proof = c => `<dl><div><dd>${c.bn && c.set.followers === '22,000' ? '২২ হাজার' : c.digits(esc(c.set.followers))}</dd><dt>${c.t('Facebook followers')}</dt></div><div><dd>${c.digits(esc(c.set.reviews))} ${c.bn ? 'রিভিউ' : 'reviews'}</dd><dt>${c.t('All of them recommend us')}</dt></div></dl>`;
 
 export function home(c) {
+  c = { ...c, all: c.P, P: c.P.slice(0, 24) };
   const t = c.t, look = c.hero.slice(0, 4), one = c.looks[0] || c.P[0], cut = p => p.id === 'l' && p.images.some(n => n.startsWith('m_'));
   const date = new Intl.DateTimeFormat(c.bn ? 'bn-BD' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' }).format(Date.now());
   const fab = c.P.map(p => ({ p, img: p.fabric || p.pieces[1]?.img })).filter(f => f.img && f.p.inStock).slice(0, 6), m = p => modelPic(p) || p.images[0];
@@ -90,7 +91,7 @@ export function home(c) {
 <div class="wrap t"><h1>${br(t('A style|for every|story'))}</h1><div class="r"><div class="cta"><a class="btn champ" href="#collection">${t('View the collection')}</a><a class="btn ghost" href="https://m.me/${c.set.messenger}" target="_blank" rel="noopener">${t('Message us')}</a></div><div id="cap"><a id="cl" href="${(look[0] || one).url}">${esc((look[0] || one).name)}</a><div id="lk" role="group" aria-label="${t("Today's look")}">${look.map((p, i) => `<button type="button" aria-pressed="${!i}" aria-label="${esc(p.name)}"><img src="${pic(m(p), 480)}" alt="" width="60" height="76"></button>`).join('')}</div></div></div></div></section>
 <section id="today"><div class="wrap"><a class="big" href="${one.url}">${im(m(one), alt(c, one), '(max-width:820px) 80vw, 48vw')}</a><div class="tx"><h2>${t("Today's look")}</h2><p class="dt"><time datetime="${new Date((c.day) * 864e5).toISOString().slice(0, 10)}">${date}</time></p><h3>${esc(one.name)}</h3><p>${esc(one.desc)}</p><p class="price">${c.price(one)}</p><a class="btn" href="${one.url}">${t('View this look')}</a><p class="sm">${t('We choose a new one every day.')}</p></div><div class="sml">${im(detail, '', '330px')}</div></div></section>
 <section id="run" aria-label="${t('The 3D showroom')}"><div class="wrap hh"><h2>${t('The 3D showroom')}</h2><p>${t('Drag to walk around the models. Tap a set to open it.')}</p></div><div class="stage"><div class="track">${[...c.hero, ...c.looks.filter(p => !c.hero.some(h => h.id === p.id))].slice(0, 12).map(p => `<a href="${p.url}" draggable="false"><div class="im">${im(m(p), alt(c, p), '(max-width:700px) 40vw, 320px')}</div><h3>${esc(p.name)}</h3></a>`).join('')}</div></div></section>
-<section id="collection" tabindex="-1"><div class="wrap"><div class="h"><h2>${t('The collection')}</h2>${filter(c)}</div><div class="grid" id="grid">${c.P.map((p, i) => card(c, p)).join('')}</div></div></section>
+<section id="collection" tabindex="-1"><div class="wrap"><div class="h"><h2>${t('The collection')}</h2>${filter(c)}</div><div class="grid" id="grid" ${c.all.length > 24 ? `data-part="1"` : ""}>${c.P.map((p, i) => card(c, p)).join('')}</div></div></section>
 ${fab.length ? `<section id="set"><div class="wrap"><div class="tx"><h2>${t('Touch the fabric')}</h2><p>${t('This is the real print on a 3D cloth. Press it, pull it, turn it round.')}</p><div id="sw" role="group" aria-label="${t('Touch the fabric')}">${fab.map((f, i) => `<button type="button" aria-pressed="${!i}" data-s="${pic(f.img, 960)}" data-u="${f.p.url}" data-n="${esc(f.p.name)}"><img src="${pic(f.img, 480)}" alt="" loading="lazy" width="92" height="107"><span>${esc(f.p.name)}</span></button>`).join('')}</div><a class="btn champ" id="su" href="${fab[0].p.url}">${t('View this set')}</a></div><div class="st"><canvas id="cloth" tabindex="0" role="img" aria-label="${esc(fab[0].p.name)}"></canvas></div></div></section>` : ''}
 <section id="how"><div class="wrap"><h2>${t('How to order')}</h2>${steps(c)}</div></section>
 <section id="about"><div class="bgi"></div><i></i><div class="wrap"><div class="tx"><h2>${t('From East Baridhara, Dhaka')}</h2><p>${t('Luxury Touch began on Facebook and now has its own website and app. Every photo here is of our own collection.')}</p>${proof(c)}</div><img src="/p/cut_white2.webp" alt="" loading="lazy" width="700" height="800"></div></section>
@@ -101,14 +102,16 @@ ${fab.length ? `<section id="set"><div class="wrap"><div class="tx"><h2>${t('Tou
     ld: [store(c), { '@type': 'WebSite', '@id': c.origin + '/#site', name: 'Luxury Touch', url: c.origin + '/', inLanguage: ['en', 'bn'] }, { '@type': 'ItemList', itemListElement: c.P.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: c.origin + p.url, name: p.name })) }] });
 }
 
-export function collection(c, k) {
+const PER = 24;
+export function collection(c, k, n = 1) {
   const name = k && colours(c).get(k), l = k ? c.P.filter(p => hue(p) === k) : c.P; if (k && !name) return null;
-  const h = k ? c.bn ? `${name} থ্রি-পিস` : `${name} three-piece sets` : c.t('The collection'), pathTo = k ? '/colour/' + k : '/collection';
+  const pages = Math.ceil(l.length / PER); n = Math.min(Math.max(1, n | 0), pages); const show = l.slice((n - 1) * PER, n * PER);
+  const h = k ? c.bn ? `${name} থ্রি-পিস` : `${name} three-piece sets` : c.t('The collection'), base = k ? '/colour/' + k : '/collection', pathTo = base + (n > 1 ? '?page=' + n : '');
   return page(c, { path: pathTo, inner: true, image: pic(l[0].images[0]),
     title: k ? c.bn ? `${name} রঙের থ্রি-পিস, ঢাকা | Luxury Touch` : `${name} three-piece dresses in Dhaka | Luxury Touch` : c.bn ? 'থ্রি-পিস কালেকশন, সব ডিজাইন | Luxury Touch' : 'Three-piece collection, all designs | Luxury Touch',
     desc: c.bn ? `${name ? name + ' রঙের ' : ''}মেয়েদের থ্রি-পিস: ${l.slice(0, 5).map(p => p.name).join(', ')}। কামিজ, ওড়না আর সালোয়ার কাছ থেকে দেখে অর্ডার করুন।` : `${name || 'Women’s'} three-piece sets with kameez, orna and salwar: ${l.slice(0, 5).map(p => p.name).join(', ')}. See each one up close and order online in Dhaka.`,
-    ld: [store(c), crumbs(c, [['Luxury Touch', c.L('/')], [c.t('The collection'), c.L('/collection')], ...(k ? [[name, c.L(pathTo)]] : [])]), { '@type': 'ItemList', itemListElement: l.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: c.origin + p.url, name: p.name })) }],
-    body: `<main id="collection" class="alone"><div class="wrap"><div class="h"><h1>${esc(h)}</h1>${filter(c, k)}</div><div class="grid" id="grid">${l.map((p, i) => card(c, p, i)).join('')}</div></div></main>` });
+    ld: [store(c), crumbs(c, [['Luxury Touch', c.L('/')], [c.t('The collection'), c.L('/collection')], ...(k ? [[name, c.L(pathTo)]] : [])]), { '@type': 'ItemList', itemListElement: show.map((p, i) => ({ '@type': 'ListItem', position: (n - 1) * PER + i + 1, url: c.origin + p.url, name: p.name })) }],
+    body: `<main id="collection" class="alone"><div class="wrap"><div class="h"><h1>${esc(h)}</h1>${filter(c, k)}</div><div class="grid" id="grid">${show.map((p, i) => card(c, p, i)).join('')}</div>${n < pages ? `<p class="more"><a class="btn line" id="more" href="${c.L(base)}?page=${n + 1}">${c.t('Show more designs')}</a></p>` : ''}</div></main>` });
 }
 
 export function product(c, p) {
@@ -137,7 +140,7 @@ export function offer(c, p) {
     body: `<main id="of" data-id="${esc(p.id)}"><section id="h"><canvas id="dust" aria-hidden="true"></canvas><div class="t"><h1>${esc(p.name)}</h1><p class="ds">${esc(p.desc)}</p><p class="price">${c.price(p)}</p><a class="btn champ" href="#order">${t('Order this set')}</a></div><div id="pi">${im(model, alt(c, p), '(max-width:820px) 88vw, 60vw', 'fetchpriority="high"')}</div></section>
 ${p.pieces.length || rest.length ? `<section id="ps"><div class="wrap"><h2>${t('See it up close')}</h2><div class="s${p.pieces.length ? '' : ' one'}" id="pg">${p.pieces.length ? p.pieces.map(x => `<figure><div class="im"><button type="button" class="zz" data-s="${pic(x.img)}">${im(x.img, p.name + ' ' + x.t, '(max-width:700px) 80vw, 32vw')}</button></div><h3>${esc(x.t)}</h3>${x.d ? `<p>${esc(x.d)}</p>` : ''}</figure>`).join('') : [model, ...rest].map(n => `<figure><div class="im"><button type="button" class="zz" data-s="${pic(n)}">${im(n, p.name, '(max-width:700px) 80vw, 45vw')}</button></div></figure>`).join('')}</div></div></section>` : ''}
 <section id="order"><div class="wrap"><div class="l"><h2>${t('Shall we set one aside for you?')}</h2><p>${t('Enter your name, mobile number and address. Your order gets a number, and you confirm it on WhatsApp or Messenger.')}</p><div id="pr">${proof(c)}</div></div><form class="form" id="f" novalidate></form></div></section>
-<section id="ot"><div class="wrap"><h2>${t('Other designs')}</h2><div id="os">${[...c.looks, ...c.P.filter(x => !modelPic(x))].filter(x => x.id !== p.id && x.inStock).map(x => `<a href="${q(x)}"><img src="${pic(modelPic(x) || x.images[0], 480)}" alt="" loading="lazy"><span>${esc(x.name)}</span></a>`).join('')}</div></div></section>
+<section id="ot"><div class="wrap"><h2>${t('Other designs')}</h2><div id="os">${[...c.looks, ...c.P.filter(x => !modelPic(x))].filter(x => x.id !== p.id && x.inStock).slice(0, 24).map(x => `<a href="${q(x)}"><img src="${pic(modelPic(x) || x.images[0], 480)}" alt="" loading="lazy"><span>${esc(x.name)}</span></a>`).join('')}</div></div></section>
 <div id="bar"><div><strong>${esc(p.name)}</strong><span>${c.price(p)}</span></div><a class="btn" href="#order">${t('Order')}</a></div></main>` });
 }
 export function privacy(c) {

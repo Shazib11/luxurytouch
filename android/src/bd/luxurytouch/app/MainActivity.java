@@ -78,7 +78,7 @@ public final class MainActivity extends Activity {
   Drawable press(int fill, int stroke, int ripple) { return new RippleDrawable(android.content.res.ColorStateList.valueOf(ripple), box(fill, stroke), box(WHITE, 0)); }
   TextView btn(String s, int fill, int ink, int stroke, Tap t) { TextView b = text(s, 17, ink, strong); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(54)); b.setPadding(dp(18), dp(6), dp(18), dp(6)); b.setBackground(press(fill, stroke, 0x33D3A640)); b.setOnClickListener(t); return b; }
   Art icon(int kind, int color, int size, String label, Tap t) { Art a = new Art(this, kind, color); int p = dp((48 - size) / 2f); a.setPadding(p, p, p, p); a.setContentDescription(label); if (t != null) a.setOnClickListener(t); return a; }
-  ScrollView scroller(View v) { ScrollView s = new ScrollView(this) { protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); if (looks != null && t < ot) looks.invalidate(); arrive(); } }; s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
+  ScrollView scroller(View v) { ScrollView s = new ScrollView(this) { protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); if (looks != null && t < ot) looks.invalidate(); final View v = getChildAt(0); if (v != null && v.getTag() instanceof Runnable && v.getHeight() - getHeight() - t < dp(1400)) { final Runnable r = (Runnable) v.getTag(); v.setTag(null); post(r); } arrive(); } }; s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
   // ---- motion ----
   private final ArrayList<View> coming = new ArrayList<View>(); private boolean quick;
   /** The view waits a little lower and unseen, then settles into place the first time it is on screen. */
@@ -184,7 +184,7 @@ public final class MainActivity extends Activity {
     head(c, L.t("Find it by colour", "রং ধরে খুঁজুন"), INK); LinearLayout r = null; int k = 0;
     for (final String x : colours()) { if (x.length() == 0) continue; if (k % 2 == 0) { r = row(); c.addView(r); } Product p = null; for (Product q : shop.all) if (q.colour.equals(x)) { p = q; break; }
       FrameLayout f = new FrameLayout(this); f.addView(new Img(this, p.images.get(Math.min(1, p.images.size() - 1))), new FrameLayout.LayoutParams(M, M)); TextView n = text(x, 21, NIGHT, display); n.setBackgroundColor(WHITE); n.setPadding(dp(16), dp(7), dp(18), dp(6)); f.addView(n, new FrameLayout.LayoutParams(W, W, Gravity.LEFT | Gravity.BOTTOM));
-      f.setContentDescription(x); f.setOnClickListener(new Tap() { void go() { colour = x; scroll[1] = 0; show(1); } }); r.addView(f, wt(dp(158), k % 2 == 0 ? 0 : 3, 0, k % 2 == 0 ? 3 : 0, 6)); k++; }
+      f.setContentDescription(x); f.setOnClickListener(new Tap() { void go() { colour = x; scroll[1] = 0; built = 20; show(1); } }); r.addView(f, wt(dp(158), k % 2 == 0 ? 0 : 3, 0, k % 2 == 0 ? 3 : 0, 6)); k++; }
     if (k % 2 == 1) r.addView(new View(this), wt(dp(158), 3, 0, 0, 6));
 
     LinearLayout ft = col(); ft.setBackgroundColor(NIGHT); ft.setPadding(dp(22), dp(50), dp(22), dp(44)); ft.addView(new Art(this, Art.LOGO, WHITE), new LinearLayout.LayoutParams(dp(130), dp(127)));
@@ -202,16 +202,20 @@ public final class MainActivity extends Activity {
   void flip(Product p) { if (!shop.fav.remove(p.id)) { shop.fav.add(p.id); say(L.t("Added to your saved list", "পছন্দের তালিকায় রাখা হলো")); } shop.save(); }
   void heart(Art a, Product p, boolean chip) { boolean on = shop.fav.contains(p.id); a.set(on ? PINK : INK, on); a.setBackgroundColor(chip ? 0xE6FFFFFF : 0); a.setContentDescription(on ? L.t("Remove from saved", "পছন্দ থেকে সরান") : L.t("Save", "পছন্দে রাখুন")); }
   List<String> colours() { LinkedHashSet<String> s = new LinkedHashSet<String>(); s.add(""); for (Product p : ordered()) s.add(p.colour); return new ArrayList<String>(s); }
-  void grid(LinearLayout c, List<Product> l) {
-    int half = (getResources().getDisplayMetrics().widthPixels - dp(44) - dp(14)) / 2;
-    for (int i = 0; i < l.size(); i += 2) { LinearLayout r = row(); r.addView(card(l.get(i), l.get(i).images.get(0), half, half * 4 / 3, 21), new LinearLayout.LayoutParams(half, W)); if (i + 1 < l.size()) r.addView(card(l.get(i + 1), l.get(i + 1).images.get(0), half, half * 4 / 3, 21), lp(half, W, 14, 0, 0, 0)); c.addView(r, lp(M, W, 22, 0, 22, 0)); }
+  /** Two in a row. A long list is built as the customer scrolls, so thousands of designs open as fast as ten. */
+  int built = 20;
+  void grid(LinearLayout c, List<Product> l) { fill(c, l, 0, built); }
+  void fill(final LinearLayout c, final List<Product> l, int from, int to) {
+    int half = (getResources().getDisplayMetrics().widthPixels - dp(44) - dp(14)) / 2; final int end = Math.min(to, l.size());
+    for (int i = from; i < end; i += 2) { LinearLayout r = row(); r.addView(card(l.get(i), l.get(i).images.get(0), half, half * 4 / 3, 21), new LinearLayout.LayoutParams(half, W)); if (i + 1 < l.size()) r.addView(card(l.get(i + 1), l.get(i + 1).images.get(0), half, half * 4 / 3, 21), lp(half, W, 14, 0, 0, 0)); c.addView(r, lp(M, W, 22, 0, 22, 0)); }
+    c.setTag(end >= l.size() ? null : new Runnable() { public void run() { built = end + 20; fill(c, l, end, built); } });
   }
 
   // ---- collection / saved ----
   View collection() {
     LinearLayout c = col(); c.setPadding(0, top, 0, 0); c.addView(text(L.t("Collection", "কালেকশন"), 44, INK, display), lp(M, W, 22, 14, 22, 2));
     HorizontalScrollView hs = new HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false); hs.setClipToPadding(false); hs.setPadding(dp(12), 0, dp(12), 0); LinearLayout r = row(); if (!colours().contains(colour)) colour = "";
-    for (final String x : colours()) { boolean on = x.equals(colour); LinearLayout b = col(); TextView t = text(x.length() == 0 ? L.t("All", "সব") : x, 17, on ? INK : SOFT, strong); t.setGravity(Gravity.CENTER); t.setMinHeight(dp(44)); b.addView(t, new LinearLayout.LayoutParams(W, W)); View u = new View(this); u.setBackgroundColor(on ? PINK : 0); b.addView(u, new LinearLayout.LayoutParams(M, dp(3))); b.setOnClickListener(new Tap() { void go() { colour = x; scroll[1] = 0; stage.removeAllViews(); show(1); } }); r.addView(b, lp(W, W, 10, 0, 10, 0)); }
+    for (final String x : colours()) { boolean on = x.equals(colour); LinearLayout b = col(); TextView t = text(x.length() == 0 ? L.t("All", "সব") : x, 17, on ? INK : SOFT, strong); t.setGravity(Gravity.CENTER); t.setMinHeight(dp(44)); b.addView(t, new LinearLayout.LayoutParams(W, W)); View u = new View(this); u.setBackgroundColor(on ? PINK : 0); b.addView(u, new LinearLayout.LayoutParams(M, dp(3))); b.setOnClickListener(new Tap() { void go() { colour = x; scroll[1] = 0; built = 20; stage.removeAllViews(); show(1); } }); r.addView(b, lp(W, W, 10, 0, 10, 0)); }
     hs.addView(r); c.addView(hs, lp(M, W, 0, 0, 0, 14));
     List<Product> l = new ArrayList<Product>(); for (Product p : ordered()) if (colour.length() == 0 || p.colour.equals(colour)) l.add(p);
     grid(c, l); return scroller(c);

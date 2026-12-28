@@ -1,0 +1,27 @@
+# ছবির স্টুডিও: অপেক্ষায় থাকা ছবি এনে পরিষ্কার আর HD করে, তারপর ওয়েবসাইটকে জানায়। নিজে থেকেই চলে।
+name: Photo studio
+on:
+  schedule: [{ cron: '8,23,38,53 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write, id-token: write, pages: write, actions: write }
+concurrency: { group: photo-studio, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Anything waiting?
+        id: q
+        run: echo "n=$(curl -s --retry 3 https://luxurytouchdress.pages.dev/api/waiting | grep -o '[0-9]*' | head -1)" >> "$GITHUB_OUTPUT"
+      - if: steps.q.outputs.n != '0'
+        run: |
+          pip install -q onnxruntime==1.23.2 opencv-python-headless==4.12.0.88 numpy==2.2.6
+          git config user.name 'Photo studio'; git config user.email studio@users.noreply.github.com; python3 studio/studio.py
+        env: { GH_TOKEN: "${{ github.token }}", MINUTES: '310' }
+      - name: Keep the timer awake
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/photo-studio.yml/enable" || true
+        env: { GH_TOKEN: "${{ github.token }}" }

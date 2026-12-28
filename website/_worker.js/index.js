@@ -1,8 +1,9 @@
 import BN from './i18n.js';
 import { load, shelf, path, DAY, today } from './data.js';
 import * as pg from './pages.js';
-import { order, admin, reply, KEY } from './api.js';
+import { order, admin, reply, ping, KEY } from './api.js';
 import { sync } from './fb.js';
+import { isStudio, next, done, rescue, count, photo, HD } from './studio.js';
 const SAFE = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' };
 const send = (b, type, cache = 'public, max-age=60', status = 200) => new Response(b, { status, headers: { 'content-type': type + '; charset=utf-8', 'cache-control': cache, ...SAFE } });
 const html = (b, status = 200) => send(b, 'text/html', 'public, max-age=0, must-revalidate', status);
@@ -14,11 +15,19 @@ async function serve(req, env, ctx) {
   const url = new URL(req.url); let p = url.pathname;
   if (p.startsWith('/api/admin/')) return admin(req, env, ctx, url, p.slice(11));
   if (p === '/api/order') return req.method === 'POST' ? order(req, env) : reply({ error: 'method' }, 405);
+  if (p.startsWith('/api/studio/')) {
+    if (req.method !== 'POST') return reply({ error: 'method' }, 405); if (!await isStudio(req, env, env.GH_AUD || url.origin)) return reply({ error: 'pass' }, 401);
+    if (p === '/api/studio/next') { await sync(env); return reply(await next(env, url.origin)) }
+    if (p === '/api/studio/done') { const t = await req.text(); if (t.length > 9000) return reply({ error: 'body' }, 413); const o = await done(env, JSON.parse(t).items); if (o.live.length && url.hostname.endsWith('.pages.dev')) ctx.waitUntil(ping(url.origin, [...o.live.flatMap(d => [path(d), '/bn' + path(d)]), '/', '/collection']).catch(() => {})); return reply({ ok: true, live: o.live.length }) }
+    return reply({ error: 'unknown' }, 404);
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply({ error: 'method' }, 405);
   if (p === '/admin' || p === '/admin/') { const r = await env.ASSETS.fetch(new URL('/admin-app', url)); return new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...SAFE, 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" } }) }
   if (p.startsWith('/admin-app')) return go('/admin');
   let m = /^\/media\/(u_[0-9a-f]{16})(-960|-480)?\.jpg$/.exec(p);
-  if (p === '/api/tick') { ctx.waitUntil(sync(env).catch(() => {})); return reply({ ok: true }) }
+  if (p === '/api/waiting') { await sync(env); const n = await count(env); return reply({ waiting: n.wait }) }
+  if (p === '/api/tick') { ctx.waitUntil(sync(env).then(() => rescue(env)).catch(e => console.error(JSON.stringify({ at: 'tick', error: String(e) })))); return reply({ ok: true }) }
+  if (m && HD.test(m[1])) return photo(env, ctx, req, m[1], m[2] || '');
   if (m) { const s = await env.MEDIA.get(m[1] + (m[2] || ''), { type: 'stream', cacheTtl: 86400 }) || (m[2] && await env.MEDIA.get(m[1], { type: 'stream', cacheTtl: 86400 })); return s ? new Response(s, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', ...SAFE } }) : send('', 'text/plain', 'no-store', 404) }
   if (p === '/bn.js') return send('window.LT_BN=' + js(BN), 'text/javascript', 'public, max-age=31536000, immutable');
   if (p === `/${KEY}.txt`) return send(KEY, 'text/plain');
@@ -31,7 +40,7 @@ async function serve(req, env, ctx) {
   if (p.length > 1 && p.endsWith('/')) return go(p.replace(/\/+$/, '') + url.search || '/');
 
   const cat = await load(env), sh = shelf(cat); if (!/\.(js|xml)$/.test(p)) ctx.waitUntil(sync(env).catch(() => {}));
-  if (p === '/products.js') return send('window.LT_PRODUCTS = ' + js(sh.list.map(({ at, updated, ...x }) => x)) + ';', 'text/javascript');
+  if (p === '/products.js') return send('window.LT_PRODUCTS = ' + js(sh.list.slice(0, Math.min(+url.searchParams.get('n') || 120, 800)).map(({ at, updated, fresh, fb, twin, ...x }) => x)) + ';', 'text/javascript');
   if (p === '/config.js') { const s = cat.set; return send(`window.LT_CONFIG = {\n  phone: '${s.phone}',\n  whatsapp: '${s.whatsapp}',\n  deliveryInside: ${s.deliveryInside},\n  deliveryOutside: ${s.deliveryOutside},\n  looks: '${[...new Set([...sh.hero, ...sh.looks].map(x => x.id))].join(',')}',\n  today: '${sh.looks[0]?.id || ''}'\n};`, 'text/javascript') }
   let lang = 'en';
   if (p === '/bn' || p.startsWith('/bn/')) { lang = 'bn'; p = p.slice(3) || '/' } else if ((p === '/offer' || p === '/data.js') && url.searchParams.get('lang') === 'bn') lang = 'bn';
@@ -39,8 +48,8 @@ async function serve(req, env, ctx) {
   if (p === '/data.js') return send('window.LT_ITEMS=' + js(pg.slim(c)), 'text/javascript', url.searchParams.get('v') === sh.version ? 'public, max-age=86400' : 'no-store');
   if (p === '/sitemap.xml') return send(sitemap(url.origin, sh, c), 'application/xml', 'public, max-age=3600');
   if (p === '/') return html(pg.home(c));
-  if (p === '/collection') return html(pg.collection(c));
-  if ((m = /^\/colour\/([a-z0-9-]+)$/.exec(p))) { const h = pg.collection(c, m[1]); if (h) return html(h) }
+  if (p === '/collection') return html(pg.collection(c, '', +url.searchParams.get('page') || 1));
+  if ((m = /^\/colour\/([a-z0-9-]+)$/.exec(p))) { const h = pg.collection(c, m[1], +url.searchParams.get('page') || 1); if (h) return html(h) }
   if ((m = /^\/design\/(lt-\d+)(-.*)?$/i.exec(p))) { const x = sh.list.find(x => x.code.toLowerCase() === m[1].toLowerCase()); if (x) return path(x) === p ? html(pg.product(c, c.P.find(y => y.id === x.id))) : go(c.L(path(x))) }
   if (p === '/bag') return html(pg.bag(c));
   if (p === '/privacy') return html(pg.privacy(c));

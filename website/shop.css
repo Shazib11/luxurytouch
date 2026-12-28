@@ -139,3 +139,5 @@ html.pre::before{content:"";position:fixed;inset:0;z-index:98;background:var(--n
 .zz{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}.zz img{width:100%;height:100%;object-fit:cover;display:block}
 #c3 p{position:static;padding:16px 16px 0}
 #about.near{--wall:url(/p/wall.webp)}
+
+.more{text-align:center;margin:44px 0 0}

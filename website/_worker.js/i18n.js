@@ -1,5 +1,6 @@
 // Bangla for every English phrase the website shows. Edit the right-hand side to change the wording.
 export default {
+  'Show more designs': 'আরও ডিজাইন দেখুন', 'Loading': 'আসছে',
  "Privacy": "প্রাইভেসি",
  "Collection": "কালেকশন",
  "The set": "সেটে যা থাকছে",

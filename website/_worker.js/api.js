@@ -1,6 +1,7 @@
 // Orders from the website and app, and the private side used by /admin.
 import { load, forget, DEFAULTS, path } from './data.js';
 import { status, connect, disconnect, toggle, sync } from './fb.js';
+import { queue, count } from './studio.js';
 const enc = new TextEncoder();
 export const reply = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -64,8 +65,8 @@ export async function admin(req, env, ctx, url, act) {
   if (!ok) return reply({ error: 'login' }, 401);
   const changed = p => { forget(); if (p && url.hostname.endsWith('.pages.dev')) ctx.waitUntil(ping(url.origin, [path(p), '/bn' + path(p), '/', '/bn', '/collection']).catch(() => {})) };
   if (act === 'all') {
-    const [p, o, s, n] = await env.DB.batch([env.DB.prepare('SELECT * FROM products ORDER BY sort,id'), env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 400'), env.DB.prepare("SELECT v FROM settings WHERE k='site'"), env.DB.prepare("SELECT count(*) n FROM orders WHERE status='new'")]);
-    return reply({ now: Date.now(), products: p.results.map(r => ({ ...r, data: JSON.parse(r.data) })), orders: o.results.map(r => ({ ...r, items: JSON.parse(r.items) })), set: { ...DEFAULTS, ...JSON.parse(s.results[0]?.v || '{}') }, fresh: n.results[0].n, fb: await status(env) });
+    const [p, o, s, n] = await env.DB.batch([env.DB.prepare('SELECT * FROM products ORDER BY publish_at DESC,sort,id LIMIT 1500'), env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 400'), env.DB.prepare("SELECT v FROM settings WHERE k='site'"), env.DB.prepare("SELECT count(*) n FROM orders WHERE status='new'")]);
+    return reply({ now: Date.now(), products: p.results.map(r => ({ ...r, data: JSON.parse(r.data) })), orders: o.results.map(r => ({ ...r, items: JSON.parse(r.items) })), set: { ...DEFAULTS, ...JSON.parse(s.results[0]?.v || '{}') }, fresh: n.results[0].n, fb: await status(env), studio: await count(env) });
   }
   if (act === 'new') return reply(await env.DB.prepare("SELECT count(*) n, max(id) last FROM orders WHERE status='new'").first());
   if (!post) return reply({ error: 'method' }, 405);
@@ -78,7 +79,7 @@ export async function admin(req, env, ctx, url, act) {
   if (act === 'fb-connect') { const o = await connect(env, { ...b, page: b.page || 'luxurytouchdress' }); if (o.ok) ctx.waitUntil(sync(env, true)); return reply(o, o.ok ? 200 : 400) }
   if (act === 'fb-off') { await disconnect(env); return reply({ ok: true }) }
   if (act === 'fb-toggle') { await toggle(env, b.on); return reply({ ok: true }) }
-  if (act === 'fb-sync') { const o = await sync(env, true); o.added?.filter(x => !x.hidden).forEach(x => changed(x.data)); return reply({ added: (o.added || []).map(({ data, ...x }) => x), error: o.error || '' }) }
+  if (act === 'fb-sync') { const o = await sync(env, true); return reply({ added: o.added || [], old: o.old?.length || 0, error: o.error || '' }) }
   if (act === 'logout') { await env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(await sha(t)).run(); return reply({ ok: true }, 200, { 'set-cookie': cookie('', 0) }) }
   if (act === 'password') {
     const a = JSON.parse(await setting(env, 'auth')); if (!same(await sha(str(b.old, 64)), a.hash)) return reply({ error: 'wrong' }, 403); if (!/^[0-9a-f]{32}$/.test(b.salt) || !/^[0-9a-f]{64}$/.test(b.hash)) return reply({ error: 'form' }, 400);
@@ -93,9 +94,9 @@ export async function admin(req, env, ctx, url, act) {
       const last = num(await setting(env, 'code')) || 16, n = last + 1; p.code = 'LT-' + String(n).padStart(2, '0'); p.id = 'p' + n;
       await env.DB.batch([env.DB.prepare('INSERT INTO products(id,data,sort,hidden,publish_at,updated_at) VALUES(?,?,?,?,?,?)').bind(p.id, JSON.stringify(p), 5, b.hidden ? 1 : 0, at || now, now), put(env, 'code', String(n))]);
     }
-    changed(p); return reply({ ok: true, id: p.id, code: p.code });
+    ctx.waitUntil(queue(env, p).catch(e => console.error(JSON.stringify({ at: 'queue', error: String(e) })))); changed(p); return reply({ ok: true, id: p.id, code: p.code });
   }
-  if (act === 'product-delete') { await env.DB.prepare('DELETE FROM products WHERE id=? AND (SELECT count(*) FROM products)>1').bind(String(b.id)).run(); changed(); return reply({ ok: true }) }
+  if (act === 'product-delete') { await env.DB.batch([env.DB.prepare('DELETE FROM products WHERE id=? AND (SELECT count(*) FROM products)>1').bind(String(b.id)), env.DB.prepare('DELETE FROM photos WHERE product=?').bind(String(b.id)), env.DB.prepare('DELETE FROM hashes WHERE product=?').bind(String(b.id))]); changed(); return reply({ ok: true }) }
   if (act === 'order') { if (!['new', 'confirmed', 'sent', 'done', 'cancelled'].includes(b.status)) return reply({ error: 'form' }, 400); await env.DB.prepare('UPDATE orders SET status=?,memo=? WHERE id=?').bind(b.status, str(b.memo, 300), num(b.id, 1e9)).run(); return reply({ ok: true }) }
   if (act === 'order-delete') { await env.DB.prepare('DELETE FROM orders WHERE id=?').bind(num(b.id, 1e9)).run(); return reply({ ok: true }) }
   if (act === 'settings') {
@@ -106,4 +107,4 @@ export async function admin(req, env, ctx, url, act) {
   return reply({ error: 'unknown' }, 404);
 }
 export const KEY = '7c1fd0a94be24b3f8d5e6a27c390b1e4'; // IndexNow: tells Bing and others at once when a design changes
-const ping = (origin, paths) => fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: new URL(origin).host, key: KEY, urlList: paths.map(p => origin + p) }) });
+export const ping = (origin, paths) => fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: new URL(origin).host, key: KEY, urlList: paths.map(p => origin + p) }) });

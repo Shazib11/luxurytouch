@@ -125,7 +125,7 @@ $$('.card,#run a').forEach(a => a.addEventListener('click', () => { const i = $(
 
 // Colour filter without leaving the page
 const fl = $('#fl'); if (fl) fl.onclick = e => {
-  const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || !$('#home')) return; e.preventDefault(); const k = a.dataset.c;
+  const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || !$('#home') || $('#grid').dataset.part) return; e.preventDefault(); const k = a.dataset.c;
   const run = () => { $$('a', fl).forEach(x => x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); $$('#grid .card').forEach(c => { c.hidden = !!k && c.dataset.c !== k; $('.im', c).classList.add('in') }) };
   if (!document.startViewTransition || calm) return run(); $$('#grid .card').forEach(c => c.style.viewTransitionName = 'c-' + c.dataset.id); document.startViewTransition(run).finished.finally(() => $$('#grid .card').forEach(c => c.style.viewTransitionName = ''));
 };
@@ -221,3 +221,10 @@ const of = $('#of'); if (of) {
   $('#pg')?.addEventListener('click', e => { const b = e.target.closest('.zz'), l = $$('#pg .zz'); if (b) zoom(l.map(x => x.dataset.s), l.indexOf(b)) }); lines($('#h h1')); $$('#of h2').forEach(lines); fade($$('#h .t>*:not(h1)'), .12, 4); reveal($$('#pg .im'), .13, 3); track('ViewContent', [{ p, q: 1 }]);
   const seen = new Set(), io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); $('#bar').classList.toggle('off', seen.size > 0) }, { rootMargin: '-10% 0px' }); io.observe($('#order')); io.observe($('#h .btn'));
 }
+
+// Long collections: the next designs arrive as you reach the end
+{ let busy = false; const next = async () => {
+  const a = $('#more'); if (!a || busy) return; busy = true; const was = a.textContent; a.textContent = t('Loading');
+  try { const d = new DOMParser().parseFromString(await (await fetch(a.href)).text(), 'text/html'), n = [...d.querySelectorAll('#grid .card')], b = d.querySelector('#more'); n.forEach(x => $('.im', x)?.classList.add('in')); $('#grid').append(...n); if (b) { a.href = b.href; a.textContent = was; eye.unobserve(a); eye.observe(a) } else a.parentNode.remove() } catch { a.textContent = was } busy = false };
+  const eye = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) next() }, { rootMargin: '900px 0px' });
+  if ($('#more')) { $('#more').onclick = e => { e.preventDefault(); next() }; eye.observe($('#more')) } }

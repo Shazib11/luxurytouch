@@ -4,3 +4,4 @@ android/out/
 android/gen/
 *.apk
 *.aab
+__pycache__/
