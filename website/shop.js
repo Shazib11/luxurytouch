@@ -57,33 +57,8 @@ function orderText(items, v, no) {
     ...(t.known ? [t.f != null ? `Delivery ${taka(t.f)}, total ${taka(t.all)}` : `Total ${taka(t.sub)} (please confirm the delivery charge)`] : ['Please confirm the price and delivery charge.']), '',
     `Name: ${v.name}`, `Mobile: ${v.phone}`, `Area: ${v.area === 'out' ? 'Outside Dhaka' : 'Inside Dhaka'}`, `Address: ${v.addr}`, ...(v.note ? [`Note: ${v.note}`] : [])].join('\n');
 }
-// Motion. Without IntersectionObserver, or with reduced motion, everything is simply visible.
-const seer = 'IntersectionObserver' in window && !calm ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seer.unobserve(e.target) } }), { rootMargin: '0px 0px -7% 0px' }) : null;
-function lines(el) { if (!seer) return; el.innerHTML = el.innerHTML.split(/<br\s*\/?>/).map(l => l.replace(/<[^>]+>/g, '').trim().split(/\s+/).map(w => `<span class="w"><span>${w}</span></span>`).join(' ')).join('<br>'); $$('.w>span', el).forEach((s, i) => s.style.setProperty('--d', (i * .09).toFixed(2) + 's')); el.classList.remove('in'); seer.observe(el) }
-function fade(list, step = .1, n = 4) { if (seer) list.forEach((el, i) => { el.classList.add('fd'); el.style.setProperty('--d', (i % n * step).toFixed(2) + 's'); seer.observe(el) }) }
-function reveal(list, step = .1, n = 4) { if (seer) list.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--d', (i % n * step).toFixed(2) + 's'); const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { el.classList.add('in'); io.disconnect() } }, { rootMargin: '0px 0px -7% 0px' }); io.observe(el.parentElement) }) }
-function intro(done) {
-  let seen; try { seen = sessionStorage.getItem('lt-in2'); sessionStorage.setItem('lt-in2', 1) } catch {}
-  const root = document.documentElement; if (calm || seen || !root.classList.contains('pre')) return done(0);
-  const d = document.createElement('div'); d.id = 'door';
-  d.innerHTML = '<i class="l"><b></b></i><i class="r"><b></b></i>'; document.body.append(d); root.classList.remove('pre'); setTimeout(() => d.remove(), 2300); done(950);
-}
-// Fine gold dust drifting through the light
-function dust(cv) {
-  if (calm) return; const x = cv.getContext('2d'); let w, h, on = true, raf = 0; const D = Math.min(devicePixelRatio || 1, 2);
-  const N = [...Array(innerWidth < 760 ? 26 : 54)].map(() => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.5, s: .00006 + Math.random() * .00016, p: Math.random() * 7 }));
-  const fit = () => { w = cv.width = cv.clientWidth * D; h = cv.height = cv.clientHeight * D }; new ResizeObserver(fit).observe(cv);
-  const go = t => { raf = 0; if (!on) return; x.clearRect(0, 0, w, h); for (const p of N) { p.y -= p.s * 6; if (p.y < -.02) p.y = 1.02; const a = .5 + .5 * Math.sin(t / 900 + p.p); x.globalAlpha = a * .75; x.fillStyle = '#E8C876'; x.beginPath(); x.arc((p.x + Math.sin(t / 4200 + p.p) * .015) * w, p.y * h, p.r * D, 0, 7); x.fill() } raf = requestAnimationFrame(go) };
-  new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(go) }).observe(cv);
-}
-// 3D parts load by themselves after the page is readable. Weak phones and data-saver mode keep the plain page.
-const lite = !!navigator.connection?.saveData || (navigator.deviceMemory || 4) < 2, scene = () => import('/scene.js?v=4');
-const near = (el, f) => { if (!el) return; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); f() } }, { rootMargin: '350px' }).observe(el) };
-const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 600);
-
 // Header and menu
 const head = $('.hd'); if (head) {
-  const note = $('.note'); let last = 0; const on = () => { const y = scrollY; head.classList.toggle('on', y > 60 || document.body.classList.contains('inner')); head.classList.toggle('up', y > 600 && y > last + 2 && !head.contains(document.activeElement)); last = y }; addEventListener('scroll', on, { passive: true }); on();
   const d = $('#menu'); $('.mn').onclick = () => { d.showModal(); $('button', d).focus({ focusVisible: false }) }; d.onclick = e => { if (e.target.closest('a,button')) d.close() };
 }
 
@@ -94,13 +69,6 @@ const save = () => { store.set('bag', bag); const c = $('#bc'); if (c) c.textCon
 const add = (id, q) => { const b = bag.find(x => x.id === id); b ? b.q = Math.min(9, b.q + q) : bag.push({ id, q }); save(); track('AddToCart', [{ p: byId(id), q }]) };
 let tt; const toast = (m, link) => { const e = $('#toast'); e.innerHTML = `<span>${esc(m)}</span>${link ? `<a class="tl" href="${L('/bag')}">${t('View bag')}</a>` : ''}`; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 3800) };
 save(); addEventListener('pageshow', e => { if (e.persisted) { bag = store.get('bag', []).filter(b => byId(b.id)); save(); $$('dialog[open]').forEach(d => d.close()) } });
-/** The photo travels into the bag, so it is clear where the design went. */
-function fly(img) {
-  const to = $('.bag b'); if (calm || !img || !to || !img.animate) return; const a = img.getBoundingClientRect(), b = to.getBoundingClientRect(), k = img.cloneNode(); k.className = 'fly'; k.style.cssText = `left:${a.left}px;top:${Math.max(a.top, 0)}px;width:${a.width}px;height:${Math.min(a.height, innerHeight * .8)}px`; document.body.append(k); head.classList.remove('up');
-  const h = Math.min(a.height, innerHeight * .8), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - Math.max(a.top, 0) - h / 2;
-  k.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .35}px,${dy * .1 - 30}px) scale(.42)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.04)`, opacity: .5 }], { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)' }).onfinish = () => { k.remove(); to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)', background: '#D3A640' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' }) };
-}
-
 // Saving and sending an order
 async function place(list, v, btn, source, done) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = t('Saving your order'); let r = {};
@@ -120,48 +88,24 @@ function sheet(list, v, no) {
   $$('[data-s]', d).forEach(a => a.onclick = () => track('Lead', list)); d.showModal(); $('a.btn', d).focus({ focusVisible: false });
 }
 
-// The photo you tap becomes the first photo of the next page
-$$('.card,#run a').forEach(a => a.addEventListener('click', () => { const i = $('img', a); if (i) i.style.viewTransitionName = 'pic' })); addEventListener('pageshow', e => { if (e.persisted) $$('img').forEach(i => i.style.viewTransitionName = '') });
-
 // Colour filter without leaving the page
 const fl = $('#fl'); if (fl) fl.onclick = e => {
   const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || !$('#home') || $('#grid').dataset.part) return; e.preventDefault(); const k = a.dataset.c;
-  const run = () => { $$('a', fl).forEach(x => x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); $$('#grid .card').forEach(c => { c.hidden = !!k && c.dataset.c !== k; $('.im', c).classList.add('in') }) };
-  if (!document.startViewTransition || calm) return run(); $$('#grid .card').forEach(c => c.style.viewTransitionName = 'c-' + c.dataset.id); document.startViewTransition(run).finished.finally(() => $$('#grid .card').forEach(c => c.style.viewTransitionName = ''));
+  const run = () => { $$('a', fl).forEach(x => x === a ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current')); $$('#grid .card').forEach(c => { c.hidden = !!k && c.dataset.c !== k; }) };
+  run();
 };
 
-if ($('#rib') && !calm && !lite) idle(() => scene().then(m => m.ribbon($('#rib'), () => $('.look.on img'))).catch(() => {})); if ($('#dust') && !lite) dust($('#dust'));
-
-if ($('#home')) {
-  const K = $$('.look'), B = $$('#lk button'); let at = 0, auto = !calm;
-  const look = i => { at = i; K.forEach((e, k) => e.classList.toggle('on', k === i)); B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const c = $('#cl'); c.textContent = K[i].dataset.n; c.href = K[i].dataset.u };
-  B.forEach((b, i) => b.onclick = () => { auto = false; look(i) });
-  if (!calm) K[0]?.classList.remove('on'); const ahead = () => { const i = $('img', K[(at + 1) % K.length]); if (i) i.loading = 'eager' }; setTimeout(ahead, 3500); intro(ms => setTimeout(() => { look(0); lines($('#hero h1')); fade([$('#hero .cta'), $('#cap')], .2) }, ms));
-  setInterval(() => { if (auto && !document.hidden && scrollY < innerHeight * .5) { const n = (at + 1) % K.length; if ($('img', K[n]).complete) { look(n); ahead() } else ahead() } }, 7500);
-  if (!calm && mouse) $('#hero').addEventListener('pointermove', e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; $('#looks').style.transform = `translate(${x * -16}px,${y * -8}px)`; $('#hero h1').style.transform = `translate(${x * 12}px,${y * 6}px)` });
-
-  let q = 0; const tick = () => { if (!q) q = requestAnimationFrame(() => { q = 0; const r = $('#about').getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) $('#about .bgi').style.transform = `translateY(${r.top / innerHeight * -7}%)`; const g = $('#today .big img'), z = g.getBoundingClientRect(); if (z.top < innerHeight && z.bottom > 0) g.style.objectPosition = `50% ${18 + z.top / innerHeight * 16}%` }) };
-  if (!calm) addEventListener('scroll', tick, { passive: true }); ring($('#run')); near($('#about'), () => $('#about').classList.add('near'));
-  const cv = $('#cloth'), sw = $('#sw'); if (cv) near(cv, () => scene().then(m => { const B = $$('button', sw), set = m.cloth(cv, B[0].dataset.s); if (!set) throw 0; sw.onclick = e => { const b = e.target.closest('button'); if (!b) return; B.forEach(x => x.setAttribute('aria-pressed', x === b)); set(b.dataset.s); $('#su').href = b.dataset.u; cv.setAttribute('aria-label', b.dataset.n) } }).catch(() => { const i = new Image(); i.src = $('#sw button').dataset.s; i.alt = ''; cv.replaceWith(i) }));
-  $$('#home h2,#today h3').forEach(lines); reveal([$('#today .big'), $('#today .sml')], .3, 2); fade($$('#today .tx>*:not(h2):not(h3)'), .1, 6); fade($$('#how li'), .15, 3); fade($$('#set .tx>*:not(h2),#about .tx p,#about dl,#about .wrap>img'), .1, 3);
-  const old = /^#p-(lt-\d+)/i.exec(location.hash); if (old) location.replace(L('/design/' + old[1])); if (location.hash === '#bag') location.replace(L('/bag'));
-}
-if ($('#grid')) reveal($$('#grid .im'), .09, 4); if ($('.alone h1')) lines($('.alone h1'));
+// On phones the arcade is swiped; it opens on the middle arch
+{ const h = $('#hall'), m = $('#hall .mid'); if (h && h.scrollWidth > h.clientWidth) h.scrollLeft = m.offsetLeft - (h.clientWidth - m.offsetWidth) / 2 }
+if ($('#home')) { const old = /^#p-(lt-\d+)/i.exec(location.hash); if (old) location.replace(L('/design/' + old[1])); if (location.hash === '#bag') location.replace(L('/bag')) }
 
 const pd = $('#pd'); if (pd) {
   const p = byId(pd.dataset.id); let q = 1; const setq = n => { q = Math.max(1, Math.min(9, n)); $('#qn').textContent = dg(q) }, g = $('#gal'); document.getElementById('q-').onclick = () => setq(q - 1); document.getElementById('q+').onclick = () => setq(q + 1);
-  const now = () => $$('img', g)[innerWidth > 860 ? 0 : Math.round(g.scrollLeft / g.clientWidth)];
-  if (p) { $('#put').onclick = () => { add(p.id, q); fly(now()); toast(t('Added to your bag'), 1) }; $('#buy').onclick = () => { if (!bag.some(b => b.id === p.id)) add(p.id, q); location.href = L('/bag') }; track('ViewContent', [{ p, q: 1 }]) }
-  $('img', g).style.viewTransitionName = 'pic'; g.onscroll = () => { const k = Math.round(g.scrollLeft / g.clientWidth); $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === k)) };
-  const G = $$('button', g).map(b => b.dataset.s), at = () => innerWidth > 860 ? 0 : Math.round(g.scrollLeft / g.clientWidth);
-  g.onclick = e => { const b = e.target.closest('button'); if (b) zoom(G, $$('button', g).indexOf(b)) }; $('#zb').onclick = () => zoom(G, at());
-  $('#tb').onclick = () => cloth3d($$('button', g).map(b => b.dataset.t), innerWidth > 860 ? +g.dataset.f || 0 : at());
-  if (mouse) { // a gold-rimmed glass over the fabric, showing the full-size photo
-    const l = document.createElement('div'); l.id = 'lens'; document.body.append(l); let on = null; const R = 120;
-    g.addEventListener('pointermove', e => { const b = e.target.closest('button'); if (!b) return l.classList.remove('on'); const i = $('img', b), r = b.getBoundingClientRect(), z = Math.max(r.width / i.naturalWidth, r.height / i.naturalHeight), w = i.naturalWidth * z, h = i.naturalHeight * z, S = Math.max(2.2, 1700 / w), x = e.clientX - r.left + (w - r.width) * .5, y = e.clientY - r.top + (h - r.height) * .2; if (on !== b) { on = b; l.style.backgroundImage = `url(${b.dataset.s}),url(${b.dataset.t})` } l.style.backgroundSize = `${w * S}px ${h * S}px`; l.style.backgroundPosition = `${R - x * S}px ${R - y * S}px`; l.style.transform = `translate(${e.clientX - R}px,${e.clientY - R}px)`; l.classList.add('on') });
-    g.addEventListener('pointerleave', () => l.classList.remove('on')); addEventListener('scroll', () => l.classList.remove('on'), { passive: true });
-  }
-  lines($('#inf h1')); reveal($$('#rel .im'), .1, 4); reveal($$('#gal button').slice(1), .1, 2); lines($('#rel h2')); fade([...$('#inf').children].slice(1), .07, 9);
+  if (p) { $('#put').onclick = () => { add(p.id, q); toast(t('Added to your bag'), 1) }; $('#buy').onclick = () => { if (!bag.some(b => b.id === p.id)) add(p.id, q); location.href = L('/bag') }; track('ViewContent', [{ p, q: 1 }]) }
+  const B = $$('button', g), T = $$('#th button'), at = () => Math.round(g.scrollLeft / g.clientWidth), list = B.map(b => b.dataset.s);
+  g.onscroll = () => { const k = at(); $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === k)); T.forEach((b, i) => b.setAttribute('aria-pressed', i === k)) };
+  T.forEach((b, i) => b.onclick = () => { $$('img', g)[i].loading = 'eager'; g.scrollTo({ left: i * g.clientWidth, behavior: 'instant' }) });
+  g.onclick = e => { const b = e.target.closest('button'); if (b) zoom(list, B.indexOf(b)) }; $('#zb').onclick = () => zoom(list, at());
 }
 /** Full-size photo viewer: pinch, wheel, double-tap or the buttons to zoom, drag to move, swipe for the next photo. */
 function zoom(list, k = 0) {
@@ -180,27 +124,6 @@ function zoom(list, k = 0) {
   z.onpointerup = z.onpointercancel = e => { if (!pts.delete(e.pointerId) || pts.size) return; if (moved < 9) { const n = performance.now(); if (n - tap < 320) { at(s > 1.05 ? 1 : 2.8, e.clientX, e.clientY, 1); tap = 0 } else tap = n } else if (s <= 1.02) { const w = e.clientX - sx; if (Math.abs(w) > 60 && list.length > 1) show(k + (w < 0 ? 1 : -1)); else { x = 0; put(1) } } };
   d.showModal(); show(k); $('[data-c]', d).focus({ focusVisible: false });
 }
-/** One design's photos on the 3D cloth. */
-function cloth3d(list, k) {
-  let d = $('#c3'); if (d) d.remove(); d = document.createElement('dialog'); d.id = 'c3'; d.innerHTML = `<canvas tabindex="0" role="img" aria-label="${t('See the fabric in 3D')}"></canvas><p>${t('Drag to turn the cloth')}</p><div class="th">${list.map((s, i) => `<button type="button" aria-pressed="${i === k}" data-s="${s}"><img src="${s.replace('-960', '-480')}" alt=""></button>`).join('')}</div><button type="button" class="x">${t('Close')}</button>`;
-  document.body.append(d); d.showModal(); $('.x', d).onclick = () => d.close(); d.onclose = () => d.remove();
-  scene().then(m => { const set = m.cloth($('canvas', d), list[k]); if (!set) throw 0; $('.th', d).onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('.th button', d).forEach(x => x.setAttribute('aria-pressed', x === b)); set(b.dataset.s) } }).catch(() => { d.close(); zoom([list[k].replace(/-960\.\w+$/, '.jpg')]) });
-}
-/** The showroom: the models stand in a circle that is turned by hand. */
-function ring(sec) {
-  const tr = $('.track', sec), A = $$('a', tr), n = A.length, stage = $('.stage', sec); if (calm || n < 5) return; sec.classList.add('ring');
-  let a = 0, v = 0, drag = 0, px = 0, far = 0, on = false, raf = 0, last = 0, R = 0, aim = null; const st = 360 / n;
-  const fit = () => { const w = A[0].offsetWidth; R = Math.max(w * .62, w / 2 / Math.tan(Math.PI / n) * (innerWidth > 700 ? 1.3 : 1.13)); A.forEach((e, i) => e.style.transform = `rotateY(${i * st}deg) translateZ(${R}px)`); draw() };
-  const draw = () => { tr.style.transform = `translateZ(${-R}px) rotateX(-3deg) rotateY(${a}deg)`; A.forEach((e, i) => { const c = Math.cos((a + i * st) * Math.PI / 180); e.style.setProperty('--dim', c > .97 ? 0 : (.12 + (1 - c) * .4).toFixed(3)); e.style.pointerEvents = c > .35 ? '' : 'none' }) };
-  const go = ms => { raf = 0; if (!on) return; raf = requestAnimationFrame(go); const dt = Math.min(50, ms - last) / 1000; last = ms; if (!drag) { if (aim !== null) { a += (aim - a) * .09; if (Math.abs(aim - a) < .1) aim = null } else { a += v * dt; v += (-5 - v) * .03 } } draw() };
-  stage.onpointerdown = e => { if (e.button) return; drag = 1; aim = null; px = e.clientX; far = 0 }; addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - px; px = e.clientX; far += Math.abs(d); const k = 57.3 / R * .9; a += d * k; v = v * .6 + d * k * 60 * .4 }, { passive: true });
-  const up = () => { drag = 0; v = Math.max(-260, Math.min(260, v)) }; addEventListener('pointerup', up); addEventListener('pointercancel', up); stage.addEventListener('click', e => { if (far > 8) { e.preventDefault(); e.stopPropagation() } }, true); stage.ondragstart = () => false;
-  tr.addEventListener('focusin', e => { const i = A.indexOf(e.target.closest('a')); if (i >= 0 && e.target.matches(':focus-visible')) { const g = -i * st; aim = g + Math.round((a - g) / 360) * 360 } });
-  new ResizeObserver(fit).observe(stage); new IntersectionObserver(e => { on = e[0].isIntersecting; if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(go) } }).observe(stage);
-}
-// Cards lean towards the pointer
-if (mouse && !calm) document.addEventListener('pointermove', e => { const c = e.target.closest?.('.grid .card'); if (document._c && document._c !== c) document._c.style.transform = ''; document._c = c; if (!c) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(900px) rotateY(${x * 9}deg) rotateX(${y * -6}deg)`; c.style.setProperty('--gx', 50 + x * 90 + '%'); c.style.setProperty('--gy', 50 + y * 90 + '%') }, { passive: true });
-
 const bg = $('#bg'); if (bg) {
   const view = () => {
     if (!bag.length) { bg.innerHTML = `<h1>${t('Your bag is empty')}</h1><p style="margin-bottom:26px">${t('Add a design you like and it will be here.')}</p><a class="btn" href="${L('/collection')}">${t('View the collection')}</a>`; return }
@@ -209,7 +132,7 @@ const bg = $('#bg'); if (bg) {
     list(); $('#its').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rm) bag = bag.filter(x => x.id !== b.dataset.rm); else { const x = bag.find(x => x.id === b.dataset.id); x.q = Math.max(1, Math.min(9, x.q + +b.dataset.d)) } save(); bag.length ? list() : view() };
     $$('[name=o-area]').forEach(r => r.onchange = list); $('form', bg).onsubmit = e => { e.preventDefault(); const v = readForm(); if (v) place(items(), v, $('form .btn', bg), 'site', () => { bag = []; save(); view() }) };
   };
-  view(); lines($('h1', bg));
+  view();
 }
 
 const of = $('#of'); if (of) {
@@ -218,13 +141,13 @@ const of = $('#of'); if (of) {
   const tot = () => { $('#qn').textContent = dg(q); $('#tot').innerHTML = totalHtml([{ p, q }], $('#o-out').checked ? 'out' : 'in') }; tot(); $('#go').disabled = !p.inStock;
   $('#qm').onclick = () => { q = Math.max(1, q - 1); tot() }; $('#qp').onclick = () => { q = Math.min(9, q + 1); tot() }; $$('[name=o-area]').forEach(r => r.onchange = tot);
   $('#f').onsubmit = e => { e.preventDefault(); const v = readForm(); if (v) place([{ p, q }], v, $('#go'), 'offer') };
-  $('#pg')?.addEventListener('click', e => { const b = e.target.closest('.zz'), l = $$('#pg .zz'); if (b) zoom(l.map(x => x.dataset.s), l.indexOf(b)) }); lines($('#h h1')); $$('#of h2').forEach(lines); fade($$('#h .t>*:not(h1)'), .12, 4); reveal($$('#pg .im'), .13, 3); track('ViewContent', [{ p, q: 1 }]);
+  $('#pg')?.addEventListener('click', e => { const b = e.target.closest('.zz'), l = $$('#pg .zz'); if (b) zoom(l.map(x => x.dataset.s), l.indexOf(b)) }); track('ViewContent', [{ p, q: 1 }]);
   const seen = new Set(), io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); $('#bar').classList.toggle('off', seen.size > 0) }, { rootMargin: '-10% 0px' }); io.observe($('#order')); io.observe($('#h .btn'));
 }
 
 // Long collections: the next designs arrive as you reach the end
 { let busy = false; const next = async () => {
   const a = $('#more'); if (!a || busy) return; busy = true; const was = a.textContent; a.textContent = t('Loading');
-  try { const d = new DOMParser().parseFromString(await (await fetch(a.href)).text(), 'text/html'), n = [...d.querySelectorAll('#grid .card')], b = d.querySelector('#more'); n.forEach(x => $('.im', x)?.classList.add('in')); $('#grid').append(...n); if (b) { a.href = b.href; a.textContent = was; eye.unobserve(a); eye.observe(a) } else a.parentNode.remove() } catch { a.textContent = was } busy = false };
+  try { const d = new DOMParser().parseFromString(await (await fetch(a.href)).text(), 'text/html'), n = [...d.querySelectorAll('#grid .card')], b = d.querySelector('#more'); $('#grid').append(...n); if (b) { a.href = b.href; a.textContent = was; eye.unobserve(a); eye.observe(a) } else a.parentNode.remove() } catch { a.textContent = was } busy = false };
   const eye = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) next() }, { rootMargin: '900px 0px' });
   if ($('#more')) { $('#more').onclick = e => { e.preventDefault(); next() }; eye.observe($('#more')) } }

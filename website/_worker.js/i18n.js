@@ -1,5 +1,6 @@
 // Bangla for every English phrase the website shows. Edit the right-hand side to change the wording.
 export default {
+  'See all the designs': 'সব ডিজাইন দেখুন', 'The cloth, up close': 'কাছ থেকে কাপড়', 'Real prints from our sets. Tap one to see the whole dress.': 'আমাদের সেটের আসল প্রিন্ট। চাপ দিলে পুরো পোশাক দেখা যাবে।',
   'Show more designs': 'আরও ডিজাইন দেখুন', 'Loading': 'আসছে',
  "Privacy": "প্রাইভেসি",
  "Collection": "কালেকশন",

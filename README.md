@@ -25,8 +25,8 @@
 ## ছবির স্টুডিও
 `.github/workflows/photo-studio.yml` নিজে থেকে চলে। ফেসবুক বা অ্যাডমিন থেকে আসা প্রতিটি ছবি `studio/` দিয়ে পরিষ্কার আর HD হয়, তারপর ডিজাইনটা লাইভ হয়। বড় ছবি থাকে `photos` ব্রাঞ্চে, ছোট ছবি `gh-pages` ব্রাঞ্চের `p/` ফোল্ডারে। এই দুই ব্রাঞ্চ মুছবেন না, রিপোজিটরিটা public রাখতে হবে।
 
-## ছবি আর থ্রিডি
-`website/p/` ফোল্ডারে প্রতিটি ছবির তিনটা মাপ। থ্রিডি কাপড় আর ফিতা `website/scene.js`-এ, অ্যাপে `Cloth.java` আর `Ring.java`-তে।
+## ছবি আর নকশা
+`website/p/` ফোল্ডারে প্রতিটি ছবির তিনটা মাপ। ওয়েবসাইটের জামদানি নকশা, পাড় আর খিলান `tools/motifs.py` দিয়ে বানানো (`website/img/*.svg`)। অ্যাপের থ্রিডি `Cloth.java` আর `Ring.java`-তে।
 
 ## কোড বদলালে
 Cloudflare > Workers & Pages > luxurytouchdress থেকে নতুন deployment দিন। `shop.css` বা `shop.js` বদলালে `pages.js`-এর `V` এক বাড়ান, অ্যাডমিন ফাইল বদলালে `admin-app.html`-এর `?v=`।
