@@ -79,7 +79,7 @@ public final class MainActivity extends Activity {
   TextView btn(String s, int fill, int ink, int stroke, Tap t) { TextView b = text(s, 17, ink, strong); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(54)); b.setPadding(dp(18), dp(6), dp(18), dp(6)); b.setBackground(press(fill, stroke, 0x33D3A640)); b.setOnClickListener(t); return b; }
   Art icon(int kind, int color, int size, String label, Tap t) { Art a = new Art(this, kind, color); int p = dp((48 - size) / 2f); a.setPadding(p, p, p, p); a.setContentDescription(label); if (t != null) a.setOnClickListener(t); return a; }
   /** Near the end of a long list: ask for the next designs. */
-  void more(ScrollView s) { View v = s.getChildAt(0); if (v == null || !(v.getTag() instanceof Runnable) || v.getHeight() - s.getHeight() - s.getScrollY() >= dp(1400)) return; Runnable r = (Runnable) v.getTag(); v.setTag(null); s.post(r); }
+  void more(ScrollView s) { View v = s.getChildAt(0); if (v == null || !(v.getTag() instanceof Runnable) || v.getHeight() - s.getHeight() - s.getScrollY() >= dp(200)) return; Runnable r = (Runnable) v.getTag(); v.setTag(null); s.post(r); }
   ScrollView scroller(View v) { ScrollView s = new ScrollView(this) { protected void onScrollChanged(int l, int t, int ol, int ot) { super.onScrollChanged(l, t, ol, ot); if (looks != null && t < ot) looks.invalidate(); more(this); arrive(); } protected void onLayout(boolean c, int l, int t, int r, int b) { super.onLayout(c, l, t, r, b); more(this); } }; s.setVerticalScrollBarEnabled(false); s.setBackgroundColor(WHITE); s.addView(v, new FrameLayout.LayoutParams(M, W)); return s; }
   // ---- motion ----
   private final ArrayList<View> coming = new ArrayList<View>(); private boolean quick;
@@ -205,12 +205,12 @@ public final class MainActivity extends Activity {
   void heart(Art a, Product p, boolean chip) { boolean on = shop.fav.contains(p.id); a.set(on ? PINK : INK, on); a.setBackgroundColor(chip ? 0xE6FFFFFF : 0); a.setContentDescription(on ? L.t("Remove from saved", "পছন্দ থেকে সরান") : L.t("Save", "পছন্দে রাখুন")); }
   List<String> colours() { LinkedHashSet<String> s = new LinkedHashSet<String>(); s.add(""); for (Product p : ordered()) s.add(p.colour); return new ArrayList<String>(s); }
   /** Two in a row. A long list is built as the customer scrolls, so thousands of designs open as fast as ten. */
-  int built = 20;
+  int built = 4;
   void grid(LinearLayout c, List<Product> l) { fill(c, l, 0, built); }
   void fill(final LinearLayout c, final List<Product> l, int from, int to) {
     int half = (getResources().getDisplayMetrics().widthPixels - dp(44) - dp(14)) / 2; final int end = Math.min(to, l.size());
     for (int i = from; i < end; i += 2) { LinearLayout r = row(); r.addView(card(l.get(i), l.get(i).images.get(0), half, half * 4 / 3, 21), new LinearLayout.LayoutParams(half, W)); if (i + 1 < l.size()) r.addView(card(l.get(i + 1), l.get(i + 1).images.get(0), half, half * 4 / 3, 21), lp(half, W, 14, 0, 0, 0)); c.addView(r, lp(M, W, 22, 0, 22, 0)); }
-    c.setTag(end >= l.size() ? null : new Runnable() { public void run() { built = end + 20; fill(c, l, end, built); } });
+    c.setTag(end >= l.size() ? null : new Runnable() { public void run() { built = end + 4; fill(c, l, end, built); } });
   }
 
   // ---- collection / saved ----

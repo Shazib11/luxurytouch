@@ -9,7 +9,7 @@ t(){ adb shell input tap $((W*$1/100)) $((H*$2/100)); sleep ${3:-2}; }
 up(){ adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*${1:-20}/100)) 450; sleep 1.5; }
 NB=94; [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 29 ] && NB=90
 adb shell input swipe $((W*9/10)) $((H*3/10)) $((W/6)) $((H*3/10)) 350; sleep 2; s 2-look
-up; s 3-today; up; up 45; s 4-ring; adb shell input swipe $((W*8/10)) $((H*45/100)) $((W*3/10)) $((H*45/100)) 200; sleep 1; s 5-turn; t 37 $NB; s 6-collection; t 25 40 3; s 7-product
+up; s 3-today; up; up 45; s 4-ring; adb shell input swipe $((W*8/10)) $((H*45/100)) $((W*3/10)) $((H*45/100)) 200; sleep 1; s 5-turn; t 37 $NB; s 6-collection; for i in 1 2 3 4 5 6; do adb shell input swipe 500 1500 500 500 300; sleep 1; done; s 6b-end; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 500 700 500 1700 200; sleep 1; done;  t 25 40 3; s 7-product
 tapText(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb pull -q /sdcard/u.xml u.xml 2>/dev/null; read X Y < <(python3 - "$1" <<'P'
 import re,sys
 n=[x for x in re.findall(r'<node[^>]*>',open('u.xml').read()) if f'text="{sys.argv[1]}"' in x]
