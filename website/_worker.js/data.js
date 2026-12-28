@@ -34,7 +34,7 @@ function arrange({ rows, set }, now) {
   const all = live.map(r => ({ ...r.data, id: r.id, at: r.publish_at, updated: Math.max(r.updated_at, r.publish_at), fresh: r.publish_at > now - 14 * DAY }));
   const fresh = all.filter(p => p.fresh).sort((a, b) => b.at - a.at); let rest = all.filter(p => !p.fresh);
   rest.sort((a, b) => b.at - a.at); if (set.rotate && rest.length) { const top = rest.slice(0, 24), k = day * 3 % top.length; rest = [...top.slice(k), ...top.slice(0, k), ...rest.slice(24)] }
-  const list = [...fresh, ...rest], models = all.filter(p => p.inStock && modelPic(p));
+  const list = [...fresh, ...rest], worn = all.filter(p => p.inStock && modelPic(p)), models = worn.length ? worn : list.filter(p => p.inStock).slice(0, 6);
   const start = models.length ? day % models.length : 0, looks = [...models.slice(start), ...models.slice(0, start)];
   const pin = looks.findIndex(p => p.id === set.todayId); if (pin > 0) looks.unshift(...looks.splice(pin, 1));
   // Studio photos open the page: the cut-out first, the rest take turns
