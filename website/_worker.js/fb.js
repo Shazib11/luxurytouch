@@ -1,5 +1,5 @@
 // Watches the Facebook page and turns new product posts into designs. Runs on the server by itself.
-import { newName } from './studio.js';
+import { newName, remember } from './studio.js';
 const API = 'https://graph.facebook.com/v26.0/';
 const COL = [['লাল', 'Red', '#B3122E', 'লাল|red|scarlet'], ['গোলাপি', 'Pink', '#D9698F', 'গোলাপি|গোলাপী|পিংক|pink|rose'], ['নীল', 'Blue', '#1E4F8A', 'নীল|ব্লু|blue|navy|turquoise|teal|ফিরোজা'], ['সবুজ', 'Green', '#2F6B4A', 'সবুজ|গ্রিন|green|olive|mint|জলপাই'], ['কালো', 'Black', '#1D1B20', 'কালো|ব্ল্যাক|black'], ['অফ হোয়াইট', 'Ivory', '#E9DCBC', 'অফ[ -]?হোয়াইট|ivory|cream|off[ -]?white|ক্রিম'], ['সাদা', 'White', '#F3F1EC', 'সাদা|হোয়াইট|white'], ['বেগুনি', 'Purple', '#5B2A6E', 'বেগুনি|বেগুনী|purple|violet|lilac|lavender|পার্পল'], ['হলুদ', 'Yellow', '#D9A514', 'হলুদ|ইয়েলো|yellow|mustard'], ['কমলা', 'Orange', '#C8571B', 'কমলা|অরেঞ্জ|orange'], ['মেরুন', 'Maroon', '#5C1024', 'মেরুন|maroon|wine'], ['ধূসর', 'Grey', '#77737C', 'ধূসর|ছাই|grey|gray|ash'], ['বাদামি', 'Brown', '#6B4A32', 'বাদামি|বাদামী|brown|coffee|কফি']];
 const PRODUCT = /৳|টাকা|\btaka\b|\btk\b|\bbdt\b|\bprice\b|দাম|মূল্য|প্রাইস|কামিজ|ওড়না|ওড়না|সালোয়ার|সালোয়ার|থ্রি[\s-]*পিস|থ্রিপিস|তিন[\s-]*পিস|three[\s-]*piece|3[\s-]*(pcs?|piece)|kameez|kamiz|\borna\b|dupatta|salwar|anarkali|আনারকলি|kurti|কুর্তি|\bdress\b|ড্রেস|শাড়ি|শাড়ি|\bsaree\b|unstitched|আনস্টিচ|new (collection|arrival)|নতুন কালেকশন/i;
@@ -33,7 +33,7 @@ export async function connect(env, b) {
     const long = (await graph(env, `oauth/access_token?grant_type=fb_exchange_token&client_id=${app}&client_secret=${secret}&fb_exchange_token=${encodeURIComponent(key)}`, key)).access_token, pages = (await graph(env, 'me/accounts?fields=id,name,username,access_token&limit=100', long)).data || [];
     const want = String(b.page || '').toLowerCase(), p = pages.find(x => x.id === want || x.username?.toLowerCase() === want) || (pages.length === 1 ? pages[0] : null); if (!p) return { error: 'page', pages: pages.map(x => ({ id: x.id, name: x.name })) };
     let until = 0; try { until = ((await graph(env, 'debug_token?input_token=' + encodeURIComponent(p.access_token), `${app}|${secret}`)).data?.expires_at || 0) * 1000 } catch {}
-    await graph(env, p.id + '/published_posts?limit=1&fields=id', p.access_token); await put(env, { on: true, id: p.id, name: p.name, token: p.access_token, since: Date.now(), checked: 0, added: 0, until, from: FROM[b.old] ?? null }); return { ok: true, name: p.name };
+    await graph(env, p.id + '/published_posts?limit=1&fields=id', p.access_token); await put(env, { on: true, id: p.id, name: p.name, token: p.access_token, since: Date.now(), checked: 0, added: 0, until, from: FROM[b.old] ?? null }); await remember(env); return { ok: true, name: p.name };
   } catch (e) { console.error(JSON.stringify({ at: 'fb connect', error: e.message, code: e.code })); return { error: why(e), detail: String(e.message).slice(0, 200) } }
 }
 export const disconnect = env => env.DB.prepare("DELETE FROM settings WHERE k='fb'").run();

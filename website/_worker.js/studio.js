@@ -28,6 +28,8 @@ export async function next(env, origin) {
 }
 const bands = h => /^[0-9a-f]{16}$/.test(h) ? [0, 1, 2, 3].map(i => i + h.slice(i * 4, i * 4 + 4)) : [];
 const far = (a, b) => { let n = 0; for (let i = 0; i < 16; i += 8) { let x = (parseInt(a.slice(i, i + 8), 16) ^ parseInt(b.slice(i, i + 8), 16)) >>> 0; while (x) { n += x & 1; x >>>= 1 } } return n };
+/** The first designs were made by hand. Their photo prints are kept too, so the page's old posts of them are not added twice. */
+export async function remember(env) { const l = await (await env.ASSETS.fetch('https://x/hashes.json')).json(); await env.DB.prepare("INSERT OR IGNORE INTO hashes(band,product,hash) SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]') FROM json_each(?)").bind(JSON.stringify(l.flatMap(([p, h]) => bands(h).map(b => [b, p, h])))).run() }
 export async function done(env, items) {
   items = (Array.isArray(items) ? items : []).slice(0, 12).filter(x => HD.test(x?.name)).map(x => ({ name: x.name, s: x.ok ? 2 : 3, hash: x.ok && /^[0-9a-f]{16}$/.test(x.hash) ? x.hash : '' })); if (!items.length) return { live: [] };
   const j = JSON.stringify(items), r = await env.DB.batch([seen(env), env.DB.prepare("UPDATE photos SET state=json_extract(j.value,'$.s'), hash=json_extract(j.value,'$.hash') FROM json_each(?) j WHERE photos.name=json_extract(j.value,'$.name') AND photos.state<2").bind(j), env.DB.prepare('SELECT DISTINCT product FROM photos WHERE name IN (SELECT value FROM json_each(?))').bind(JSON.stringify(items.map(x => x.name)))]);
