@@ -1,5 +1,5 @@
 // Watches the Facebook page and turns new product posts into designs. Runs on the server by itself.
-import { newName, remember } from './studio.js';
+import { newName, newVideo, remember } from './studio.js';
 const API = 'https://graph.facebook.com/v26.0/';
 const COL = [['লাল', 'Red', '#B3122E', 'লাল|red|scarlet'], ['গোলাপি', 'Pink', '#D9698F', 'গোলাপি|গোলাপী|পিংক|pink|rose'], ['নীল', 'Blue', '#1E4F8A', 'নীল|ব্লু|blue|navy|turquoise|teal|ফিরোজা'], ['সবুজ', 'Green', '#2F6B4A', 'সবুজ|গ্রিন|green|olive|mint|জলপাই'], ['কালো', 'Black', '#1D1B20', 'কালো|ব্ল্যাক|black'], ['অফ হোয়াইট', 'Ivory', '#E9DCBC', 'অফ[ -]?হোয়াইট|ivory|cream|off[ -]?white|ক্রিম'], ['সাদা', 'White', '#F3F1EC', 'সাদা|হোয়াইট|white'], ['বেগুনি', 'Purple', '#5B2A6E', 'বেগুনি|বেগুনী|purple|violet|lilac|lavender|পার্পল'], ['হলুদ', 'Yellow', '#D9A514', 'হলুদ|ইয়েলো|yellow|mustard'], ['কমলা', 'Orange', '#C8571B', 'কমলা|অরেঞ্জ|orange'], ['মেরুন', 'Maroon', '#5C1024', 'মেরুন|maroon|wine'], ['ধূসর', 'Grey', '#77737C', 'ধূসর|ছাই|grey|gray|ash'], ['বাদামি', 'Brown', '#6B4A32', 'বাদামি|বাদামী|brown|coffee|কফি']];
 const PRODUCT = /৳|টাকা|\btaka\b|\btk\b|\bbdt\b|\bprice\b|দাম|মূল্য|প্রাইস|কামিজ|ওড়না|ওড়না|সালোয়ার|সালোয়ার|থ্রি[\s-]*পিস|থ্রিপিস|তিন[\s-]*পিস|three[\s-]*piece|3[\s-]*(pcs?|piece)|kameez|kamiz|\borna\b|dupatta|salwar|anarkali|আনারকলি|kurti|কুর্তি|\bdress\b|ড্রেস|শাড়ি|শাড়ি|\bsaree\b|unstitched|আনস্টিচ|new (collection|arrival)|নতুন কালেকশন/i;
@@ -38,7 +38,7 @@ export async function connect(env, b) {
 }
 export const disconnect = env => env.DB.prepare("DELETE FROM settings WHERE k='fb'").run();
 export async function toggle(env, on) { const f = await get(env); if (f) await put(env, { ...f, on: !!on }) }
-const FIELDS = 'id,message,created_time,permalink_url,attachments{media_type,type,target{id},media{image},subattachments.limit(10){media_type,type,target{id},media{image}}}';
+const FIELDS = 'id,message,created_time,permalink_url,attachments{media_type,type,target{id},media{image,source},subattachments.limit(12){media_type,type,target{id},media{image,source}}}';
 /** Looks for new posts every few minutes. When there are none, it walks back through the page's old posts, 25 at a time. */
 export async function sync(env, force) {
   let f = await get(env); if (!f || !f.on) return { idle: true }; const now = Date.now(); if (!force && now - (f.checked || 0) < 4 * 6e4) return { idle: true };
@@ -61,9 +61,11 @@ async function take(env, list, old) {
   const posts = [], rows = [], photos = [];
   for (const p of list.reverse()) {
     if (known.has(p.id)) continue; const at = Math.min(+new Date(p.created_time) || now, now), r = read(p.message), rec = { id: p.id, product: '' }; posts.push(rec);
-    const att = (p.attachments?.data || []).flatMap(a => a.subattachments?.data?.length ? a.subattachments.data : [a]).filter(a => a.media?.image?.src && (a.media_type === 'photo' || a.type === 'photo')).slice(0, 8);
-    if (!att.length || (!r.product && (old ? att.length < 2 : !p.message))) continue;
+    const all = (p.attachments?.data || []).flatMap(a => a.subattachments?.data?.length ? a.subattachments.data : [a]), film = a => a.media_type === 'video' || /video/.test(a.type || '');
+    const att = all.filter(a => !film(a) && a.media?.image?.src && (a.media_type === 'photo' || a.type === 'photo')).slice(0, 10), vids = all.filter(a => film(a) && a.target?.id).slice(0, 2);
+    if (!att.length && !(vids.length && r.product) || (!r.product && (old ? att.length < 2 : !p.message))) continue;
     const images = att.map(a => { const name = newName(); photos.push({ name, media: String(a.target?.id || ''), src: a.media.image.src, row: rows.length, at }); return name });
+    for (const a of vids) photos.push({ name: newVideo(), media: String(a.target.id), src: a.media?.source || '', row: rows.length, at }); // shown only after the studio has made it light
     rows.push({ rec, at, hidden: r.product ? 2 : 1, data: { name: r.name.slice(0, 60), colour: r.colour, tone: r.tone, price: r.price, oldPrice: r.oldPrice, inStock: true, feature: false, stitch: '', desc: r.desc, images, model: '', pieces: [], fb: p.permalink_url || '', en: { name: r.nameEn.slice(0, 60), colour: r.colourEn, desc: r.descEn, stitch: '', pieces: [] } } });
   }
   if (rows.length) { await env.DB.prepare("INSERT OR IGNORE INTO settings(k,v) VALUES('code','16')").run(); let n = +(await env.DB.prepare("UPDATE settings SET v=CAST(CAST(v AS INTEGER)+? AS TEXT) WHERE k='code' RETURNING v").bind(rows.length).first()).v - rows.length; for (const r of rows) { n++; r.id = r.rec.product = r.data.id = 'p' + n; r.data.code = 'LT-' + n } }
@@ -77,6 +79,8 @@ export async function media(env, ids, token) {
   const out = {}; if (!ids.length || !token) return out; const put = (id, m) => { if (m?.images?.length) out[id] = [...m.images].sort((x, y) => x.width - y.width) };
   try { const r = await graph(env, '?ids=' + ids.join(',') + '&fields=images', token); for (const id of ids) put(id, r[id]) } catch { for (const id of ids) try { put(id, await graph(env, id + '?fields=images', token)) } catch {} } return out;
 }
+/** A fresh address for each video. */
+export async function films(env, ids, token) { const out = {}; if (token) for (const id of ids) try { out[id] = (await graph(env, id + '?fields=source', token)).source } catch {} return out }
 /** Stores Facebook's own copies as they are. Used only when the studio is away. */
 export async function keep(env, name, v) {
   const pick = w => v.find(i => i.width >= w) || v.at(-1), seen = new Map();

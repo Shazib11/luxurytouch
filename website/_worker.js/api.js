@@ -1,7 +1,7 @@
 // Orders from the website and app, and the private side used by /admin.
 import { load, forget, DEFAULTS, path } from './data.js';
 import { status, connect, disconnect, toggle, sync } from './fb.js';
-import { queue, count } from './studio.js';
+import { queue, count, VID } from './studio.js';
 const enc = new TextEncoder();
 export const reply = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...h } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -41,8 +41,9 @@ async function enter(env) { const t = random(32), now = Date.now(); await env.DB
 
 const IMG = /^(u_[0-9a-f]{16}|[a-z]_[a-z0-9]{1,20})$/;
 function clean(d) {
-  const images = (Array.isArray(d.images) ? d.images : []).map(String).filter(n => IMG.test(n)).slice(0, 10), e = d.en || {};
+  const images = (Array.isArray(d.images) ? d.images : []).map(String).filter(n => IMG.test(n)).slice(0, 12), e = d.en || {};
   const p = { name: str(d.name, 60), colour: str(d.colour, 30), tone: /^#[0-9a-f]{6}$/i.test(d.tone) ? d.tone : '#17161A', price: num(d.price) || null, oldPrice: num(d.oldPrice) || null, inStock: !!d.inStock, feature: !!d.feature, stitch: str(d.stitch, 120), desc: str(d.desc, 500), images, model: images.includes(d.model) ? d.model : '',
+    videos: (Array.isArray(d.videos) ? d.videos : []).map(String).filter(n => VID.test(n)).slice(0, 2), fb: /^https:\/\/www\.facebook\.com\//.test(d.fb) ? str(d.fb, 300) : '',
     pieces: (Array.isArray(d.pieces) ? d.pieces : []).slice(0, 4).map(x => ({ t: str(x.t, 30), d: str(x.d, 160), img: images.includes(x.img) || IMG.test(x.img) ? x.img : images[0] })), en: { name: str(e.name, 60), colour: str(e.colour, 30), desc: str(e.desc, 500), stitch: str(e.stitch, 120), pieces: (Array.isArray(e.pieces) ? e.pieces : []).slice(0, 4).map(x => [str(x?.[0], 30), str(x?.[1], 160)]) } };
   if (!p.name) p.name = p.en.name; if (!p.en.name) p.en.name = p.name; if (!p.colour) p.colour = p.en.colour; if (!p.en.colour) p.en.colour = p.colour; if (!p.desc) p.desc = p.en.desc; if (!p.en.desc) p.en.desc = p.desc;
   return p.name && p.colour && images.length ? p : null;

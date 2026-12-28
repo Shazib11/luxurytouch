@@ -1,5 +1,6 @@
 // Bangla for every English phrase the website shows. Edit the right-hand side to change the wording.
 export default {
+  'Watch the video': 'ভিডিও দেখুন', 'Watch the dresses': 'ভিডিওতে দেখুন', 'Pakistani three-piece sets, in Dhaka': 'ঢাকায় পাকিস্তানি থ্রি-পিস',
   'See all the designs': 'সব ডিজাইন দেখুন', 'The cloth, up close': 'কাছ থেকে কাপড়', 'Real prints from our sets. Tap one to see the whole dress.': 'আমাদের সেটের আসল প্রিন্ট। চাপ দিলে পুরো পোশাক দেখা যাবে।',
   'Show more designs': 'আরও ডিজাইন দেখুন', 'Loading': 'আসছে',
  "Privacy": "প্রাইভেসি",
@@ -11,7 +12,7 @@ export default {
  "Close": "বন্ধ করুন",
  "Bag": "ব্যাগ",
  "Message": "মেসেজ",
- "Three-piece sets for women, from East Baridhara, Dhaka.": "মেয়েদের থ্রি-পিস, পূর্ব বারিধারা, ঢাকা থেকে।",
+ "Pakistani three-piece sets for women, from East Baridhara, Dhaka.": "মেয়েদের পাকিস্তানি থ্রি-পিস, পূর্ব বারিধারা, ঢাকা থেকে।",
  "Shop": "কেনাকাটা",
  "All designs": "সব ডিজাইন",
  "Your bag": "আপনার ব্যাগ",

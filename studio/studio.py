@@ -1,5 +1,5 @@
 """Runs on GitHub every few minutes: takes waiting photos from the website, makes them clear, stores them, reports back."""
-import json, os, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import json, os, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 import cv2, numpy as np
 from enhance import enhance, sizes, dhash, crispness
 SITE = os.environ.get('SITE', 'https://luxurytouchdress.pages.dev'); REPO = os.environ.get('GITHUB_REPOSITORY', ''); STOP = time.time() + float(os.environ.get('MINUTES', 300)) * 60
@@ -48,6 +48,28 @@ def one(p):
     if min(h, w) < 380 or max(h, w) > 3.2 * min(h, w): raise ValueError(f'too small or narrow {w}x{h}')
     if c < 20: raise ValueError(f'too blurred {c:.0f}')
     return dhash(im), sizes(enhance(im)), (w, h, round(c))
+def tool():
+    if shutil.which('ffmpeg'): return 'ffmpeg'
+    try: import imageio_ffmpeg
+    except ImportError: subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'imageio-ffmpeg==0.6.0'], check=True); import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+def film(p):
+    """Makes a video light enough for a phone and takes its three clearest moments as photos."""
+    with tempfile.TemporaryDirectory() as d:
+        a, b = d + '/a', d + '/b.mp4'; h = urllib.parse.urlparse(p['url'])
+        if h.scheme != 'https' and not os.environ.get('STUDIO_TEST') or not (p['url'].startswith(SITE + '/') or (h.hostname or '').endswith(OK_HOST) or os.environ.get('STUDIO_TEST')): raise ValueError('address not allowed')
+        open(a, 'wb').write(http(p['url'], limit=400e6))
+        r = subprocess.run([tool(), '-v', 'error', '-y', '-protocol_whitelist', 'file', '-i', a, '-t', '120', '-map', '0:v:0', '-map', '0:a:0?', '-vf', "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)',scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30", '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-maxrate', '1300k', '-bufsize', '2600k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-ac', '2', '-movflags', '+faststart', b], capture_output=True)
+        if r.returncode or not os.path.exists(b) or os.path.getsize(b) < 5000: raise ValueError('video cannot be read ' + r.stderr.decode()[-120:])
+        v = cv2.VideoCapture(a); n = int(v.get(cv2.CAP_PROP_FRAME_COUNT)); best = [None] * 3
+        for k in range(24):
+            v.set(cv2.CAP_PROP_POS_FRAMES, int(n * (.04 + .92 * k / 24))); ok, f = v.read()
+            if ok and f.mean() > 25:
+                c = crispness(f)
+                if best[k // 8] is None or c > best[k // 8][0]: best[k // 8] = (c, f)
+        best = [x[1] for x in best if x]
+        if not best: raise ValueError('no clear moment')
+        return open(b, 'rb').read(), [sizes(enhance(f)) for f in best]
 def main():
     n = bad = 0; last = time.time()
     while time.time() < STOP:
@@ -56,7 +78,12 @@ def main():
         big, small, rep = {}, {}, []
         for p in todo:
             t = time.time(); d = p['name'][4:6]
-            try: k, s, i = one(p); big[f'{d}/{p["name"]}.jpg'] = s['']; small.update({f'p/{d}/{p["name"]}{x}.webp': s[x] for x in ('-960', '-480')}); rep.append({'name': p['name'], 'ok': True, 'hash': k}); n += 1; print(p['name'], i, f'{time.time() - t:.0f}s', flush=True)
+            try:
+                if p.get('kind') == 'video':
+                    mp4, st = film(p); small[f'v/{d}/{p["name"]}.mp4'] = mp4
+                    for q, z in zip(p['stills'], st): big[f'{q[4:6]}/{q}.jpg'] = z['']; small.update({f'p/{q[4:6]}/{q}{x}.webp': z[x] for x in ('-960', '-480')})
+                    rep.append({'name': p['name'], 'ok': True, 'stills': len(st)}); n += 1; print(p['name'], 'video', len(mp4) // 1024, 'KB', f'{time.time() - t:.0f}s', flush=True); continue
+                k, s, i = one(p); big[f'{d}/{p["name"]}.jpg'] = s['']; small.update({f'p/{d}/{p["name"]}{x}.webp': s[x] for x in ('-960', '-480')}); rep.append({'name': p['name'], 'ok': True, 'hash': k}); n += 1; print(p['name'], i, f'{time.time() - t:.0f}s', flush=True)
             except (ValueError, cv2.error, urllib.error.HTTPError) as x: rep.append({'name': p['name'], 'ok': False}); bad += 1; print(p['name'], 'left out:', x, flush=True)
         if big: push('photos', big); push('gh-pages', small)
         print('live:', api('done', {'items': rep}).get('live'), flush=True)

@@ -3,7 +3,7 @@ import { load, shelf, path, DAY, today } from './data.js';
 import * as pg from './pages.js';
 import { order, admin, reply, ping, KEY } from './api.js';
 import { sync } from './fb.js';
-import { isStudio, next, done, rescue, count, photo, HD } from './studio.js';
+import { isStudio, next, done, rescue, count, photo, video, HD } from './studio.js';
 const SAFE = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' };
 const send = (b, type, cache = 'public, max-age=60', status = 200) => new Response(b, { status, headers: { 'content-type': type + '; charset=utf-8', 'cache-control': cache, ...SAFE } });
 const html = (b, status = 200) => send(b, 'text/html', 'public, max-age=0, must-revalidate', status);
@@ -27,6 +27,7 @@ async function serve(req, env, ctx) {
   let m = /^\/media\/(u_[0-9a-f]{16})(-960|-480)?\.jpg$/.exec(p);
   if (p === '/api/waiting') { await sync(env); const n = await count(env); return reply({ waiting: n.wait }) }
   if (p === '/api/tick') { ctx.waitUntil(sync(env).then(() => rescue(env)).catch(e => console.error(JSON.stringify({ at: 'tick', error: String(e) })))); return reply({ ok: true }) }
+  { const v = /^\/media\/(v_ff[0-9a-f]{14})\.mp4$/.exec(p); if (v) return video(env, req, v[1]) }
   if (m && HD.test(m[1])) return photo(env, ctx, req, m[1], m[2] || '');
   if (m) { const s = await env.MEDIA.get(m[1] + (m[2] || ''), { type: 'stream', cacheTtl: 86400 }) || (m[2] && await env.MEDIA.get(m[1], { type: 'stream', cacheTtl: 86400 })); return s ? new Response(s, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', ...SAFE } }) : send('', 'text/plain', 'no-store', 404) }
   if (p === '/bn.js') return send('window.LT_BN=' + js(BN), 'text/javascript', 'public, max-age=31536000, immutable');

@@ -103,9 +103,10 @@ const pd = $('#pd'); if (pd) {
   const p = byId(pd.dataset.id); let q = 1; const setq = n => { q = Math.max(1, Math.min(9, n)); $('#qn').textContent = dg(q) }, g = $('#gal'); document.getElementById('q-').onclick = () => setq(q - 1); document.getElementById('q+').onclick = () => setq(q + 1);
   if (p) { $('#put').onclick = () => { add(p.id, q); toast(t('Added to your bag'), 1) }; $('#buy').onclick = () => { if (!bag.some(b => b.id === p.id)) add(p.id, q); location.href = L('/bag') }; track('ViewContent', [{ p, q: 1 }]) }
   const B = $$('button', g), T = $$('#th button'), at = () => Math.round(g.scrollLeft / g.clientWidth), list = B.map(b => b.dataset.s);
-  g.onscroll = () => { const k = at(); $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === k)); T.forEach((b, i) => b.setAttribute('aria-pressed', i === k)) };
-  T.forEach((b, i) => b.onclick = () => { $$('img', g)[i].loading = 'eager'; g.scrollTo({ left: i * g.clientWidth, behavior: 'instant' }) });
-  g.onclick = e => { const b = e.target.closest('button'); if (b) zoom(list, B.indexOf(b)) }; $('#zb').onclick = () => zoom(list, at());
+  const V = $$('video', g), box = g.parentNode; g.onscroll = () => { const k = at(); box.classList.toggle('vid', k >= B.length); V.forEach((v, i) => { if (k !== B.length + i) v.pause() }); $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === k)); T.forEach((b, i) => b.setAttribute('aria-pressed', i === k)) };
+  T.forEach((b, i) => b.onclick = () => { const im = $$('img', g)[i]; if (im) im.loading = 'eager'; g.scrollTo({ left: i * g.clientWidth, behavior: 'instant' }) });
+  if ($('#vb')) $('#vb').onclick = () => { g.scrollTo({ left: B.length * g.clientWidth, behavior: 'instant' }); V[0].play().catch(() => {}) };
+  g.onclick = e => { const b = e.target.closest('button'); if (b) zoom(list, B.indexOf(b)) }; $('#zb').onclick = () => zoom(list, Math.min(at(), list.length - 1));
 }
 /** Full-size photo viewer: pinch, wheel, double-tap or the buttons to zoom, drag to move, swipe for the next photo. */
 function zoom(list, k = 0) {
