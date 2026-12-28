@@ -24,7 +24,7 @@ export async function next(env, origin) {
   const now = Date.now(), [, q, f] = await env.DB.batch([seen(env), env.DB.prepare('SELECT name,media,src FROM photos WHERE state=0 OR (state=1 AND taken<?) ORDER BY state, at DESC LIMIT 5').bind(now - 54e5), env.DB.prepare("SELECT v FROM settings WHERE k='fb'")]), l = q.results; if (!l.length) return { photos: [] };
   await env.DB.prepare('UPDATE photos SET state=CASE WHEN tries>=4 THEN 3 ELSE 1 END, taken=?, tries=tries+1 WHERE name IN (SELECT value FROM json_each(?))').bind(now, JSON.stringify(l.map(x => x.name))).run();
   const token = JSON.parse(f.results[0]?.v || 'null')?.token, best = await media(env, l.map(x => x.media).filter(Boolean), token);
-  return { photos: l.map(x => ({ name: x.name, url: x.src.startsWith('/media/') ? origin + x.src : best[x.media]?.at(-1)?.source || x.src })) };
+  return { photos: l.map(x => ({ name: x.name, url: x.src.startsWith('/') ? origin + x.src : best[x.media]?.at(-1)?.source || x.src })) };
 }
 const bands = h => /^[0-9a-f]{16}$/.test(h) ? [0, 1, 2, 3].map(i => i + h.slice(i * 4, i * 4 + 4)) : [];
 const far = (a, b) => { let n = 0; for (let i = 0; i < 16; i += 8) { let x = (parseInt(a.slice(i, i + 8), 16) ^ parseInt(b.slice(i, i + 8), 16)) >>> 0; while (x) { n += x & 1; x >>>= 1 } } return n };

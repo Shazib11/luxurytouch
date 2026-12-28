@@ -41,7 +41,7 @@ def build():
     except Exception as x: print('pages build:', x)
 def one(p):
     h = urllib.parse.urlparse(p['url'])
-    if h.scheme != 'https' and not os.environ.get('STUDIO_TEST') or not (p['url'].startswith(SITE + '/media/') or (h.hostname or '').endswith(OK_HOST) or os.environ.get('STUDIO_TEST')): raise ValueError('address not allowed')
+    if h.scheme != 'https' and not os.environ.get('STUDIO_TEST') or not (p['url'].startswith(SITE + '/') or (h.hostname or '').endswith(OK_HOST) or os.environ.get('STUDIO_TEST')): raise ValueError('address not allowed')
     im = cv2.imdecode(np.frombuffer(http(p['url']), np.uint8), cv2.IMREAD_COLOR)
     if im is None: raise ValueError('not a photo')
     h, w = im.shape[:2]; c = crispness(im)
