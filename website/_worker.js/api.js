@@ -71,6 +71,11 @@ export async function admin(req, env, ctx, url, act) {
   }
   if (act === 'new') return reply(await env.DB.prepare("SELECT count(*) n, max(id) last FROM orders WHERE status='new'").first());
   if (!post) return reply({ error: 'method' }, 405);
+  if (act === 'panel') { // ভাটারা বাসীর কন্ট্রোল প্যানেল: লম্বা মেয়াদের চাবি আর আজকের সারাংশ
+    const b = await body(req), old = await sha(t); if (b.do === 'link') { const k = random(32); await env.DB.batch([env.DB.prepare('INSERT INTO sessions(hash,expires) VALUES(?,?)').bind(await sha(k), Date.now() + 365 * 864e5), env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(old)]); return reply({ token: '__Host-lt=' + k }) }
+    if (b.do === 'unlink') { await env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(old).run(); return reply({ ok: true }) }
+    const d = Math.floor((Date.now() + 216e5) / 864e5) * 864e5 - 216e5, x = await env.DB.prepare("SELECT (SELECT count(*) FROM orders WHERE status='new') a,(SELECT count(*) FROM orders WHERE created_at>=?) b").bind(d).first(); return reply({ n: [['নতুন অর্ডার', x.a, 1], ['আজকের অর্ডার', x.b]] });
+  }
   if (act === 'image') {
     const len = +(req.headers.get('content-length') || 0); if (!len || len > 6e6) return reply({ error: 'size' }, 413);
     const a = await req.arrayBuffer(), h = new Uint8Array(a, 0, Math.min(3, a.byteLength)); if (a.byteLength > 6e6 || h[0] !== 0xff || h[1] !== 0xd8 || h[2] !== 0xff) return reply({ error: 'type' }, 415);

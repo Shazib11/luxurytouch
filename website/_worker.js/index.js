@@ -2,6 +2,7 @@ import BN from './i18n.js';
 import { load, shelf, path, DAY, today } from './data.js';
 import * as pg from './pages.js';
 import { order, admin, reply, ping, KEY } from './api.js';
+import { FRAME, panelIn, panelOut } from './panel.js';
 import { sync } from './fb.js';
 import { isStudio, next, done, rescue, count, photo, video, HD } from './studio.js';
 const SAFE = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' };
@@ -13,7 +14,7 @@ const CERT = '70:CB:83:28:2E:C5:D3:C1:D7:9B:16:66:AE:1C:1B:F7:BC:AF:8F:32:0C:3A:
 
 async function serve(req, env, ctx) {
   const url = new URL(req.url); let p = url.pathname;
-  if (p.startsWith('/api/admin/')) return admin(req, env, ctx, url, p.slice(11));
+  if (p.startsWith('/api/admin/')) return panelOut(req, await admin(panelIn(req), env, ctx, url, p.slice(11)));
   if (p === '/api/order') return req.method === 'POST' ? order(req, env) : reply({ error: 'method' }, 405);
   if (p.startsWith('/api/studio/')) {
     if (req.method !== 'POST') return reply({ error: 'method' }, 405); if (!await isStudio(req, env, env.GH_AUD || url.origin)) return reply({ error: 'pass' }, 401);
@@ -22,7 +23,7 @@ async function serve(req, env, ctx) {
     return reply({ error: 'unknown' }, 404);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return reply({ error: 'method' }, 405);
-  if (p === '/admin' || p === '/admin/') { const r = await env.ASSETS.fetch(new URL('/admin-app', url)); return new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...SAFE, 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" } }) }
+  if (p === '/admin' || p === '/admin/') { const r = await env.ASSETS.fetch(new URL('/admin-app', url)), { 'x-frame-options': _, ...safe } = SAFE; return new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...safe, 'content-security-policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; " + FRAME + "; base-uri 'none'; form-action 'self'" } }) }
   if (p.startsWith('/admin-app')) return go('/admin');
   let m = /^\/media\/(u_[0-9a-f]{16})(-960|-480)?\.jpg$/.exec(p);
   if (p === '/api/waiting') { await sync(env); const n = await count(env); return reply({ waiting: n.wait }) }
